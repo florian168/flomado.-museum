@@ -269,7 +269,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
  if(uUnlit>.5)col=b;else if(uIn>.5){float l=.16+.08*(N.y*.5+.5);for(int i=0;i<10;i++){vec3 d=uSp[i]-vW;float r=length(d.xz);l+=uSi[i]*(1.-smoothstep(1.2*uSr[i],4.2*uSr[i],r))*(.45+.55*max(dot(N,normalize(d)),0.));}col=b*l;
  if(uSh>0.){vec3 V=normalize(uEye-vW);float sp=0.;for(int i=0;i<10;i++){vec3 L=normalize(uSp[i]-vW);float r=length((uSp[i]-vW).xz);sp+=uSi[i]/1.35*pow(max(dot(reflect(-L,N),V),0.),40.)*(1.-smoothstep(2.,6.,r));}float fr=pow(1.-max(dot(N,V),0.),3.);col+=uSh*(sp*.9+fr*.22+.03);}}
  else{float h=mix(.62,1.,N.y*.5+.5),d=max(dot(N,vec3(.3,.85,.42)),0.);vec3 L=vec3(.12,.135,.19)*(.4+.6*h)+vec3(.07,.075,.1)*d;
-  for(int i=0;i<18;i++){vec3 q=vW-uUp[i];float dist=length(q)+1e-3;vec3 ax=normalize(vec3(0.,1.,uUp[i].z>-20.?-.42:.42));float c=dot(q/dist,ax);
+  for(int i=0;i<18;i++){vec3 q=vW-uUp[i];float dist=length(q)+1e-3;if(dist>16.)continue;vec3 ax=normalize(vec3(0.,1.,uUp[i].z>-20.?-.42:.42));float c=dot(q/dist,ax);
    float k=smoothstep(.84,.95,c)/(1.+.02*dist*dist);float f=max(dot(N,-q/dist),0.)*.8+.2;L+=vec3(1.,.88,.7)*1.15*k*f;}
   col=b*L;}
  float f=uIn>.5?0.:smoothstep(uFR.x,uFR.y,length(vW-uEye));gl_FragColor=vec4(mix(col,uFog,f),uA*t.a);}`;
@@ -665,10 +665,12 @@ const STAR=(()=>{const vs=`attribute vec3 d;attribute vec4 a;uniform mat4 vp;uni
   gl.bindBuffer(gl.ARRAY_BUFFER,bd);gl.vertexAttribPointer(L.d,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,ba);gl.vertexAttribPointer(L.a,4,gl.FLOAT,false,0,0);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.POINTS,0,N);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.disableVertexAttribArray(L.d);gl.disableVertexAttribArray(L.a);gl.useProgram(pr);for(const k of["p","n","u"])gl.enableVertexAttribArray(A[k])}}})();
-let last=performance.now();
+let last=performance.now(),QS=1,qT=0,qN=0,qGood=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+ // Auflösung automatisch anpassen: unter ~50 Bildern/s etwas runter, bei Luft langsam wieder hoch
+ qT+=dt;qN++;if(qT>1.5){const avg=qT/qN;if(avg>1/50&&QS>.55){QS=Math.max(.55,QS*.85);qGood=0}else if(avg<1/57){if(++qGood>=4&&QS<1){QS=Math.min(1,QS*1.08);qGood=0}}else qGood=0;qT=0;qN=0}
  if(started&&!modal)update(dt);
- const dpr=Math.min(TOUCH?1.5:2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ const dpr=Math.min(TOUCH?1.5:2,devicePixelRatio||1)*QS,w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const v=camera(),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);
  const all=S.concat(dyn(t));
