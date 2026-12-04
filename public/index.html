@@ -64,6 +64,22 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-of
 .list img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px}
 .list small{display:block;color:var(--mute);font-weight:400}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+/* Kofferraum: Stapel aus Album-Ausschnitten */
+.trunk{position:fixed;inset:0;bottom:calc(0px - var(--gb));z-index:6;background:rgba(6,7,10,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,28px);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.tClose{position:absolute;top:calc(var(--sat) + 14px);right:calc(var(--sar) + 16px)}
+.tPile{position:relative;width:min(52vh,72vw,420px);aspect-ratio:1}
+.tPile .tc{position:absolute;inset:0;background:#f3efe6;padding:3.2%;box-shadow:0 14px 34px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;will-change:transform;cursor:grab}
+.tPile .tc img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tPile .tc.drag{transition:none;cursor:grabbing}
+.tInfo{display:flex;align-items:center;gap:12px;color:#fff;text-align:left;margin-top:clamp(6px,2vh,18px)}
+.tInfo b{display:block;color:#fff;font:700 clamp(18px,2.6vh,24px) Cinzel,serif;letter-spacing:.02em}
+.tInfo small{display:block;color:rgba(255,255,255,.6);font-size:13px;margin-top:2px}
+.tEq{display:flex;align-items:flex-end;gap:3px;height:20px}
+.tEq i{width:4px;background:#ff8a2a;border-radius:2px;animation:tEq 1s ease-in-out infinite}
+.tEq i:nth-child(2){animation-delay:-.3s}.tEq i:nth-child(3){animation-delay:-.6s}.tEq i:nth-child(4){animation-delay:-.15s}
+.trunk.mute .tEq i{animation:none;height:4px}
+@keyframes tEq{0%,100%{height:5px}50%{height:20px}}
+.tHint{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 18px - var(--gb));text-align:center;color:rgba(255,255,255,.7);font-size:14px;letter-spacing:.04em}
 .head h2{font:700 26px Cinzel,serif;margin:0}
 .note{font-size:12px;color:var(--mute);margin-top:14px}
 .joy{position:fixed;left:calc(var(--sal) + 28px);bottom:calc(20px + var(--sab) - var(--gb));width:120px;height:120px;border-radius:50%;background:rgba(20,20,20,.18);touch-action:none;display:grid;place-items:center}
@@ -106,6 +122,12 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <div class="actions"><a class="btn" id="cLink" href="#" rel="noopener"></a><button class="ghost" id="cClose">Close</button></div></div>
 </div></div></div>
 
+<div class="trunk" id="trunkV" hidden>
+<button class="ghost tClose" id="tClose">Close</button>
+<div class="tPile" id="tPile"></div>
+<div class="tHint">swipe for next album</div>
+</div>
+
 <div class="veil" id="listV" hidden><div class="card">
 <div class="head"><h2>All albums</h2><button class="ghost" id="lClose">Close</button></div>
 <div class="list" id="list"></div>
@@ -136,7 +158,32 @@ const released=()=>Date.now()>=SEVEN_RELEASE,coverOf=a=>a.id==="seven"&&!release
 const linkFor=a=>a.soon&&Date.now()<SEVEN_RELEASE?{h:a.soon,t:"Countdown"}:{h:a.yt,t:"Watch on YouTube"};
 $("list").innerHTML=ALBUMS.map((a,i)=>`<a href="#" data-i="${i}"><img src="${coverOf(a)}" alt=""><span></span><small></small></a>`).join("");
 [...$("list").children].forEach((el,i)=>{el.querySelector("span").textContent=ALBUMS[i].title;el.querySelector("small").textContent=ALBUMS[i].meta;el.onclick=e=>{e.preventDefault();fromList=true;openAlbum(i)}});
-function show(v){for(const id of["intro","cardV","listV"])$(id).hidden=id!==v;modal=v;if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
+// ===== Kofferraum des Museums-Audi =====
+// Songs im Kofferraum: audio/trunk/<id>.mp3 (nur hier verwendet, nirgends sonst im Museum)
+const TRUNK=["flex","full","visions","skull","seasons","fragments"],TROT=[-6,4,-2.5,7,-4,2],TOFF=[[-8,6],[10,-4],[-4,-10],[6,8],[-12,-2],[4,12]];
+let tIdx=0,tSrc=null,tGain=null;
+const tAlbum=id=>ALBUMS.find(a=>a.id===id);
+// Songs werden gestreamt (wenig Speicher, schneller Start) und laufen über die Web-Audio-Ausgabe
+function tPlay(id){if(tGain){const g=tGain,el=tSrc;try{g.gain.setTargetAtTime(0,actx.currentTime,.12)}catch(e){}setTimeout(()=>{try{el&&(el.pause(),el.removeAttribute("src"),el.load())}catch(e){}},700)}tGain=null;tSrc=null;
+ if(!actx||!AOUT||!musicOn)return;/* Sounds aus: keine Musik */const g=actx.createGain();g.gain.value=0;g.connect(AOUT);tGain=g;
+ const el=new Audio("audio/trunk/"+id+".mp3");el.loop=true;el.preload="auto";el.setAttribute("playsinline","");tSrc=el;
+ try{actx.createMediaElementSource(el).connect(g)}catch(e){}el.play().then(()=>{if(tGain===g)g.gain.setTargetAtTime(.9,actx.currentTime,.15)}).catch(()=>{})}
+function trunkStop(){trunkOpen=false;if(tGain){const g=tGain,el=tSrc;try{g.gain.setTargetAtTime(0,actx.currentTime,.15)}catch(e){}setTimeout(()=>{try{el&&(el.pause(),el.removeAttribute("src"),el.load())}catch(e){}},900)}tGain=null;tSrc=null;
+ if(master&&actx)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.6)}
+function tRender(){const pile=$("tPile");pile.innerHTML="";for(let k=TRUNK.length-1;k>=0;k--){const j=(tIdx+k)%TRUNK.length,id=TRUNK[j],c=document.createElement("div");c.className="tc";
+  const[ox,oy]=TOFF[j];c.style.transform=`translate(${ox}px,${oy}px) rotate(${TROT[j]}deg)`;c.style.zIndex=TRUNK.length-k;c.innerHTML=`<img src="covers/${id}.jpg" alt="">`;pile.append(c);if(k===0)tDrag(c,j)}
+ }
+function tNext(dir=1){const top=$("tPile").lastElementChild;if(!top||top.dataset.out)return;top.dataset.out=1;top.classList.remove("drag");
+ top.style.transform=`translate(${dir*120}vw,${-6}vh) rotate(${dir*28}deg)`;top.style.opacity="0";
+ tIdx=(tIdx+1)%TRUNK.length;/* links oder rechts: immer das nächste Album */tPlay(TRUNK[tIdx]);setTimeout(tRender,280)}
+function tDrag(c,j){let x0=null,y0=0,dx=0,t0=0;
+ c.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;dx=0;t0=performance.now();c.classList.add("drag");try{c.setPointerCapture(e.pointerId)}catch(_){}};
+ c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;const dy=(e.clientY-y0)*.3;c.style.transform=`translate(${TOFF[j][0]+dx}px,${TOFF[j][1]+dy}px) rotate(${TROT[j]+dx*.06}deg)`};
+ c.onpointerup=c.onpointercancel=e=>{if(x0===null)return;const v=Math.abs(dx)/Math.max(1,performance.now()-t0);x0=null;c.classList.remove("drag");
+  if(Math.abs(dx)>90||(v>.6&&Math.abs(dx)>30))tNext(dx>0?1:-1);else c.style.transform=`translate(${TOFF[j][0]}px,${TOFF[j][1]}px) rotate(${TROT[j]}deg)`}}
+function openTrunk(){trunkOpen=true;tRender();show("trunkV");if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx])}
+$("tClose").onclick=()=>close();
+function show(v){if(modal==="trunkV"&&v!=="trunkV")trunkStop();for(const id of["intro","cardV","listV","trunkV"])$(id).hidden=id!==v;modal=v;if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
 function openAlbum(i){const a=ALBUMS[i],l=linkFor(a);$("cImg").src=coverOf(a);$("cImg").alt=a.title+" cover";$("cTitle").textContent=a.title;$("cMeta").textContent=a.meta;$("cDesc").textContent=a.desc;
  const ol=$("cTracks");ol.innerHTML="";(a.tracks||[]).forEach(t=>{const li=document.createElement("li");li.textContent=t;ol.append(li)});ol.hidden=!a.tracks;
  const lk=$("cLink");if(a.na){lk.removeAttribute("href");lk.textContent="Not available";lk.classList.add("na");lk.setAttribute("aria-disabled","true")}else{lk.href=l.h;lk.textContent=l.t;lk.classList.remove("na");lk.removeAttribute("aria-disabled")}show("cardV")}
@@ -157,11 +204,12 @@ const close=()=>{if(modal==="cardV"&&fromList){fromList=false;show("listV");retu
   const mx=Math.min(innerWidth*.84,760),cw=Math.max(h.getBoundingClientRect().width,k.getBoundingClientRect().width);if(cw>mx){const f=mx/cw;h.style.fontSize=(parseFloat(h.style.fontSize)*f).toFixed(2)+"px";k.style.fontSize=(parseFloat(k.style.fontSize)*f).toFixed(2)+"px"}
   k.style.fontSize=(parseFloat(getComputedStyle(k).fontSize)*.58).toFixed(2)+"px"};// Kicker bewusst kleiner als flomado.
  fit();addEventListener("resize",fit);if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",fit)}setTimeout(fit,600);setTimeout(fit,2000)}
-$("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
+$("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)";$("tClose").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
 // ===== Musik =====
 // PLATZHALTER: Die Jazzmusik wird live im Browser erzeugt und ist nur übergangsweise drin.
 // Eigene Jazzmusik: Datei (mp3) neben index.html legen und hier eintragen, z. B. "music/jazz.mp3".
 const MUSIC_URL="audio/jazz.mp3";
+let AOUT=null,trunkOpen=false;
 let actx=null,master=null,musicOn=true,audioEl=null,musicGain=()=>0,inside=false;
 function setMusic(on){musicOn=on;if(IOSEL){on?IOSEL.play().catch(()=>{}):IOSEL.pause()}$("music").textContent=on?"♪ Sounds on":"♪ Sounds off";$("music").setAttribute("aria-pressed",on);if(actx){try{on?actx.resume():actx.suspend()}catch(e){}}
  if(audioEl){on?audioEl.play().catch(()=>{}):audioEl.pause();return}if(master)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.4)}
@@ -173,7 +221,7 @@ const loopFix=(n,buf,D)=>{try{const d=buf.getChannelData(0);let a=0;while(a<4000
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 let IOSEL=null;
 function startMusic(){
- if(actx){actx.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();const OUT=actx.createGain();
+ if(actx){actx.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();const OUT=actx.createGain();AOUT=OUT;
  // iOS: Web Audio läuft nicht direkt an die Lautsprecher, sondern über ein <audio>-Element.
  // Friert iOS die App ein, stoppt das Element sauber -> kein Piepen. Überblendungen bleiben perfekt.
  if(IOS&&actx.createMediaStreamDestination){const md=actx.createMediaStreamDestination();OUT.connect(md);IOSEL=document.createElement("audio");IOSEL.setAttribute("playsinline","");IOSEL.srcObject=md.stream;IOSEL.play().catch(()=>{})}
@@ -225,7 +273,7 @@ function startMusic(){
    pno(c.r+12,t,.05,6);c.v.forEach((v,j)=>pno(v,t+.05+j*.045,.032));c.v.forEach((v,j)=>pno(v,t+4*B+j*.03,.02,3.5));if(Math.random()<.5)pno(c.v[3]+12,t+6.5*B,.018,2.5);
    if(cyc%3!==2){let bt=0;for(const[m,d]of MEL[k]){if(m)sax(m+(Math.random()<.12?2:0),t+(bt+.5)*B,d*B*.95,.05);bt+=d}}});cyc++};
  const tick=()=>{while(cStart<actx.currentTime+1.5){cycle(cStart);cStart+=32*B}};if(!MUSIC_URL){setInterval(tick,250);tick()}
- musicGain=()=>musicOn&&ambState===true?.4:0;master.gain.setTargetAtTime(musicGain(),actx.currentTime,.8)}
+ musicGain=()=>musicOn&&ambState===true&&!trunkOpen?.4:0;master.gain.setTargetAtTime(musicGain(),actx.currentTime,.8)}
 $("enter").onclick=()=>{document.body.classList.remove("pre");startMusic();started=true;show(null);cv.focus();try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 cv.addEventListener("click",()=>{if(!modal&&!document.pointerLockElement){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}});
 document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===cv});
@@ -233,7 +281,8 @@ const keys=new Set();let cy=0,cp=.04,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
  if(k==="l"&&started){if(modal==="listV")close();else if(!modal)show("listV");return}
- if(k==="e"&&started){if(modal==="cardV"||modal==="listV"){close();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
+ if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
+  if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"){close();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
  if(!modal){keys.add(k);if(k.startsWith("arrow")||k===" ")e.preventDefault()}});
 addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
 addEventListener("blur",()=>keys.clear());
@@ -416,7 +465,14 @@ function extr(poly,w){const P=[],N=[],Uv=[],I=[],h=w/2;const face=(sx)=>{const b
   P.push(-h,y0,z0,h,y0,z0,h,y1,z1,-h,y1,z1);for(let k=0;k<4;k++){N.push(0,ny,nz);Uv.push(0,0)}I.push(b,b+1,b+2,b,b+2,b+3)}return mk(P,N,Uv,I)}
 {const PX=0,PZ=-37.75,W0=C(M.t(PX,FL,PZ));
  add(G.box,C(W0,M.t(0,.15,0),M.s(6.4,.3,3.1)),"#1c1c1e",IN);for(const[w,l,x,z]of[[6.46,.05,0,1.555],[6.46,.05,0,-1.555],[.05,3.16,3.205,0],[.05,3.16,-3.205,0]])add(G.box,C(W0,M.t(x,.29,z),M.s(w,.04,l)),"#8a8a8a",IN);COL.push([PX-3.2,PX+3.2,PZ-1.55,PZ+1.55]);
- const Wc=C(W0,M.t(0,.31,0),M.ry(-Math.PI/2));buildCar((g,m,c,x={})=>add(g,C(Wc,m),c,{in:1,...x}))}
+ const Wc=C(W0,M.t(0,.31,0),M.ry(-Math.PI/2)),ao=(g,m,c,x={})=>add(g,C(Wc,m),c,{in:1,...x});buildCar(ao);
+ // Kofferraum leicht offen (nur dieser Audi): Deckel am Scharnier hinter der Heckscheibe angehoben, dunkler Innenraum
+ ao(G.box,C(M.t(0,.935,-1.79),M.rx(.24),M.t(0,.016,-.33),M.s(1.66,.032,.68)),"#a9aeb4",{sh:.55});
+ ao(G.box,C(M.t(0,.94,-2.11),M.s(1.52,.01,.6)),"#0c0c0d");
+ // drei Album-Cover, nicht sauber gestapelt, ragen hinten heraus
+ for(const[id,x,y,z,ry,rx]of[["full",-.2,.952,-2.39,.14,.16],["skull",.16,.968,-2.44,-.2,.2],["fragments",-.03,.984,-2.35,.33,.13]]){
+  const Mc=C(M.t(x,y,z),M.ry(ry),M.rx(rx));ao(G.box,C(Mc,M.s(.32,.008,.32)),"#e9e4da");
+  ao(G.quad,C(Mc,M.t(0,.0045,0),M.rx(-Math.PI/2),M.s(.31,.31,1)),[1,1,1],{tex:tex("covers/"+id+".jpg")})}}
 function buildCar(o){const SIL="#a9aeb4",GLS="#141a21",BLK="#1c1c1c",CHR="#d9dde2",car={in:1,sh:.55},glass={in:1,sh:1.4};
  const bx=(x,y,z,w,h,l,c,f={},R)=>o(G.box,C(M.t(x,y,z),R||M.I(),M.s(w,h,l)),c,f);
  const edge=(z0,y0,z1,y1,x,w,t,c,f)=>{const dz=z1-z0,dy=y1-y0;bx(x,(y0+y1)/2,(z0+z1)/2,w,t,Math.hypot(dz,dy),c,f,M.rx(-Math.atan2(dy,dz)))};
@@ -600,8 +656,9 @@ function update(dt){const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("
  near=-1;let best=3.4;for(const e of EX){if(e.center&&!(RV.t0!==null&&performance.now()/1000-RV.t0>4.2))continue;const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<best){best=d;near=e.i}}
  if(RV.t0===null&&Math.hypot(P.x,P.z-BZ)<1.7)near=-2;
  {const dx=P.x-CAR.x,dz=P.z-CAR.z,fw=dx*Math.sin(CAR.h)+dz*Math.cos(CAR.h),lt=-dx*Math.cos(CAR.h)+dz*Math.sin(CAR.h);if(Math.abs(fw)<3.3&&Math.abs(lt)<2.1&&Math.hypot(CAR.vx,CAR.vz)<3)near=-3}
- const pe=$("prompt");if(TOUCH)$("eBtn").textContent=near===-3?"Drive":near===-2?"Press":"View";if(near===-3&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("Drive the Audi 100")}else if(near===-2&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("mysterious red button")}else if(near>=0&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append(ALBUMS[near].title)}else pe.hidden=true;
- $("eBtn").hidden=!(TOUCH&&(near>=0||near===-2||near===-3)&&!modal)}
+ {const dT=Math.hypot(P.x,P.z+37.75);if(dT<4.4&&inCella(P.x,P.z)&&(near===-1||(near>=0&&dT<best)))near=-4}
+ const pe=$("prompt");if(TOUCH)$("eBtn").textContent=near===-3?"Drive":near===-2?"Press":near===-4?"Open":"View";if(near===-3&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("Drive the Audi 100")}else if(near===-2&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("mysterious red button")}else if(near===-4&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("open the trunk")}else if(near>=0&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append(ALBUMS[near].title)}else pe.hidden=true;
+ $("eBtn").hidden=!(TOUCH&&(near>=0||near===-2||near===-3||near===-4)&&!modal)}
 function camera(){const MD=driving?13:7,T=[P.x,P.y+(driving?1.3:1.55),P.z],dir=[Math.sin(cy)*Math.cos(cp),Math.sin(cp),Math.cos(cy)*Math.cos(cp)];let want=MD;
  for(let d=.3;d<=MD;d+=.15){const q=T.map((v,i)=>v+dir[i]*d);let hit=inCella(q[0],q[2])&&q[1]>H-.7;
   for(const b of CAM)if(q[0]>b[0]-.2&&q[0]<b[1]+.2&&q[1]>b[2]-.2&&q[1]<b[3]+.2&&q[2]>b[4]-.2&&q[2]<b[5]+.2){hit=true;break}
@@ -688,7 +745,7 @@ if(TOUCH){$("joy").hidden=false;document.querySelector(".help").hidden=true;$("o
  jb.addEventListener("pointermove",mv);const end=e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;kn.style.transform=""};jb.addEventListener("pointerup",end);jb.addEventListener("pointercancel",end);
  let lid=null,lx=0,ly=0;cv.addEventListener("pointerdown",e=>{lid=e.pointerId;lx=e.clientX;ly=e.clientY});
  cv.addEventListener("pointermove",e=>{if(e.pointerId!==lid||modal)return;cy-=(e.clientX-lx)*.006;cp=Math.min(1.05,Math.max(-.15,cp+(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY});
- cv.addEventListener("pointerup",()=>lid=null);$("eBtn").onclick=()=>{if(driving||near===-3){carAct()}else if(near===-2){trig()}else if(near>=0){fromList=false;openAlbum(near)}}}
+ cv.addEventListener("pointerup",()=>lid=null);$("eBtn").onclick=()=>{if(near===-4&&!driving){openTrunk()}else if(driving||near===-3){carAct()}else if(near===-2){trig()}else if(near>=0){fromList=false;openAlbum(near)}}}
 }
 }
 </script>
