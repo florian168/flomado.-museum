@@ -80,6 +80,18 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-of
 .tEq i:nth-child(2){animation-delay:-.3s}.tEq i:nth-child(3){animation-delay:-.6s}.tEq i:nth-child(4){animation-delay:-.15s}
 .trunk.mute .tEq i{animation:none;height:4px}
 @keyframes tEq{0%,100%{height:5px}50%{height:20px}}
+/* Admin-Tastenfeld (groß) */
+.pad{position:fixed;inset:0;bottom:calc(0px - var(--gb));z-index:6;background:rgba(6,7,10,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.pDev{width:min(340px,86vw,calc((100vh - 70px)*.76));padding:clamp(12px,2.4vh,20px);border-radius:22px;background:linear-gradient(#d4cdc0,#bfb7aa);box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.5);display:flex;flex-direction:column;gap:clamp(10px,2vh,16px)}
+.pDev.shake{animation:pShake .4s}
+@keyframes pShake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+#pScr{position:static;inset:auto;width:100%;height:auto;display:block;border-radius:10px;background:#0b0404;box-shadow:inset 0 2px 8px rgba(0,0,0,.8),0 0 0 3px #1a1b1d}
+.pKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(7px,1.4vh,11px)}
+.pKeys button{aspect-ratio:1.6;border:0;border-radius:12px;background:linear-gradient(#b3ab9e,#a29a8c);color:#2b2722;font:600 clamp(18px,3.4vh,26px) Inter,sans-serif;box-shadow:0 3px 0 #7d766a,0 4px 8px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.pKeys button:active{transform:translateY(2px);box-shadow:0 1px 0 #7d766a}
+.pKeys .sp{visibility:hidden}
+.ebtn.fly{bottom:calc(140px + var(--sab) - var(--gb));right:calc(var(--sar) + 34px);width:72px;height:72px;touch-action:none;-webkit-user-select:none;user-select:none}
+.toast{position:fixed;left:50%;top:calc(var(--sat) + 76px);transform:translateX(-50%);z-index:7;background:rgba(10,11,14,.82);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
 .tHint{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 18px - var(--gb));text-align:center;color:rgba(255,255,255,.7);font-size:14px;letter-spacing:.04em}
 .head h2{font:700 26px Cinzel,serif;margin:0}
 .note{font-size:12px;color:var(--mute);margin-top:14px}
@@ -106,6 +118,8 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <div class="prompt" id="prompt" hidden></div>
 <div class="joy" id="joy" hidden><div class="knob" id="knob"></div></div>
 <button class="ebtn" id="eBtn" hidden>E · view</button>
+<button class="ebtn fly" id="flyBtn" hidden>Fly</button>
+<div class="toast" id="toast" hidden></div>
 <canvas class="tacho" id="tacho" width="440" height="440" hidden aria-label="Speedometer"></canvas>
 
 <div class="veil introV" id="intro"><div class="intro"><div class="ttl">
@@ -122,6 +136,11 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <div><h2 id="cTitle"></h2><div class="meta" id="cMeta"></div><p class="desc" id="cDesc"></p><ol id="cTracks"></ol>
 <div class="actions"><a class="btn" id="cLink" href="#" rel="noopener"></a><button class="ghost" id="cClose">Close</button></div></div>
 </div></div></div>
+
+<div class="pad" id="padV" hidden>
+<button class="ghost tClose" id="pClose">Close</button>
+<div class="pDev"><canvas id="pScr" width="600" height="160"></canvas><div class="pKeys" id="pKeys"></div></div>
+</div>
 
 <div class="trunk" id="trunkV" hidden>
 <button class="ghost tClose" id="tClose">Close</button>
@@ -159,6 +178,33 @@ const released=()=>Date.now()>=SEVEN_RELEASE,coverOf=a=>a.id==="seven"&&!release
 const linkFor=a=>a.soon&&Date.now()<SEVEN_RELEASE?{h:a.soon,t:"Countdown"}:{h:a.yt,t:"Watch on YouTube"};
 $("list").innerHTML=ALBUMS.map((a,i)=>`<a href="#" data-i="${i}"><img src="${coverOf(a)}" alt=""><span></span><small></small></a>`).join("");
 [...$("list").children].forEach((el,i)=>{el.querySelector("span").textContent=ALBUMS[i].title;el.querySelector("small").textContent=ALBUMS[i].meta;el.onclick=e=>{e.preventDefault();fromList=true;openAlbum(i)}});
+// ===== Admin-Panel & Jetpack =====
+// 14-Segment-Schrift (rote Retro-Anzeige wie der Countdown) für das Admin-Panel
+const S14={A:"abcefgG",D:"abcdil",M:"bcefhj",I:"il",N:"bcefhm",E:"adefg",R:"abefgGm",O:"abcdef",C:"adef",S:"acdfgG",G:"acdefG",T:"ail",K:"efgjm"},
+ S14P={a:[0,0,1,0],b:[1,0,1,1],c:[1,1,1,2],d:[0,2,1,2],e:[0,1,0,2],f:[0,0,0,1],g:[0,1,.5,1],G:[.5,1,1,1],h:[0,0,.5,1],i:[.5,0,.5,1],j:[1,0,.5,1],k:[.5,1,0,2],l:[.5,1,.5,2],m:[.5,1,1,2]};
+function seg14(x,text,cx,cy,cw,chh){const n=text.length,gap=cw*.42,w=n*cw+(n-1)*gap;let x0=cx-w/2;const th=Math.max(3,cw*.13);x.lineCap="round";x.lineWidth=th;
+ for(const q of text){const on=S14[q]||"";for(const k in S14P){const[u0,v0,u1,v1]=S14P[k],X0=x0+u0*cw,Y0=cy-chh/2+v0*chh/2,X1=x0+u1*cw,Y1=cy-chh/2+v1*chh/2,L=Math.hypot(X1-X0,Y1-Y0),sh=Math.min(L*.18,th*.9),dx=(X1-X0)/L*sh,dy=(Y1-Y0)/L*sh,lit=on.includes(k);
+   if(q==="•")continue;x.strokeStyle=lit?"#ff2d1a":"#1a0403";x.shadowColor="#ff2d1a";x.shadowBlur=lit?14:0;x.beginPath();x.moveTo(X0+dx,Y0+dy);x.lineTo(X1-dx,Y1-dy);x.stroke()}
+  if(q==="•"){x.fillStyle="#ff2d1a";x.shadowColor="#ff2d1a";x.shadowBlur=14;x.beginPath();x.arc(x0+cw/2,cy,cw*.2,0,Math.PI*2);x.fill()}
+  x0+=cw+gap}x.shadowBlur=0}
+// Code wird nur als Prüfsumme gespeichert (steht nicht im Klartext im Code).
+const ADMIN_H=1858086843;
+const fnv=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
+let JET=false,vy=0,flyHold=false,thrust=false,padIn="",padBusy=false;try{JET=localStorage.getItem("flomado_jet")==="1"}catch(e){}
+let toastT=0;function toast(msg){const e=$("toast");e.textContent=msg;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4200)}
+function padDraw(text){const c=$("pScr"),x=c.getContext("2d");x.fillStyle="#0b0404";x.fillRect(0,0,c.width,c.height);const n=Math.max(5,text.length),cw=Math.min(64,c.width*.8/(n*1.42));seg14(x,text,c.width/2,c.height/2,cw,cw*1.7)}
+// Pieptöne: ein Synth-Klang (Rechteck durch Tiefpass), nur Tonhöhe/Muster unterschiedlich
+function beep(seq){if(!actx||!AOUT||!musicOn)return;let t=actx.currentTime+.01;for(const[fq,d,g]of seq){const o=actx.createOscillator(),lp=actx.createBiquadFilter(),v=actx.createGain();o.type="square";o.frequency.value=fq;lp.type="lowpass";lp.frequency.value=2600;
+ v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.09,t+.006);v.gain.setValueAtTime(.09,t+d-.02);v.gain.linearRampToValueAtTime(0,t+d);o.connect(lp);lp.connect(v);v.connect(AOUT);o.start(t);o.stop(t+d+.02);t+=d+(g||0)}}
+const BEEP={key:[[1320,.07]],del:[[740,.09]],ok:[[1100,.06,.05],[1100,.06,.05],[1100,.06,.12]],good:[[1046,.09,.03],[1318,.09,.03],[1760,.18]],bad:[[440,.16,.06],[330,.34]]};
+function padKey(k){if(padBusy)return;if(k==="del"){padIn=padIn.slice(0,-1);beep(BEEP.del)}else if(k==="ok"){padCheck();return}else if(padIn.length<8){padIn+=k;beep(BEEP.key)}padDraw(padIn?"•".repeat(padIn.length):"ADMIN")}
+function padCheck(){if(!padIn){beep(BEEP.del);return}padBusy=true;const ok=fnv("flomado.admin:"+padIn)===ADMIN_H;padIn="";beep(BEEP.ok);padDraw("• • •");setTimeout(()=>{beep(ok?BEEP.good:BEEP.bad);padDraw(ok?"GRANTED":"DENIED");
+ if(!ok){const d=document.querySelector(".pDev");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");setTimeout(()=>{padBusy=false;padDraw("ADMIN")},1300);return}
+ setTimeout(()=>{padBusy=false;JET=true;try{localStorage.setItem("flomado_jet","1")}catch(e){}close();toast(TOUCH?"jetpack equipped · hold FLY to fly":"jetpack equipped · hold SPACE to fly")},1100)},560)}
+function openPad(){padIn="";padBusy=false;padDraw("ADMIN");show("padV")}
+{const K=$("pKeys");for(const k of["1","2","3","4","5","6","7","8","9","del","","ok"]){const b=document.createElement("button");if(!k){b.className="sp";b.tabIndex=-1}else{b.textContent=k==="del"?"⌫":k==="ok"?"⏎":k;b.setAttribute("aria-label",k==="del"?"delete":k==="ok"?"enter":k);b.onclick=()=>padKey(k)}K.append(b)}}
+$("pClose").onclick=()=>close();
+{const fb=$("flyBtn"),on=e=>{e.preventDefault();flyHold=true},off=()=>{flyHold=false};fb.addEventListener("pointerdown",on);for(const ev of["pointerup","pointercancel","pointerleave"])fb.addEventListener(ev,off);fb.addEventListener("contextmenu",e=>e.preventDefault())}
 // ===== Kofferraum des Museums-Audi =====
 // Songs im Kofferraum: audio/trunk/<id>.mp3 (nur hier verwendet, nirgends sonst im Museum)
 const TRUNK=["flex","full","visions","skull","seasons","fragments"],TROT=[-6,4,-2.5,7,-4,2],TOFF=[[-8,6],[10,-4],[-4,-10],[6,8],[-12,-2],[4,12]];
@@ -184,7 +230,7 @@ function tDrag(c,j){let x0=null,y0=0,dx=0,t0=0;
   if(Math.abs(dx)>90||(v>.6&&Math.abs(dx)>30))tNext(dx>0?1:-1);else c.style.transform=`translate(${TOFF[j][0]}px,${TOFF[j][1]}px) rotate(${TROT[j]}deg)`}}
 function openTrunk(){trunkOpen=true;tRender();show("trunkV");if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx])}
 $("tClose").onclick=()=>close();
-function show(v){if(modal==="trunkV"&&v!=="trunkV")trunkStop();for(const id of["intro","cardV","listV","trunkV"])$(id).hidden=id!==v;modal=v;if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
+function show(v){if(modal==="trunkV"&&v!=="trunkV")trunkStop();for(const id of["intro","cardV","listV","trunkV","padV"])$(id).hidden=id!==v;modal=v;if(v){$("flyBtn").hidden=true;flyHold=false}if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
 function openAlbum(i){const a=ALBUMS[i],l=linkFor(a);$("cImg").src=coverOf(a);$("cImg").alt=a.title+" cover";$("cTitle").textContent=a.title;$("cMeta").textContent=a.meta;$("cDesc").textContent=a.desc;
  const ol=$("cTracks");ol.innerHTML="";(a.tracks||[]).forEach(t=>{const li=document.createElement("li");li.textContent=t;ol.append(li)});ol.hidden=!a.tracks;
  const lk=$("cLink");if(a.na){lk.removeAttribute("href");lk.textContent="Not available";lk.classList.add("na");lk.setAttribute("aria-disabled","true")}else{lk.href=l.h;lk.textContent=l.t;lk.classList.remove("na");lk.removeAttribute("aria-disabled")}show("cardV")}
@@ -205,7 +251,7 @@ const close=()=>{if(modal==="cardV"&&fromList){fromList=false;show("listV");retu
   const mx=Math.min(innerWidth*.84,760),cw=Math.max(h.getBoundingClientRect().width,k.getBoundingClientRect().width);if(cw>mx){const f=mx/cw;h.style.fontSize=(parseFloat(h.style.fontSize)*f).toFixed(2)+"px";k.style.fontSize=(parseFloat(k.style.fontSize)*f).toFixed(2)+"px"}
   k.style.fontSize=(parseFloat(getComputedStyle(k).fontSize)*.58).toFixed(2)+"px"};// Kicker bewusst kleiner als flomado.
  fit();addEventListener("resize",fit);if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",fit)}setTimeout(fit,600);setTimeout(fit,2000)}
-$("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)";$("tClose").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
+$("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)";$("tClose").textContent="Close (E)";$("pClose").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
 // ===== Musik =====
 // PLATZHALTER: Die Jazzmusik wird live im Browser erzeugt und ist nur übergangsweise drin.
 // Eigene Jazzmusik: Datei (mp3) neben index.html legen und hier eintragen, z. B. "music/jazz.mp3".
@@ -283,7 +329,7 @@ addEventListener("keydown",e=>{const k=e.key.toLowerCase();
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
  if(k==="l"&&started){if(modal==="listV")close();else if(!modal)show("listV");return}
  if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
-  if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"){close();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
+  if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"){close();return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
  if(!modal){keys.add(k);if(k.startsWith("arrow")||k===" ")e.preventDefault()}});
 addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
 addEventListener("blur",()=>keys.clear());
@@ -365,13 +411,13 @@ const S=[];// statische Objekte
 const add=(g,m,c,o={})=>S.push({g,m,c:typeof c==="string"?hex(c):c,...o});
 const B=(x0,x1,y0,y1,z0,z1)=>C(M.t((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),M.s(x1-x0,y1-y0,z1-z0));
 const COL=[],CAM=[];// Kollision (xz) & Kamera-Hindernisse
-const solid=(x0,x1,y0,y1,z0,z1,c,o)=>{add(G.box,B(x0,x1,y0,y1,z0,z1),c,o);if(y0<2)COL.push([x0,x1,z0,z1]);CAM.push([x0,x1,y0,y1,z0,z1])};
+const solid=(x0,x1,y0,y1,z0,z1,c,o)=>{add(G.box,B(x0,x1,y0,y1,z0,z1),c,o);if(y0<2)COL.push([x0,x1,z0,z1,y1]);CAM.push([x0,x1,y0,y1,z0,z1])};
 const MARBLE="#ebe5d9",STONE="#ddd5c6",SHADE="#cbc2b2",ROOF="#9b7a66",BRONZE="#5c4d3b";
 add(G.quad,C(M.rx(-Math.PI/2),M.s(700,700,1)),"#f2f2f2");
 [[20.5,4.5,-44.5,0],[19.75,3.75,-43.75,.3],[19,3,-43,.6]].forEach(([w,z0,z1,y],i)=>add(G.box,B(-w,w,y,y+.3,z1,z0),i%2?STONE:MARBLE));
 const FL=.9,H=8.4;// Bodenhöhe Tempel, Säulenhöhe
 const column=(x,z)=>{add(G.flute,C(M.t(x,FL+.25+3.3,z),M.s(1.12,6.6,1.12)),MARBLE);add(G.box,B(x-.68,x+.68,FL,FL+.25,z-.68,z+.68),STONE);
- add(G.ech,C(M.t(x,H-.42,z),M.s(1.12,.36,1.12)),MARBLE);add(G.box,B(x-.78,x+.78,H-.24,H,z-.78,z+.78),STONE);COL.push([x-.55,x+.55,z-.55,z+.55]);CAM.push([x-.55,x+.55,0,H,z-.55,z+.55])};
+ add(G.ech,C(M.t(x,H-.42,z),M.s(1.12,.36,1.12)),MARBLE);add(G.box,B(x-.78,x+.78,H-.24,H,z-.78,z+.78),STONE);COL.push([x-.55,x+.55,z-.55,z+.55,H+.85]);CAM.push([x-.55,x+.55,0,H,z-.55,z+.55])};
 for(let x=-18;x<=18;x+=4){column(x,1.8);column(x,-41.8)}
 const UPL=[];for(let x=-16;x<=16;x+=4){if(x!==0)UPL.push([x,FL,2.6]);UPL.push([x,FL,-42.6])}
 for(const[x,y,z]of UPL){add(G.box,B(x-.22,x+.22,y,y+.14,z-.2,z+.2),"#2a2a2c");add(G.box,B(x-.16,x+.16,y+.11,y+.17,z-.14,z+.14),[1,.86,.62],{unlit:1})}for(let z=-2.2;z>=-38.2;z-=4){column(-18,z);column(18,z)}
@@ -383,6 +429,11 @@ const PY=H+1.75;for(const z of[2.7,-42.7]){add(G.tri,C(M.t(0,PY,z),M.s(39.6,3.2,
 const ang=Math.atan2(3.2,19.8);for(const sx of[-1,1])add(G.box,C(M.t(sx*9.9,PY+1.62,-20),M.rz(-sx*ang),M.s(20.8,.3,47.6)),ROOF);
 add(G.box,B(-10.8,10.8,H+.08,H+1.5,2.6,2.78),MARBLE);add(G.quad,C(M.t(0,H+.79,2.82),M.s(20.4,1.275,1)),[1,1,1],{tex:(()=>{const c=document.createElement("canvas");c.width=2048;c.height=128;const x=c.getContext("2d");x.font="700 100px Cinzel, serif";x.fillStyle="#4f493f";x.textBaseline="middle";
  x.fillStyle="#ffdca8";x.shadowColor="rgba(255,170,80,.9)";x.shadowBlur=18;const ch=[..."FLOMADO. MUSEUM"],ws=ch.map(q=>x.measureText(q).width),gap=(c.width*.92-ws.reduce((a,b)=>a+b,0))/(ch.length-1);let px=c.width*.04;ch.forEach((q,i)=>{x.fillText(q,px,68);px+=ws[i]+gap});return tex(c)})(),unlit:1,tr:1});
+// Admin-Panel: linke Außenwand der Cella, zwischen 2. und 3. Säule von vorne (nur von außen erreichbar)
+{const PZc=-4.2,PX0=-16.5,PCOL="#cfc8bb";add(G.box,B(PX0-.1,PX0,FL+.95,FL+2.42,PZc-.6,PZc+.6),PCOL);
+ add(G.box,B(PX0-.13,PX0-.1,FL+1.98,FL+2.32,PZc-.44,PZc+.44),"#1a1b1d");
+ add(G.quad,C(M.t(PX0-.132,FL+2.15,PZc),M.ry(-Math.PI/2),M.s(.84,.3,1)),[1,1,1],{unlit:1,tex:(()=>{const c=document.createElement("canvas");c.width=512;c.height=184;const x=c.getContext("2d");x.fillStyle="#0b0404";x.fillRect(0,0,512,184);seg14(x,"ADMIN",256,92,62,104);return tex(c)})()});
+ for(let r=0;r<4;r++)for(let k=0;k<3;k++){if(r===3&&k===1)continue;const y=FL+1.8-r*.17,z=PZc+(k-1)*.22;add(G.box,B(PX0-.14,PX0-.1,y-.065,y+.065,z-.09,z+.09),"#b5ad9f")}}
 // Cella (innen dunkel)
 const IN={in:1};const WALL="#1b1b1d";
 solid(-16.5,-15.5,0,H,-40.5,.5,MARBLE);solid(15.5,16.5,0,H,-40.5,.5,MARBLE);solid(-16.5,16.5,0,H,-40.5,-39.5,MARBLE);
@@ -641,27 +692,47 @@ const OBJ={
 const P={x:0,z:50,y:0,yaw:Math.PI,ph:0};let camD=7;
 const gh=(x,z)=>{const a=Math.abs(x);if(a<=19&&z<=3&&z>=-43)return FL;if(a<=19.75&&z<=3.75&&z>=-43.75)return .6;if(a<=20.5&&z<=4.5&&z>=-44.5)return .3;return 0};
 const inCella=(x,z)=>Math.abs(x)<15.5&&z<-.5&&z>-39.5;
-function collide(){const r=.4;for(const[x0,x1,z0,z1]of COL){const cx=Math.max(x0,Math.min(P.x,x1)),cz=Math.max(z0,Math.min(P.z,z1)),dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz);
+function collide(){const r=.4;for(const cb of COL){const[x0,x1,z0,z1]=cb;if(P.y>(cb.length>4?cb[4]:2.2)-.3)continue;const cx=Math.max(x0,Math.min(P.x,x1)),cz=Math.max(z0,Math.min(P.z,z1)),dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz);
  if(d<r){if(d>1e-5){P.x=cx+dx/d*r;P.z=cz+dz/d*r}else{const o=[[P.x-x0+r,-1,0],[x1-P.x+r,1,0],[P.z-z0+r,0,-1],[z1-P.z+r,0,1]].sort((a,b)=>a[0]-b[0])[0];P.x+=o[1]*o[0];P.z+=o[2]*o[0]}}}}
 carAct=()=>{if(driving){driving=false;const lx=Math.cos(CAR.h),lz=-Math.sin(CAR.h);P.x=CAR.x+lx*1.7;P.z=CAR.z+lz*1.7;P.yaw=CAR.h}else{driving=true}};
 function carCol(){const dx=P.x-CAR.x,dz=P.z-CAR.z,sf=Math.sin(CAR.h),cf=Math.cos(CAR.h),fw=dx*sf+dz*cf,lt=-dx*cf+dz*sf,ef=2.55+.35-Math.abs(fw),el=.95+.35-Math.abs(lt);if(ef>0&&el>0){if(el<ef){const n=Math.sign(lt)||1;P.x+=-cf*n*el;P.z+=sf*n*el}else{const n=Math.sign(fw)||1;P.x+=sf*n*ef;P.z+=cf*n*ef}}}
-function update(dt){const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
+// Jetpack-Physik, Dach und Modell (im Spielblock, braucht P/H/COL)
+const ROOF_Y=x=>H+1.95+(19.8-Math.min(19.8,Math.abs(x)))*3.2/19.8,inFoot=(x,z)=>Math.abs(x)<=19.8&&z<=3&&z>=-43;
+function floorAt(x,z,y){if(inFoot(x,z)&&y>H-.4)return ROOF_Y(x);let fl=gh(x,z);for(const b of COL)if(b.length>4&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&b[4]<=y+.35&&b[4]>fl)fl=b[4];return fl}
+function ceilAt(x,z,y){if(!inFoot(x,z)||y>H-.4)return 48;return inCella(x,z)?H-2.6:H-2}
+let thrustPrev=false;
+function jetStep(dt,ox,oz){thrust=JET&&!driving&&!modal&&(keys.has(" ")||flyHold);if(thrust&&!thrustPrev)vy=Math.max(vy,9);thrustPrev=thrust;
+ // Gebälk und Dachkante wirken von der Seite wie eine Wand
+ if(!inFoot(ox,oz)&&inFoot(P.x,P.z)&&P.y>H-2.05&&P.y<ROOF_Y(P.x)-.05){P.x=ox;P.z=oz}
+ const fl=floorAt(P.x,P.z,P.y),cl=ceilAt(P.x,P.z,P.y);
+ if(thrust)vy+=(11-vy)*Math.min(1,dt*6);else vy=Math.max(-22,vy-20*dt);
+ if(P.y<=fl+.06&&vy<=0&&!thrust){vy=0;P.y+=(fl-P.y)*Math.min(1,dt*14)}
+ else{P.y+=vy*dt;if(P.y<fl){P.y=fl;vy=0}if(P.y>cl){P.y=cl;vy=Math.min(vy,0)}}}
+function jetpack(D,ch,t,ins){const ex=ins?{in:1}:{},p=(g,m,c,o={})=>D.push({g,m:C(ch,m),c:typeof c==="string"?hex(c):c,...ex,...o});
+ p(G.box,C(M.t(0,.34,-.17),M.s(.3,.36,.05)),"#2b2e33",{sh:.4});
+ for(const sx of[-1,1]){const X=sx*.095;p(G.cyl,C(M.t(X,.33,-.25),M.s(.13,.42,.13)),"#6a7078",{sh:.7});p(G.sph,C(M.t(X,.54,-.25),M.s(.13,.09,.13)),"#6a7078",{sh:.7});
+  p(G.cyl,C(M.t(X,.43,-.25),M.s(.136,.045,.136)),"#ff8a2a");p(G.cone,C(M.t(X,.08,-.25),M.s(.11,.1,.11)),"#24262a",{sh:.5});
+  if(thrust){const L=.34+.1*Math.sin(t*47+sx*2)+.06*Math.sin(t*83+sx),Li=L*.6;
+   p(G.cone,C(M.t(X,.03-L/2,-.25),M.rx(Math.PI),M.s(.1,L,.1)),[1,.42,.06],{unlit:1});
+   p(G.cone,C(M.t(X,.03-Li/2,-.25),M.rx(Math.PI),M.s(.055,Li,.055)),[1,.88,.45],{unlit:1})}}}
+function update(dt){if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
  driveStep(dt,driving?Math.max(-1,Math.min(1,F)):0,driving?Math.max(-1,Math.min(1,Rr)):0);
  $("tacho").hidden=!driving||!!modal;if(TOUCH)$("eBtn").style.bottom=driving?"190px":"";
  if(driving){const spd=Math.hypot(CAR.vx,CAR.vz);TACHO.draw(spd*8.3,spd*dt*8.3/3.6);P.x=CAR.x;P.z=CAR.z;P.y=0;P.moving=false;ambSet(false);near=-1;let dd=CAR.h+Math.PI-cy;dd=Math.atan2(Math.sin(dd),Math.cos(dd));if(!drag&&!locked||true)cy+=dd*Math.min(1,dt*2.5);
   const pe=$("prompt");pe.hidden=!!modal;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("Exit car");$("eBtn").hidden=!(TOUCH&&!modal);if(TOUCH)$("eBtn").textContent="Exit";return}
- let mx=-Math.sin(cy)*F+Math.cos(cy)*Rr,mz=-Math.cos(cy)*F-Math.sin(cy)*Rr;const l=Math.hypot(mx,mz);
+ const ox=P.x,oz=P.z;let mx=-Math.sin(cy)*F+Math.cos(cy)*Rr,mz=-Math.cos(cy)*F-Math.sin(cy)*Rr;const l=Math.hypot(mx,mz);
  if(l>.05){if(l>1){mx/=l;mz/=l}const sp=3.1;P.x+=mx*sp*dt;P.z+=mz*sp*dt;P.ph+=dt*sp*2.0;
   let d=Math.atan2(mx,mz)-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*12)}else P.ph*=.85;
- P.moving=l>.05;collide();carCol();ambSet(inCella(P.x,P.z));P.y+=(gh(P.x,P.z)-P.y)*Math.min(1,dt*14);
+ collide();carCol();jetStep(dt,ox,oz);P.moving=l>.05&&P.y<=floorAt(P.x,P.z,P.y)+.08;ambSet(inCella(P.x,P.z));
  near=-1;let best=3.4;for(const e of EX){if(e.center&&!(RV.t0!==null&&performance.now()/1000-RV.t0>4.2))continue;const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<best){best=d;near=e.i}}
  if(RV.t0===null&&Math.hypot(P.x,P.z-BZ)<1.7)near=-2;
  {const dx=P.x-CAR.x,dz=P.z-CAR.z,fw=dx*Math.sin(CAR.h)+dz*Math.cos(CAR.h),lt=-dx*Math.cos(CAR.h)+dz*Math.sin(CAR.h);if(Math.abs(fw)<3.3&&Math.abs(lt)<2.1&&Math.hypot(CAR.vx,CAR.vz)<3)near=-3}
  {const dT=Math.hypot(P.x,P.z+37.75);if(dT<4.4&&inCella(P.x,P.z)&&(near===-1||(near>=0&&dT<best)))near=-4}
- const pe=$("prompt");if(TOUCH)$("eBtn").textContent=near===-3?"Drive":near===-2?"Press":near===-4?"Open":"View";if(near===-3&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("Drive the Audi 100")}else if(near===-2&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("mysterious red button")}else if(near===-4&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("open the trunk")}else if(near>=0&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append(ALBUMS[near].title)}else pe.hidden=true;
- $("eBtn").hidden=!(TOUCH&&(near>=0||near===-2||near===-3||near===-4)&&!modal)}
+ if(!inCella(P.x,P.z)&&P.x<-16.5&&P.x>-18.8&&Math.abs(P.z+4.2)<1.5&&P.y<FL+.6)near=-5;
+ const pe=$("prompt");if(TOUCH)$("eBtn").textContent=near===-3?"Drive":near===-2?"Press":near===-4?"Open":near===-5?"Enter":"View";if(near===-3&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("Drive the Audi 100")}else if(near===-2&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("mysterious red button")}else if(near===-4&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("open the trunk")}else if(near===-5&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("admin panel")}else if(near>=0&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append(ALBUMS[near].title)}else pe.hidden=true;
+ $("eBtn").hidden=!(TOUCH&&(near>=0||near===-2||near===-3||near===-4||near===-5)&&!modal)}
 function camera(){const MD=driving?13:7,T=[P.x,P.y+(driving?1.3:1.55),P.z],dir=[Math.sin(cy)*Math.cos(cp),Math.sin(cp),Math.cos(cy)*Math.cos(cp)];let want=MD;
- for(let d=.3;d<=MD;d+=.15){const q=T.map((v,i)=>v+dir[i]*d);let hit=inCella(q[0],q[2])&&q[1]>H-.7;
+ for(let d=.3;d<=MD;d+=.15){const q=T.map((v,i)=>v+dir[i]*d);let hit=(inCella(q[0],q[2])&&q[1]>H-.7&&P.y<H)||(P.y>H&&inFoot(q[0],q[2])&&q[1]<ROOF_Y(q[0])+.2);
   for(const b of CAM)if(q[0]>b[0]-.2&&q[0]<b[1]+.2&&q[1]>b[2]-.2&&q[1]<b[3]+.2&&q[2]>b[4]-.2&&q[2]<b[5]+.2){hit=true;break}
   if(hit){want=Math.max(.6,d-.3);break}}
  camD=want<camD?want:camD+(want-camD)*.08;return{e:T.map((v,i)=>v+dir[i]*camD),T}}
@@ -699,7 +770,7 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
   D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}
  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
- {const ins=inCella(P.x,P.z);figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv,ph,t,ins?{in:1}:{})}
+ {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv,ph,t,ins?{in:1}:{});if(JET)jetpack(D,fg.ch,t,ins)}
  D.push({g:G.quad,m:C(M.t(P.x,P.y+.03,P.z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1});return D}
 function drawO(o){gl.uniformMatrix4fv(U.uM,false,o.m);gl.uniformMatrix3fv(U.uN,false,o.nm||(o.nm=nmat(o.m)));gl.uniform3fv(U.uC,o.c);gl.uniform1f(U.uTex,o.tex?1:0);if(o.tex)gl.bindTexture(gl.TEXTURE_2D,o.tex);
  gl.uniform1f(U.uUnlit,o.unlit?1:0);gl.uniform1f(U.uA,o.a??1);gl.uniform1f(U.uIn,o.in?1:0);gl.uniform1f(U.uSh,o.sh||0);const g=o.g;
@@ -746,7 +817,7 @@ if(TOUCH){$("joy").hidden=false;document.querySelector(".help").hidden=true;$("o
  jb.addEventListener("pointermove",mv);const end=e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;kn.style.transform=""};jb.addEventListener("pointerup",end);jb.addEventListener("pointercancel",end);
  let lid=null,lx=0,ly=0;cv.addEventListener("pointerdown",e=>{lid=e.pointerId;lx=e.clientX;ly=e.clientY});
  cv.addEventListener("pointermove",e=>{if(e.pointerId!==lid||modal)return;cy-=(e.clientX-lx)*.006;cp=Math.min(1.05,Math.max(-.15,cp+(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY});
- cv.addEventListener("pointerup",()=>lid=null);$("eBtn").onclick=()=>{if(near===-4&&!driving){openTrunk()}else if(driving||near===-3){carAct()}else if(near===-2){trig()}else if(near>=0){fromList=false;openAlbum(near)}}}
+ cv.addEventListener("pointerup",()=>lid=null);$("eBtn").onclick=()=>{if(near===-5&&!driving){openPad()}else if(near===-4&&!driving){openTrunk()}else if(driving||near===-3){carAct()}else if(near===-2){trig()}else if(near>=0){fromList=false;openAlbum(near)}}}
 }
 }
 </script>
