@@ -189,7 +189,7 @@ function seg14(x,text,cx,cy,cw,chh){const n=text.length,gap=cw*.42,w=n*cw+(n-1)*
   if(q==="•"){x.fillStyle="#ff2d1a";x.shadowColor="#ff2d1a";x.shadowBlur=14;x.beginPath();x.arc(x0+cw/2,cy,cw*.2,0,Math.PI*2);x.fill()}
   x0+=cw+gap}x.shadowBlur=0}
 // Code wird nur als Prüfsumme gespeichert (steht nicht im Klartext im Code).
-const ADMIN_H=1858086843;
+const ADMIN_H=1275503683;
 const fnv=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
 let JET=false,vy=0,flyHold=false,thrust=false,padIn="",padBusy=false,FP=0,AIRMV=0;/* Jetpack gilt nur bis zum Neuladen */
 let toastT=0;function toast(msg){const e=$("toast");e.textContent=msg;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4200)}
