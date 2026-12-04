@@ -68,6 +68,7 @@ canvas{touch-action:none}
 .btn.na{background:#d9d9d9;color:#6b6b6b;cursor:not-allowed;pointer-events:none}
 .tacho{position:fixed;inset:auto 18px 14px auto;width:220px;height:220px;pointer-events:none;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
 @media(max-height:520px),(max-width:600px){.tacho{width:150px;height:150px}}
+body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.pre .tacho{visibility:hidden}
 [hidden]{display:none!important}
 @media(max-width:600px){.album{grid-template-columns:1fr}.help{display:none}}
 @media(max-height:520px){.veil{padding:10px}.card{padding:16px 22px;max-height:calc(100vh - 20px)}
@@ -75,7 +76,7 @@ canvas{touch-action:none}
  .album{grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:16px}.album h2{font-size:24px}}
 </style>
 </head>
-<body>
+<body class="pre">
 <canvas id="c" tabindex="0"></canvas>
 <div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button><button class="ghost" id="music" aria-pressed="true">♪ Sounds on</button><button class="ghost" id="openList">Albums · L</button></div></div>
 <div class="help">WASD move · mouse look · E view album · Esc free cursor</div>
@@ -196,7 +197,7 @@ function startMusic(){
    if(cyc%3!==2){let bt=0;for(const[m,d]of MEL[k]){if(m)sax(m+(Math.random()<.12?2:0),t+(bt+.5)*B,d*B*.95,.05);bt+=d}}});cyc++};
  const tick=()=>{while(cStart<actx.currentTime+1.5){cycle(cStart);cStart+=32*B}};if(!MUSIC_URL){setInterval(tick,250);tick()}
  musicGain=()=>musicOn&&ambState===true?.4:0;master.gain.setTargetAtTime(musicGain(),actx.currentTime,.8)}
-$("enter").onclick=()=>{startMusic();started=true;show(null);cv.focus();try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+$("enter").onclick=()=>{document.body.classList.remove("pre");startMusic();started=true;show(null);cv.focus();try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 cv.addEventListener("click",()=>{if(!modal&&!document.pointerLockElement){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}});
 document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===cv});
 const keys=new Set();let cy=0,cp=.24,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(pointer:coarse)").matches;
@@ -210,7 +211,7 @@ addEventListener("blur",()=>keys.clear());
 let drag=false;cv.addEventListener("mousedown",()=>drag=true);addEventListener("mouseup",()=>drag=false);
 addEventListener("mousemove",e=>{if(modal)return;if(locked||drag){cy-=e.movementX*.0026;cp=Math.min(1.05,Math.max(-.15,cp+e.movementY*.0022))}});
 
-if(!gl){$("enter").textContent="Show albums";$("glnote").hidden=false;$("enter").onclick=()=>{started=true;show("listV")};}
+if(!gl){$("enter").textContent="Show albums";$("glnote").hidden=false;$("enter").onclick=()=>{document.body.classList.remove("pre");started=true;show("listV")};}
 else{
 // ===== Mini-3D-Engine (WebGL) =====
 const M={I(){const m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m},
