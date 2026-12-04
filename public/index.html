@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="flomado. museum">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
 <meta name="description" content="The MUSEUM of flomado. – revisit every album from flomado. in a walkable 3D museum, right in your browser.">
 <meta name="theme-color" content="#f2f2f2">
 <meta property="og:title" content="The MUSEUM of flomado.">
@@ -20,7 +26,7 @@
    LAYOUT: full-screen canvas, corner HUD, centred cards for intro / album / list. */
 :root{color-scheme:light;--ink:#141414;--mute:#6b6b6b;--gold:#c9a14a;--blue:#1f4e8c;--red:#b33a2b}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#f2f2f2;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#f2f2f2;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
 .hud{position:fixed;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 .brand{font:700 17px Cinzel,serif;letter-spacing:.04em;background:rgba(255,255,255,.85);border-radius:99px;padding:10px 16px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
@@ -72,7 +78,7 @@ canvas{touch-action:none}
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
-<div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="music" aria-pressed="true">♪ Music on</button><button class="ghost" id="openList">Albums · L</button></div></div>
+<div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button><button class="ghost" id="music" aria-pressed="true">♪ Music on</button><button class="ghost" id="openList">Albums · L</button></div></div>
 <div class="help">WASD move · mouse look · E view album · Esc free cursor</div>
 <div class="prompt" id="prompt" hidden></div>
 <div class="joy" id="joy" hidden><div class="knob" id="knob"></div></div>
@@ -85,6 +91,7 @@ canvas{touch-action:none}
 <p>Revisit every album from flomado. – starting in 2020 and continuing until today.</p>
 <div class="keys"><span>WASD · move</span><span>Mouse · look</span><span>E · view</span><span>L · all albums</span></div>
 <button id="enter">Explore now</button>
+<p class="note" id="iosTip" hidden>Tip: tap <b>Share → Add to Home Screen</b> to play in fullscreen.</p>
 <p class="note" id="glnote" hidden>Your browser could not start 3D graphics. Use the album list instead.</p>
 </div></div>
 
@@ -127,6 +134,12 @@ function openAlbum(i){const a=ALBUMS[i],l=linkFor(a);$("cImg").src=coverOf(a);$(
  const ol=$("cTracks");ol.innerHTML="";(a.tracks||[]).forEach(t=>{const li=document.createElement("li");li.textContent=t;ol.append(li)});ol.hidden=!a.tracks;
  const lk=$("cLink");if(a.na){lk.removeAttribute("href");lk.textContent="Not available";lk.classList.add("na");lk.setAttribute("aria-disabled","true")}else{lk.href=l.h;lk.textContent=l.t;lk.classList.remove("na");lk.removeAttribute("aria-disabled")}show("cardV")}
 const close=()=>{if(modal==="cardV"&&fromList){fromList=false;show("listV");return}fromList=false;show(started?null:"intro");cv.focus()};
+{const el=document.documentElement,canFS=!!(el.requestFullscreen||el.webkitRequestFullscreen),isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),standalone=matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches||navigator.standalone;
+ const goFS=()=>{try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:"hide"});r&&r.catch&&r.catch(()=>{});screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}};
+ const exitFS=()=>{try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}};
+ if(canFS&&!standalone){$("fs").hidden=false;$("fs").onclick=()=>isFS()?exitFS():goFS();$("enter").addEventListener("click",()=>{if(matchMedia("(pointer:coarse)").matches&&!isFS())goFS()})}
+ else if(!standalone&&/iPhone|iPod/.test(navigator.userAgent))$("iosTip").hidden=false;
+ const upd=()=>{$("fs").textContent=isFS()?"✕ Fullscreen":"⛶ Fullscreen"};document.addEventListener("fullscreenchange",upd);document.addEventListener("webkitfullscreenchange",upd);upd()}
 $("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
 // ===== Musik =====
 // PLATZHALTER: Die Jazzmusik wird live im Browser erzeugt und ist nur übergangsweise drin.
