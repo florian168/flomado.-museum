@@ -612,13 +612,25 @@ function drawO(o){gl.uniformMatrix4fv(U.uM,false,o.m);gl.uniformMatrix3fv(U.uN,f
 for(const k of["p","n","u"])gl.enableVertexAttribArray(A[k]);gl.uniform1i(U.uT,0);gl.activeTexture(gl.TEXTURE0);
 gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(.07,.08,.11,1);
 gl.uniform3fv(U.uFog,[.07,.08,.11]);gl.uniform2fv(U.uFR,[35,150]);gl.uniform3fv(U.uSp,new Float32Array(SP));gl.uniform3fv(U.uUp,new Float32Array(UPL.concat([[0,-999,0]]).slice(0,18).flat()));gl.uniform1fv(U.uSr,new Float32Array([...Array(10)].map((_,i)=>i===BL?.32:1)));gl.uniform1fv(U.uSi,new Float32Array([...Array(10)].map((_,i)=>SP[i*3+2]<-36?.7:1.35)));
+// Sternenhimmel: eine Kuppel mit vorab gezeichneter Sternentextur (1 Draw-Call)
+const STAR=(()=>{const W=2048,Hh=1024,c=document.createElement("canvas");c.width=W;c.height=Hh;const x=c.getContext("2d"),r=R(77);x.clearRect(0,0,W,Hh);
+ const band=(u,v)=>Math.exp(-Math.pow((v-.7-.12*Math.sin(u*6.283+1.3))/.05,2));
+ for(let i=0;i<14000;i++){const u=r(),v=.5+.5*Math.pow(r(),.75);const lat=(v-.5)*Math.PI,sq=Math.max(.15,Math.cos(lat));const mw=band(u,v);if(r()>.35+.65*mw&&i%3)continue;
+  const m=Math.pow(r(),5),a=Math.min(1,.18+m*1.6),sz=(m>.6?1.25:m>.25?.85:.55);const px=u*W,py=(1-v)*Hh;
+  const tint=r()<.15?"255,214,180":r()<.2?"190,210,255":"255,255,255";x.fillStyle=`rgba(${tint},${a})`;x.beginPath();x.ellipse(px,py,sz/sq,sz,0,0,7);x.fill();
+  }
+
+ const g=x.createLinearGradient(0,Hh*.5,0,Hh*.36);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");x.globalCompositeOperation="destination-out";x.fillStyle=g;x.fillRect(0,Hh*.36,W,Hh*.14);x.fillRect(0,Hh*.5,W,Hh*.5);x.globalCompositeOperation="source-over";
+ return{tex:tex(c)}})();
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  if(started&&!modal)update(dt);
  const dpr=Math.min(TOUCH?1.5:2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const v=camera();gl.uniformMatrix4fv(U.uVP,false,M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T)));gl.uniform3fv(U.uEye,v.e);
- const all=S.concat(dyn(t));gl.disable(gl.BLEND);gl.depthMask(true);for(const o of all)if(!o.tr)drawO(o);
+ const all=S.concat(dyn(t));
+ if(!inCella(P.x,P.z)){gl.enable(gl.BLEND);gl.depthMask(false);drawO({g:G.sph,m:C(M.t(v.e[0],v.e[1],v.e[2]),M.ry(t*.004),M.s(600,600,600)),nm:null,c:[1,1,1],tex:STAR.tex,unlit:1,in:1,tr:1});gl.depthMask(true)}
+ gl.disable(gl.BLEND);gl.depthMask(true);for(const o of all)if(!o.tr)drawO(o);
  gl.enable(gl.BLEND);gl.depthMask(false);for(const o of all)if(o.tr)drawO(o);gl.depthMask(true);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
