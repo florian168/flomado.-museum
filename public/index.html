@@ -211,12 +211,14 @@ $("pClose").onclick=()=>close();
 const TRUNK=["flex","full","visions","skull","seasons","fragments"],TROT=[-6,4,-2.5,7,-4,2],TOFF=[[-8,6],[10,-4],[-4,-10],[6,8],[-12,-2],[4,12]];
 let tIdx=0,tSrc=null,tGain=null;
 const tAlbum=id=>ALBUMS.find(a=>a.id===id);
-// Songs werden gestreamt (wenig Speicher, schneller Start) und laufen über die Web-Audio-Ausgabe
-function tPlay(id){if(tGain){const g=tGain,el=tSrc;try{g.gain.setTargetAtTime(0,actx.currentTime,.12)}catch(e){}setTimeout(()=>{try{el&&(el.pause(),el.removeAttribute("src"),el.load())}catch(e){}},700)}tGain=null;tSrc=null;
- if(!actx||!AOUT||!musicOn)return;/* Sounds aus: keine Musik */const g=actx.createGain();g.gain.value=0;g.connect(AOUT);tGain=g;
- const el=new Audio("audio/trunk/"+id+".mp3");el.loop=true;el.preload="auto";el.setAttribute("playsinline","");tSrc=el;
- try{actx.createMediaElementSource(el).connect(g)}catch(e){}el.play().then(()=>{if(tGain===g)g.gain.setTargetAtTime(.9,actx.currentTime,.15)}).catch(()=>{})}
-function trunkStop(){trunkOpen=false;if(tGain){const g=tGain,el=tSrc;try{g.gain.setTargetAtTime(0,actx.currentTime,.15)}catch(e){}setTimeout(()=>{try{el&&(el.pause(),el.removeAttribute("src"),el.load())}catch(e){}},900)}tGain=null;tSrc=null;
+// Songs im Kofferraum: EIN Player für alle Alben, beim Wischen wird nur der Song gewechselt
+let tEl=null,tG=null;
+function tEnsure(){if(tEl)return;tEl=new Audio();tEl.loop=true;tEl.preload="auto";tEl.setAttribute("playsinline","");tG=actx.createGain();tG.gain.value=0;try{actx.createMediaElementSource(tEl).connect(tG)}catch(e){}tG.connect(AOUT)}
+function tPlay(id){if(!actx||!AOUT||!musicOn)return;/* Sounds aus: keine Musik */tEnsure();const g=tG.gain,now=actx.currentTime,url="audio/trunk/"+id+".mp3";
+ g.cancelScheduledValues(now);g.setValueAtTime(0,now);tEl.src=url;
+ const go=()=>{if(trunkOpen&&tEl.src.endsWith(url))g.setTargetAtTime(.9,actx.currentTime,.15)};
+ const p=tEl.play();if(p&&p.then)p.then(go).catch(()=>setTimeout(()=>{if(trunkOpen&&tEl.src.endsWith(url))tEl.play().then(go).catch(()=>{})},250));else go()}
+function trunkStop(){trunkOpen=false;if(tG&&actx){const g=tG.gain;g.cancelScheduledValues(actx.currentTime);g.setTargetAtTime(0,actx.currentTime,.15);setTimeout(()=>{if(!trunkOpen&&tEl)tEl.pause()},700)}
  if(master&&actx)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.6)}
 function tRender(){const pile=$("tPile");pile.innerHTML="";for(let k=TRUNK.length-1;k>=0;k--){const j=(tIdx+k)%TRUNK.length,id=TRUNK[j],c=document.createElement("div");c.className="tc";
   const[ox,oy]=TOFF[j];c.style.transform=`translate(${ox}px,${oy}px) rotate(${TROT[j]}deg)`;c.style.zIndex=TRUNK.length-k;c.innerHTML=`<img src="covers/${id}.jpg" alt="">`;pile.append(c);if(k===0)tDrag(c,j)}
