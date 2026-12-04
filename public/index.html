@@ -165,38 +165,44 @@ $("music").onclick=()=>{if(!actx&&!audioEl)startMusic();setMusic(!musicOn)};
 let ambSet=()=>{};
 // iOS: <audio>-Elemente statt Web Audio – iOS pausiert sie beim Wegwischen sauber (kein Piepen)
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);let IA=null,iosIn=false;
+// Eigene Uhr pro Spur: so läuft die Musik "virtuell" weiter, auch wenn das Element pausiert ist (iOS spielt nur eins gleichzeitig)
+const VT0=performance.now(),vdur=k=>{const d=IA&&IA[k].duration;return isFinite(d)&&d>0?d:(IX&&IX.buf[k]?IX.buf[k].duration:0)},vpos=(k,ahead=0)=>{const d=vdur(k);const t=(performance.now()-VT0)/1000+ahead;return d?t%d:0};
+const iosSeek=(k,ahead=0)=>{const el=IA[k];if(!vdur(k))return;const p=vpos(k,ahead);if(Math.abs(el.currentTime-p)>.08)try{el.currentTime=p}catch(e){}};
 const iosSync=()=>{if(!IA)return;const want=musicOn&&!document.hidden;
  if(!want){IA.i.pause();IA.o.pause();IX&&IX.kill();return}
- IA.i.play().catch(()=>{});IA.o.play().catch(()=>{});if(!IX||!IX.busy){IA.i.muted=!iosIn;IA.o.muted=iosIn}};
-// Überblendung drinnen/draußen: kurz Web Audio (dekodierte Kopie, gleiche Position), danach wieder die <audio>-Elemente.
-// Der AudioContext läuft nur während der ~1,6 s Überblendung, sonst ist er pausiert -> kein Piepen beim Schließen.
+ if(IX&&IX.busy)return;const k=iosIn?"i":"o",n=iosIn?"o":"i";IA[n].pause();IA[k].muted=false;if(IA[k].paused){iosSeek(k,.05);IA[k].play().catch(()=>{})}};
+// Überblendung drinnen/draußen: kurz Web Audio (dekodierte Kopie an der gleichen Stelle), danach wieder das <audio>-Element.
+// Der AudioContext läuft nur während der Überblendung, sonst ist er pausiert -> kein Piepen beim Schließen.
 let IX=null;
 function iosX(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
- const c=new AC(),x={c,busy:false,buf:{},src:{},g:{},lv:{i:0,o:0},r:null,timer:0,T:1.6};
+ const c=new AC(),x={c,busy:false,buf:{},src:{},g:{},r:null,timer:0,T:1.6};
  for(const k of["i","o"]){const g=c.createGain();g.gain.value=0;g.connect(c.destination);x.g[k]=g;
   fetch(k==="i"?"audio/ios_inside.mp3":"audio/ios_outside.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>{x.buf[k]=b}).catch(()=>{})}
  try{const u=c.createBufferSource();u.buffer=c.createBuffer(1,1,22050);u.connect(c.destination);u.start(0)}catch(e){}
  c.resume().then(()=>setTimeout(()=>{if(!x.busy)c.suspend().catch(()=>{})},200)).catch(()=>{});
- const lvl=k=>{const r=x.r;if(!r)return x.lv[k];const p=Math.min(1,Math.max(0,(c.currentTime-r.t)/r.T));return r.a[k]+(r.b[k]-r.a[k])*p};
+ const lvl=k=>{const r=x.r;if(!r)return k===(iosIn?"o":"i")?1:0;const p=Math.min(1,Math.max(0,(c.currentTime-r.t)/r.T));return r.a[k]+(r.b[k]-r.a[k])*p};
  x.ready=()=>!!(x.buf.i&&x.buf.o);
  x.kill=()=>{clearTimeout(x.timer);for(const k in x.src){try{x.src[k].stop()}catch(e){}}x.src={};x.r=null;x.busy=false;for(const k of["i","o"]){x.g[k].gain.cancelScheduledValues(0);x.g[k].gain.value=0}
-  c.suspend().catch(()=>{});if(IA&&musicOn&&!document.hidden){IA.i.muted=!iosIn;IA.o.muted=iosIn}};
+  c.suspend().catch(()=>{});if(IA&&musicOn&&!document.hidden)iosSync()};
+ const handoff=()=>{if(!x.busy)return;const k=iosIn?"i":"o",n=iosIn?"o":"i";IA[n].pause();const el=IA[k];
+  // Element kurz vorher stumm starten, an der virtuellen Stelle
+  el.muted=true;iosSeek(k,.35);el.play().catch(()=>{});
+  x.timer=setTimeout(()=>{if(!x.busy)return;if(Math.abs(el.currentTime-vpos(k))>.12)iosSeek(k);el.muted=false;
+   const t2=c.currentTime;for(const q of["i","o"]){const g=x.g[q].gain;g.cancelScheduledValues(0);g.setValueAtTime(q===k?1:0,t2);g.linearRampToValueAtTime(0,t2+.05)}
+   setTimeout(()=>{if(x.busy)x.kill()},150)},350)};
  x.go=()=>{clearTimeout(x.timer);
   const ramp=()=>{const t=c.currentTime+.03,a={i:lvl("i"),o:lvl("o")},b={i:iosIn?1:0,o:iosIn?0:1},T=x.T*Math.max(.25,Math.abs(b.i-a.i));
    for(const k of["i","o"]){const g=x.g[k].gain;g.cancelScheduledValues(0);g.setValueAtTime(a[k],t);g.linearRampToValueAtTime(b[k],t+T)}
-   x.r={t,T,a,b};
-   x.timer=setTimeout(()=>{if(!x.busy)return;const k=iosIn?"i":"o",n=iosIn?"o":"i";IA[k].muted=false;IA[n].muted=true;
-    const t2=c.currentTime;for(const q of["i","o"]){const g=x.g[q].gain;g.cancelScheduledValues(0);g.setValueAtTime(q===k?1:0,t2);g.linearRampToValueAtTime(0,t2+.03)}
-    setTimeout(()=>{if(x.busy)x.kill()},120)},(T+.08)*1000)};
-  if(x.busy){ramp();return}
-  x.busy=true;x.lv={i:iosIn?0:1,o:iosIn?1:0};x.r=null;
-  c.resume().then(()=>{if(!x.busy)return;const t0=c.currentTime+.04;
-   for(const k of["i","o"]){const s=c.createBufferSource(),el=IA[k];s.buffer=x.buf[k];s.loop=true;s.connect(x.g[k]);
-    s.start(t0,(el.currentTime+.04)%x.buf[k].duration);x.src[k]=s;x.g[k].gain.cancelScheduledValues(0);x.g[k].gain.setValueAtTime(x.lv[k],t0)}
-   setTimeout(()=>{if(x.busy){IA.i.muted=true;IA.o.muted=true}},40);ramp()}).catch(()=>x.kill())};
+   x.r={t,T,a,b};x.timer=setTimeout(handoff,Math.max(0,T-.35)*1000+30)};
+  if(x.busy){for(const k of["i","o"])IA[k].muted=true;ramp();return}
+  x.busy=true;x.r=null;
+  c.resume().then(()=>{if(!x.busy)return;const t0=c.currentTime+.04,from=iosIn?"o":"i";
+   for(const k of["i","o"]){const s=c.createBufferSource();s.buffer=x.buf[k];s.loop=true;s.connect(x.g[k]);
+    s.start(t0,vpos(k,.04)%x.buf[k].duration);x.src[k]=s;x.g[k].gain.cancelScheduledValues(0);x.g[k].gain.setValueAtTime(k===from?1:0,t0)}
+   setTimeout(()=>{if(x.busy){IA.i.pause();IA.o.pause()}},40);ramp()}).catch(()=>x.kill())};
  return x}
 function startMusic(){if(IOS){if(!IA){const mk2=src=>{const a=new Audio(src);a.loop=true;a.preload="auto";a.setAttribute("playsinline","");return a};IA={i:mk2("audio/ios_inside.mp3"),o:mk2("audio/ios_outside.mp3")};
-  for(const a of[IA.i,IA.o]){a.muted=true;a.play().then(()=>{}).catch(()=>{})}setTimeout(iosSync,60);IX=iosX();
+  for(const a of[IA.i,IA.o]){a.muted=true;a.play().then(()=>{if(a!==(iosIn?IA.i:IA.o))a.pause()}).catch(()=>{})}setTimeout(iosSync,60);IX=iosX();
   ambSet=inside=>{if(inside===iosIn)return;iosIn=inside;if(IX&&IX.ready()&&musicOn&&!document.hidden)IX.go();else iosSync()};
   document.addEventListener("visibilitychange",iosSync);addEventListener("pagehide",()=>{IA.i.pause();IA.o.pause();IX&&IX.kill()})}return}
  if(actx){actx.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();const OUT=actx.createGain();OUT.connect(actx.destination);
