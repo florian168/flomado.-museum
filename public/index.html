@@ -152,7 +152,8 @@ const close=()=>{if(modal==="cardV"&&fromList){fromList=false;show("listV");retu
  const fit=()=>{const k=document.querySelector(".intro .kicker"),h=$("ttlH");if(!k||!h)return;const parts=[...k.childNodes].map(n=>[n.nodeType===1?n:k,n.textContent]).filter(p=>p[1]);
   k.style.fontSize="";h.style.fontSize="100px";h.style.fontSize=(100*k.getBoundingClientRect().width/h.getBoundingClientRect().width).toFixed(2)+"px";
   const kw=inkW(parts),hw=inkW([[h,"flomado."]]);if(kw&&hw)k.style.fontSize=(parseFloat(getComputedStyle(k).fontSize)*hw/kw).toFixed(2)+"px";
-  const mx=Math.min(innerWidth*.84,760),cw=Math.max(h.getBoundingClientRect().width,k.getBoundingClientRect().width);if(cw>mx){const f=mx/cw;h.style.fontSize=(parseFloat(h.style.fontSize)*f).toFixed(2)+"px";k.style.fontSize=(parseFloat(k.style.fontSize)*f).toFixed(2)+"px"}};
+  const mx=Math.min(innerWidth*.84,760),cw=Math.max(h.getBoundingClientRect().width,k.getBoundingClientRect().width);if(cw>mx){const f=mx/cw;h.style.fontSize=(parseFloat(h.style.fontSize)*f).toFixed(2)+"px";k.style.fontSize=(parseFloat(k.style.fontSize)*f).toFixed(2)+"px"}
+  k.style.fontSize=(parseFloat(getComputedStyle(k).fontSize)*.58).toFixed(2)+"px"};// Kicker bewusst kleiner als flomado.
  fit();addEventListener("resize",fit);if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",fit)}setTimeout(fit,600);setTimeout(fit,2000)}
 $("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
 // ===== Musik =====
