@@ -40,8 +40,10 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-of
 .veil{position:fixed;inset:0;display:grid;place-items:center;background:rgba(242,242,242,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
 .card{background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.18);width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:28px}
 .introV{background:rgba(8,9,13,.35);backdrop-filter:blur(18px) saturate(.9);-webkit-backdrop-filter:blur(18px) saturate(.9);z-index:5}
-.intro{text-align:center;max-width:560px;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45)}
-.intro .kicker{font:500 20px Cinzel,serif;letter-spacing:.1em;color:rgba(255,255,255,.75);margin-bottom:4px}.intro .kicker b{color:#fff;font-weight:700;letter-spacing:.16em}
+.intro .ttl{display:inline-block}.intro .ttl h1{white-space:nowrap}
+.intro #enter{margin-top:clamp(40px,16vh,160px)}
+.intro{text-align:center;max-width:none;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.intro .kicker{font:500 clamp(18px,3.2vw,30px) Cinzel,serif;white-space:nowrap;letter-spacing:.1em;color:rgba(255,255,255,.75);margin-bottom:4px}.intro .kicker b{color:#fff;font-weight:700;letter-spacing:.16em}
 .intro h1{font:700 clamp(54px,11vw,92px)/1 Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 12px;color:#fff}
 .intro p{color:rgba(255,255,255,.78);margin:0 0 26px}.intro .sub{font-size:18px;letter-spacing:.02em}
 .intro #enter{background:#fff;color:#111;padding:13px 28px;font-size:16px}.intro .note{color:rgba(255,255,255,.7);margin:18px 0 0}
@@ -72,7 +74,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 [hidden]{display:none!important}
 @media(max-width:600px){.album{grid-template-columns:1fr}.help{display:none}}
 @media(max-height:520px){.veil{padding:10px}.card{padding:16px 22px;max-height:calc(100vh - 20px)}
- .intro h1{font-size:52px;margin-bottom:6px}.intro p{margin-bottom:14px}.intro .kicker{font-size:15px}
+ .intro h1{margin-bottom:6px}.intro p{margin-bottom:14px}.intro #enter{margin-top:clamp(20px,9vh,60px)}
  .album{grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:16px}.album h2{font-size:24px}}
 </style>
 </head>
@@ -85,9 +87,9 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <button class="ebtn" id="eBtn" hidden>E · view</button>
 <canvas class="tacho" id="tacho" width="440" height="440" hidden aria-label="Speedometer"></canvas>
 
-<div class="veil introV" id="intro"><div class="intro">
+<div class="veil introV" id="intro"><div class="intro"><div class="ttl">
 <div class="kicker">the <b>MUSEUM</b> of</div>
-<h1>flomado.</h1>
+<h1 id="ttlH">flomado.</h1></div>
 <p class="sub">revisit every album</p>
 <button id="enter">explore now</button>
 <p class="note" id="iosTip" hidden>Tip: tap <b>Share → Add to Home Screen</b> to play in fullscreen.</p>
@@ -139,6 +141,7 @@ const close=()=>{if(modal==="cardV"&&fromList){fromList=false;show("listV");retu
  if(canFS&&!standalone){$("fs").hidden=false;$("fs").onclick=()=>isFS()?exitFS():goFS();$("enter").addEventListener("click",()=>{if(matchMedia("(pointer:coarse)").matches&&!isFS())goFS()})}
  else if(!standalone&&/iPhone|iPod/.test(navigator.userAgent))$("iosTip").hidden=false;
  const upd=()=>{$("fs").textContent=isFS()?"✕ Fullscreen":"⛶ Fullscreen"};document.addEventListener("fullscreenchange",upd);document.addEventListener("webkitfullscreenchange",upd);upd()}
+{const fit=()=>{const k=document.querySelector(".intro .kicker"),h=$("ttlH");if(!k||!h)return;h.style.fontSize="100px";const r=k.getBoundingClientRect().width/h.getBoundingClientRect().width;h.style.fontSize=(100*r)+"px"};fit();addEventListener("resize",fit);document.fonts&&document.fonts.ready.then(fit)}
 $("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
 // ===== Musik =====
 // PLATZHALTER: Die Jazzmusik wird live im Browser erzeugt und ist nur übergangsweise drin.
