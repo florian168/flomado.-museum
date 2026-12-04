@@ -156,11 +156,16 @@ $("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose"
 // Eigene Jazzmusik: Datei (mp3) neben index.html legen und hier eintragen, z. B. "music/jazz.mp3".
 const MUSIC_URL="audio/jazz.mp3";
 let actx=null,master=null,musicOn=true,audioEl=null,musicGain=()=>0,inside=false;
-function setMusic(on){musicOn=on;$("music").textContent=on?"♪ Sounds on":"♪ Sounds off";$("music").setAttribute("aria-pressed",on);if(actx){try{on?actx.resume():actx.suspend()}catch(e){}}
+function setMusic(on){musicOn=on;if(IOS)setTimeout(iosSync,0);$("music").textContent=on?"♪ Sounds on":"♪ Sounds off";$("music").setAttribute("aria-pressed",on);if(actx){try{on?actx.resume():actx.suspend()}catch(e){}}
  if(audioEl){on?audioEl.play().catch(()=>{}):audioEl.pause();return}if(master)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.4)}
 $("music").onclick=()=>{if(!actx&&!audioEl)startMusic();setMusic(!musicOn)};
 let ambSet=()=>{};
-function startMusic(){
+// iOS: <audio>-Elemente statt Web Audio – iOS pausiert sie beim Wegwischen sauber (kein Piepen)
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);let IA=null,iosIn=false;
+const iosSync=()=>{if(!IA)return;const want=musicOn&&!document.hidden;IA.i.muted=IA.o.muted=false;if(want){(iosIn?IA.i:IA.o).play().catch(()=>{});(iosIn?IA.o:IA.i).pause()}else{IA.i.pause();IA.o.pause()}};
+function startMusic(){if(IOS){if(!IA){const mk2=src=>{const a=new Audio(src);a.loop=true;a.preload="auto";a.setAttribute("playsinline","");return a};IA={i:mk2("audio/ios_inside.mp3"),o:mk2("audio/ios_outside.mp3")};
+  for(const a of[IA.i,IA.o]){a.muted=true;a.play().then(()=>{}).catch(()=>{})}setTimeout(iosSync,60);
+  ambSet=inside=>{if(inside===iosIn)return;iosIn=inside;iosSync()};document.addEventListener("visibilitychange",iosSync);addEventListener("pagehide",()=>{IA.i.pause();IA.o.pause()})}return}
  if(actx){actx.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();const OUT=actx.createGain();OUT.connect(actx.destination);
  const fadeOut=()=>{try{const t=actx.currentTime;OUT.gain.cancelScheduledValues(0);OUT.gain.value=0;OUT.gain.setValueAtTime(0,t);master&&(master.gain.cancelScheduledValues(0),master.gain.value=0);setTimeout(()=>{if(document.hidden)try{actx.suspend()}catch(e){}},300)}catch(e){}};
  const fadeIn=()=>{if(!musicOn)return;try{actx.resume().then(()=>{const t=actx.currentTime;OUT.gain.cancelScheduledValues(0);OUT.gain.setValueAtTime(0,t);OUT.gain.linearRampToValueAtTime(1,t+.5);master&&master.gain.setTargetAtTime(musicGain(),t,.4)})}catch(e){}};
