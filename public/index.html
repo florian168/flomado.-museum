@@ -146,7 +146,8 @@ const close=()=>{if(modal==="cardV"&&fromList){fromList=false;show("listV");retu
    const ls=parseFloat(cs.letterSpacing)||0,tt=cs.textTransform==="uppercase"?t.toUpperCase():t;for(const ch of tt){cx.fillText(ch,x,130);x+=cx.measureText(ch).width+ls}}
   const d=cx.getImageData(0,0,1600,260).data;let mn=1e9,mx=-1;for(let y=0;y<260;y+=2)for(let xx=0;xx<1600;xx++)if(d[(y*1600+xx)*4+3]>60){if(xx<mn)mn=xx;if(xx>mx)mx=xx}return mx>mn?mx-mn:0};
  const fit=()=>{const k=document.querySelector(".intro .kicker"),h=$("ttlH");if(!k||!h)return;const parts=[...k.childNodes].map(n=>[n.nodeType===1?n:k,n.textContent]).filter(p=>p[1]);
-  const kw=inkW(parts);h.style.fontSize="100px";const hw=inkW([[h,"flomado."]]);if(kw&&hw)h.style.fontSize=(100*kw/hw).toFixed(2)+"px"};
+  k.style.fontSize="";h.style.fontSize="100px";h.style.fontSize=(100*k.getBoundingClientRect().width/h.getBoundingClientRect().width).toFixed(2)+"px";
+  const kw=inkW(parts),hw=inkW([[h,"flomado."]]);if(kw&&hw)k.style.fontSize=(parseFloat(getComputedStyle(k).fontSize)*hw/kw).toFixed(2)+"px"};
  fit();addEventListener("resize",fit);if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",fit)}setTimeout(fit,600);setTimeout(fit,2000)}
 $("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
 // ===== Musik =====
