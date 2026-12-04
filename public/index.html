@@ -78,7 +78,7 @@ canvas{touch-action:none}
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
-<div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button><button class="ghost" id="music" aria-pressed="true">♪ Music on</button><button class="ghost" id="openList">Albums · L</button></div></div>
+<div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button><button class="ghost" id="music" aria-pressed="true">♪ Sounds on</button><button class="ghost" id="openList">Albums · L</button></div></div>
 <div class="help">WASD move · mouse look · E view album · Esc free cursor</div>
 <div class="prompt" id="prompt" hidden></div>
 <div class="joy" id="joy" hidden><div class="knob" id="knob"></div></div>
@@ -146,9 +146,9 @@ $("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose"
 // Eigene Jazzmusik: Datei (mp3) neben index.html legen und hier eintragen, z. B. "music/jazz.mp3".
 const MUSIC_URL="audio/jazz.mp3";
 let actx=null,master=null,musicOn=true,audioEl=null,musicGain=()=>0,inside=false;
-function setMusic(on){musicOn=on;$("music").textContent=on?"♪ Music on":"♪ Music off";$("music").setAttribute("aria-pressed",on);
+function setMusic(on){musicOn=on;$("music").textContent=on?"♪ Sounds on":"♪ Sounds off";$("music").setAttribute("aria-pressed",on);if(actx){try{on?actx.resume():actx.suspend()}catch(e){}}
  if(audioEl){on?audioEl.play().catch(()=>{}):audioEl.pause();return}if(master)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.4)}
-$("music").onclick=()=>{if(!actx&&!audioEl)startMusic();setMusic(!musicOn||(!actx&&!audioEl))};
+$("music").onclick=()=>{if(!actx&&!audioEl)startMusic();setMusic(!musicOn)};
 let ambSet=()=>{};
 function startMusic(){
  if(actx){actx.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();
