@@ -597,7 +597,7 @@ function update(dt){const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("
  near=-1;let best=3.4;for(const e of EX){if(e.center&&!(RV.t0!==null&&performance.now()/1000-RV.t0>4.2))continue;const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<best){best=d;near=e.i}}
  if(RV.t0===null&&Math.hypot(P.x,P.z-BZ)<1.7)near=-2;
  {const dx=P.x-CAR.x,dz=P.z-CAR.z,fw=dx*Math.sin(CAR.h)+dz*Math.cos(CAR.h),lt=-dx*Math.cos(CAR.h)+dz*Math.sin(CAR.h);if(Math.abs(fw)<3.3&&Math.abs(lt)<2.1&&Math.hypot(CAR.vx,CAR.vz)<3)near=-3}
- const pe=$("prompt");if(TOUCH)$("eBtn").textContent=near===-3?"Drive":near===-2?"Press":"View";if(near===-3&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("Drive the Audi 100")}else if(near===-2&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("Press the button")}else if(near>=0&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append(ALBUMS[near].title)}else pe.hidden=true;
+ const pe=$("prompt");if(TOUCH)$("eBtn").textContent=near===-3?"Drive":near===-2?"Press":"View";if(near===-3&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("Drive the Audi 100")}else if(near===-2&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("mysterious red button")}else if(near>=0&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append(ALBUMS[near].title)}else pe.hidden=true;
  $("eBtn").hidden=!(TOUCH&&(near>=0||near===-2||near===-3)&&!modal)}
 function camera(){const MD=driving?13:7,T=[P.x,P.y+(driving?1.3:1.55),P.z],dir=[Math.sin(cy)*Math.cos(cp),Math.sin(cp),Math.cos(cy)*Math.cos(cp)];let want=MD;
  for(let d=.3;d<=MD;d+=.15){const q=T.map((v,i)=>v+dir[i]*d);let hit=inCella(q[0],q[2])&&q[1]>H-.7;
