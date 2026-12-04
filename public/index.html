@@ -622,7 +622,7 @@ const STAR=(()=>{const vs=`attribute vec3 d;attribute vec4 a;uniform mat4 vp;uni
  const bd=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bd);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(D),gl.STATIC_DRAW);
  const ba=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ba);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(Aa),gl.STATIC_DRAW);
  const L={d:gl.getAttribLocation(pr2,"d"),a:gl.getAttribLocation(pr2,"a"),vp:gl.getUniformLocation(pr2,"vp"),eye:gl.getUniformLocation(pr2,"eye"),px:gl.getUniformLocation(pr2,"px"),rot:gl.getUniformLocation(pr2,"rot")};
- return{draw(vpm,eye,dpr,t){gl.useProgram(pr2);gl.uniformMatrix4fv(L.vp,false,vpm);gl.uniform3fv(L.eye,eye);gl.uniform1f(L.px,dpr);gl.uniform1f(L.rot,t*.004);
+ return{draw(vpm,eye,dpr,t){gl.useProgram(pr2);gl.uniformMatrix4fv(L.vp,false,vpm);gl.uniform3fv(L.eye,eye);gl.uniform1f(L.px,dpr);gl.uniform1f(L.rot,0);
   for(const k of["p","n","u"])gl.disableVertexAttribArray(A[k]);gl.enableVertexAttribArray(L.d);gl.enableVertexAttribArray(L.a);
   gl.bindBuffer(gl.ARRAY_BUFFER,bd);gl.vertexAttribPointer(L.d,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,ba);gl.vertexAttribPointer(L.a,4,gl.FLOAT,false,0,0);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.POINTS,0,N);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
