@@ -171,7 +171,7 @@ function startMusic(){
  const ambOut=actx.createGain(),ambIn=actx.createGain(),inRv=actx.createConvolver(),inWet=actx.createGain();ambOut.gain.value=0;ambIn.gain.value=0;
  inRv.buffer=ir;inWet.gain.value=.22;ambOut.connect(lp);ambIn.connect(lp);ambIn.connect(inRv);inRv.connect(inWet);inWet.connect(lp);
  const loopN=(f,type,g,dst)=>{const n=actx.createBufferSource(),fl=actx.createBiquadFilter(),e=actx.createGain();n.buffer=nb;n.loop=true;fl.type=type;fl.frequency.value=f;e.gain.value=g;n.connect(fl);fl.connect(e);e.connect(dst);n.start();return e};
- loopN(160,"lowpass",.55,ambOut);const hiss=loopN(900,"lowpass",.05,ambOut);
+ fetch("audio/outdoor.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(buf=>{const n=actx.createBufferSource();n.buffer=buf;n.loop=true;n.connect(ambOut);n.start()}).catch(()=>{});
  const pan=(x,dst)=>{if(actx.createStereoPanner){const p=actx.createStereoPanner();p.pan.value=x;p.connect(dst);return p}return dst};
  const car=t=>{const d=3+Math.random()*3,n=actx.createBufferSource(),fl=actx.createBiquadFilter(),e=actx.createGain(),pp=actx.createStereoPanner?actx.createStereoPanner():null,dir=Math.random()<.5?-1:1;
   n.buffer=nb;n.loop=true;fl.type="bandpass";fl.Q.value=.8;fl.frequency.setValueAtTime(250,t);fl.frequency.linearRampToValueAtTime(700,t+d*.5);fl.frequency.linearRampToValueAtTime(320,t+d);
@@ -182,8 +182,7 @@ function startMusic(){
  fetch("audio/indoor.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(buf=>{const n=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();
   n.buffer=buf;n.loop=true;f.frequency.value=4200;g.gain.value=.9;n.connect(f);f.connect(g);g.connect(ambIn);n.start()}).catch(()=>{});
  let nCar=actx.currentTime+1,nHorn=actx.currentTime+12;
- setInterval(()=>{const t=actx.currentTime;hiss.gain.value=.04+.02*Math.sin(t*.3);
-  if(t>nCar){car(t+.05);nCar=t+3+Math.random()*6}if(t>nHorn){if(Math.random()<.6)horn(t+.05);nHorn=t+14+Math.random()*20}
+ setInterval(()=>{const t=actx.currentTime;
 },100);
  let ambState=null;ambSet=inside=>{if(inside===ambState)return;ambState=inside;const t=actx.currentTime;ambOut.gain.setTargetAtTime(inside?0:.55,t,1.1);ambIn.gain.setTargetAtTime(inside?.05:0,t,1.1);if(master)master.gain.setTargetAtTime(musicGain(),t,1.2);if(audioEl)audioEl.volume=inside&&musicOn?.5:0};
  const tone=(f,t,dur,g,type="sine",cut=4000)=>{const o=actx.createOscillator(),e=actx.createGain(),fl=actx.createBiquadFilter();o.type=type;o.frequency.value=f;fl.frequency.value=cut;
