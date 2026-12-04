@@ -39,10 +39,12 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-of
 .prompt kbd{display:inline-block;min-width:24px;padding:1px 7px;margin-right:8px;border-radius:6px;background:#fff;color:#111;font:700 13px Inter,sans-serif;text-align:center}
 .veil{position:fixed;inset:0;display:grid;place-items:center;background:rgba(242,242,242,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
 .card{background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.18);width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:28px}
-.intro{text-align:center;max-width:460px}
-.intro .kicker{font:500 18px Cinzel,serif;letter-spacing:.08em;color:var(--mute);margin-bottom:2px}.intro .kicker b{color:var(--ink);font-weight:700;letter-spacing:.14em}
-.intro h1{font:700 56px/1.05 Inter,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 14px}
-.intro p{color:var(--mute);margin:0 0 20px}
+.introV{background:rgba(8,9,13,.35);backdrop-filter:blur(18px) saturate(.9);-webkit-backdrop-filter:blur(18px) saturate(.9);z-index:5}
+.intro{text-align:center;max-width:560px;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.intro .kicker{font:500 20px Cinzel,serif;letter-spacing:.1em;color:rgba(255,255,255,.75);margin-bottom:4px}.intro .kicker b{color:#fff;font-weight:700;letter-spacing:.16em}
+.intro h1{font:700 clamp(54px,11vw,92px)/1 Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 12px;color:#fff}
+.intro p{color:rgba(255,255,255,.78);margin:0 0 26px}.intro .sub{font-size:18px;letter-spacing:.02em}
+.intro #enter{background:#fff;color:#111;padding:13px 28px;font-size:16px}.intro .note{color:rgba(255,255,255,.7);margin:18px 0 0}
 .keys{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px;font-size:13px;color:var(--mute)}
 .keys span{background:#f2f2f2;border-radius:8px;padding:5px 10px}
 .album{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:start}
@@ -69,10 +71,7 @@ canvas{touch-action:none}
 [hidden]{display:none!important}
 @media(max-width:600px){.album{grid-template-columns:1fr}.help{display:none}}
 @media(max-height:520px){.veil{padding:10px}.card{padding:16px 22px;max-height:calc(100vh - 20px)}
- .intro{max-width:min(760px,100%);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"k keys" "h keys" "p btn";gap:4px 24px;align-items:center;text-align:left}
- .intro .kicker{grid-area:k;font-size:14px}.intro h1{grid-area:h;font-size:38px;margin:0}.intro>p:not(.note){grid-area:p;font-size:14px;margin:4px 0 0}
- .intro .keys{grid-area:keys;justify-content:flex-start;margin:0;font-size:12px;gap:6px;align-self:end}.keys span{padding:4px 8px}
- .intro #enter{grid-area:btn;justify-self:start;align-self:end}.intro .note{grid-column:1/-1}
+ .intro h1{font-size:52px;margin-bottom:6px}.intro p{margin-bottom:14px}.intro .kicker{font-size:15px}
  .album{grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:16px}.album h2{font-size:24px}}
 </style>
 </head>
@@ -85,11 +84,10 @@ canvas{touch-action:none}
 <button class="ebtn" id="eBtn" hidden>E · view</button>
 <canvas class="tacho" id="tacho" width="440" height="440" hidden aria-label="Speedometer"></canvas>
 
-<div class="veil" id="intro"><div class="card intro">
+<div class="veil introV" id="intro"><div class="intro">
 <div class="kicker">the <b>MUSEUM</b> of</div>
 <h1>flomado.</h1>
-<p>Revisit every album from flomado. – starting in 2020 and continuing until today.</p>
-<div class="keys"><span>WASD · move</span><span>Mouse · look</span><span>E · view</span><span>L · all albums</span></div>
+<p class="sub">revisit every album</p>
 <button id="enter">Explore now</button>
 <p class="note" id="iosTip" hidden>Tip: tap <b>Share → Add to Home Screen</b> to play in fullscreen.</p>
 <p class="note" id="glnote" hidden>Your browser could not start 3D graphics. Use the album list instead.</p>
@@ -646,7 +644,7 @@ requestAnimationFrame(frame);
 
 
 // Touch: Joystick links, Wischen zum Umschauen
-if(TOUCH){$("joy").hidden=false;document.querySelector(".keys").innerHTML="<span>Left stick · move</span><span>Swipe · look</span><span>View · open album</span><span>Albums · list</span>";document.querySelector(".help").hidden=true;$("openList").textContent="Albums";$("eBtn").textContent="View";
+if(TOUCH){$("joy").hidden=false;document.querySelector(".help").hidden=true;$("openList").textContent="Albums";$("eBtn").textContent="View";
  const jb=$("joy"),kn=$("knob");let jid=null;
  jb.addEventListener("pointerdown",e=>{jid=e.pointerId;jb.setPointerCapture(jid);mv(e)});
  const mv=e=>{if(e.pointerId!==jid)return;const r=jb.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;kn.style.transform=`translate(${x*36}px,${y*36}px)`};
