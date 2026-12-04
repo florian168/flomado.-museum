@@ -209,7 +209,7 @@ function startMusic(){
 $("enter").onclick=()=>{document.body.classList.remove("pre");startMusic();started=true;show(null);cv.focus();try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 cv.addEventListener("click",()=>{if(!modal&&!document.pointerLockElement){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}});
 document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===cv});
-const keys=new Set();let cy=0,cp=.24,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(pointer:coarse)").matches;
+const keys=new Set();let cy=0,cp=.04,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(pointer:coarse)").matches;
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
  if(k==="l"&&started){if(modal==="listV")close();else if(!modal)show("listV");return}
