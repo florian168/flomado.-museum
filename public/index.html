@@ -163,14 +163,16 @@ function setMusic(on){musicOn=on;if(IOS)setTimeout(iosSync,0);$("music").textCon
  if(audioEl){on?audioEl.play().catch(()=>{}):audioEl.pause();return}if(master)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.4)}
 $("music").onclick=()=>{if(!actx&&!audioEl)startMusic();setMusic(!musicOn)};
 let ambSet=()=>{};
+const TD={i:7885080/44100,o:2326362/44100,jazz:7885080/44100,outdoor:1163181/44100,indoor:1222319/44100};
+const loopFix=(n,buf,D)=>{try{const d=buf.getChannelData(0);let a=0;while(a<4000&&Math.abs(d[a])<1e-6)a++;n.loopStart=a/buf.sampleRate;n.loopEnd=Math.min(buf.duration,n.loopStart+D);return n.loopStart}catch(e){return 0}};
 // iOS: <audio>-Elemente statt Web Audio – iOS pausiert sie beim Wegwischen sauber (kein Piepen)
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);let IA=null,iosIn=false;
 // Eigene Uhr pro Spur: so läuft die Musik "virtuell" weiter, auch wenn das Element pausiert ist (iOS spielt nur eins gleichzeitig)
-const VT0=performance.now(),vdur=k=>{const d=IA&&IA[k].duration;return isFinite(d)&&d>0?d:(IX&&IX.buf[k]?IX.buf[k].duration:0)},vpos=(k,ahead=0)=>{const d=vdur(k);const t=(performance.now()-VT0)/1000+ahead;return d?t%d:0};
+let VT0=performance.now();const vdur=k=>TD[k],vpos=(k,ahead=0)=>{const d=vdur(k);const t=(performance.now()-VT0)/1000+ahead;return d?t%d:0};
 const iosSeek=(k,ahead=0)=>{const el=IA[k];if(!vdur(k))return;const p=vpos(k,ahead);if(Math.abs(el.currentTime-p)>.08)try{el.currentTime=p}catch(e){}};
 const iosSync=()=>{if(!IA)return;const want=musicOn&&!document.hidden;
  if(!want){IA.i.pause();IA.o.pause();IX&&IX.kill();return}
- if(IX&&IX.busy)return;const k=iosIn?"i":"o",n=iosIn?"o":"i";IA[n].pause();IA[k].muted=false;if(IA[k].paused){iosSeek(k,.05);IA[k].play().catch(()=>{})}};
+ if(IX&&IX.busy)return;const k=iosIn?"i":"o",n=iosIn?"o":"i";IA[n].pause();IA[k].muted=false;if(IA[k].paused){iosSeek(k,.05);IA[k].play().catch(()=>{})}else if(Math.abs(IA[k].currentTime-vpos(k))>.3)iosSeek(k)};
 // Überblendung drinnen/draußen: kurz Web Audio (dekodierte Kopie an der gleichen Stelle), danach wieder das <audio>-Element.
 // Der AudioContext läuft nur während der Überblendung, sonst ist er pausiert -> kein Piepen beim Schließen.
 let IX=null;
@@ -195,14 +197,19 @@ function iosX(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)r
    for(const k of["i","o"]){const g=x.g[k].gain;g.cancelScheduledValues(0);g.setValueAtTime(a[k],t);g.linearRampToValueAtTime(b[k],t+T)}
    x.r={t,T,a,b};x.timer=setTimeout(handoff,Math.max(0,T-.35)*1000+30)};
   if(x.busy){for(const k of["i","o"])IA[k].muted=true;ramp();return}
-  x.busy=true;x.r=null;
-  c.resume().then(()=>{if(!x.busy)return;const t0=c.currentTime+.04,from=iosIn?"o":"i";
-   for(const k of["i","o"]){const s=c.createBufferSource();s.buffer=x.buf[k];s.loop=true;s.connect(x.g[k]);
-    s.start(t0,vpos(k,.04)%x.buf[k].duration);x.src[k]=s;x.g[k].gain.cancelScheduledValues(0);x.g[k].gain.setValueAtTime(k===from?1:0,t0)}
-   setTimeout(()=>{if(x.busy){IA.i.pause();IA.o.pause()}},40);ramp()}).catch(()=>x.kill())};
+  start(iosIn?"o":"i",ramp)};
+ // gemeinsamer Start: beide Spuren als Web-Audio-Kopie an der virtuellen Stelle, die aktive mit voller Lautstärke
+ const start=(from,then)=>{x.busy=true;x.r=null;
+  c.resume().then(()=>{if(!x.busy)return;const t0=c.currentTime+.04;
+   for(const k of["i","o"]){const s=c.createBufferSource();s.buffer=x.buf[k];s.loop=true;const o=loopFix(s,x.buf[k],TD[k]);s.connect(x.g[k]);
+    s.start(t0,o+vpos(k,.04));x.src[k]=s;x.g[k].gain.cancelScheduledValues(0);x.g[k].gain.setValueAtTime(k===from?1:0,t0)}
+   setTimeout(()=>{if(x.busy){IA.i.pause();IA.o.pause()}},40);then()}).catch(()=>x.kill())};
+ // Schleifen-Brücke: kurz vor dem Ende der Datei übernimmt Web Audio (nahtlos), danach wieder das Element -> kein harter Schnitt
+ x.bridge=()=>{if(x.busy||!x.ready())return;const k=iosIn?"i":"o",rem=TD[k]-vpos(k);if(rem>1.2||rem<.2)return;
+  start(k,()=>{if(!x.r)x.timer=setTimeout(handoff,(rem+.5)*1000)})};
  return x}
-function startMusic(){if(IOS){if(!IA){const mk2=src=>{const a=new Audio(src);a.loop=true;a.preload="auto";a.setAttribute("playsinline","");return a};IA={i:mk2("audio/ios_inside.mp3"),o:mk2("audio/ios_outside.mp3")};
-  for(const a of[IA.i,IA.o]){a.muted=true;a.play().then(()=>{if(a!==(iosIn?IA.i:IA.o))a.pause()}).catch(()=>{})}setTimeout(iosSync,60);IX=iosX();
+function startMusic(){if(IOS){if(!IA){const mk2=src=>{const a=new Audio(src);a.loop=true;a.preload="auto";a.setAttribute("playsinline","");return a};IA={i:mk2("audio/ios_inside.mp3"),o:mk2("audio/ios_outside.mp3")};VT0=performance.now();
+  for(const a of[IA.i,IA.o]){a.muted=true;a.play().then(()=>{if(a!==(iosIn?IA.i:IA.o))a.pause()}).catch(()=>{})}setTimeout(iosSync,60);IX=iosX();setInterval(()=>{if(IX&&musicOn&&!document.hidden)IX.bridge()},200);
   ambSet=inside=>{if(inside===iosIn)return;iosIn=inside;if(IX&&IX.ready()&&musicOn&&!document.hidden)IX.go();else iosSync()};
   document.addEventListener("visibilitychange",iosSync);addEventListener("pagehide",()=>{IA.i.pause();IA.o.pause();IX&&IX.kill()})}return}
  if(actx){actx.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();const OUT=actx.createGain();OUT.connect(actx.destination);
@@ -210,7 +217,7 @@ function startMusic(){if(IOS){if(!IA){const mk2=src=>{const a=new Audio(src);a.l
  const fadeIn=()=>{if(!musicOn)return;try{actx.resume().then(()=>{const t=actx.currentTime;OUT.gain.cancelScheduledValues(0);OUT.gain.setValueAtTime(0,t);OUT.gain.linearRampToValueAtTime(1,t+.5);master&&master.gain.setTargetAtTime(musicGain(),t,.4)})}catch(e){}};
  addEventListener("pagehide",fadeOut);addEventListener("beforeunload",fadeOut);document.addEventListener("freeze",fadeOut);addEventListener("blur",()=>{if(document.hidden)fadeOut()});document.addEventListener("visibilitychange",()=>document.hidden?fadeOut():fadeIn());
  master=actx.createGain();master.gain.value=0;const lp=actx.createBiquadFilter();lp.frequency.value=5200;master.connect(OUT);lp.connect(OUT);
- if(MUSIC_URL)fetch(MUSIC_URL).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(buf=>{const n=actx.createBufferSource();n.buffer=buf;n.loop=true;n.connect(master);n.start()}).catch(()=>{});
+ if(MUSIC_URL)fetch(MUSIC_URL).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(buf=>{const n=actx.createBufferSource();n.buffer=buf;n.loop=true;const o=loopFix(n,buf,TD.jazz);n.connect(master);n.start(0,o)}).catch(()=>{});
  const rv=actx.createConvolver(),L=actx.sampleRate*2.2,ir=actx.createBuffer(2,L,actx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
  rv.buffer=ir;const wet=actx.createGain();wet.gain.value=.38;rv.connect(wet);wet.connect(master);const bus=actx.createGain();bus.connect(master);bus.connect(rv);
  const nb=actx.createBuffer(1,actx.sampleRate,actx.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -219,7 +226,7 @@ function startMusic(){if(IOS){if(!IA){const mk2=src=>{const a=new Audio(src);a.l
  const ambOut=actx.createGain(),ambIn=actx.createGain(),inRv=actx.createConvolver(),inWet=actx.createGain();ambOut.gain.value=0;ambIn.gain.value=0;
  inRv.buffer=ir;inWet.gain.value=.22;ambOut.connect(lp);ambIn.connect(lp);ambIn.connect(inRv);inRv.connect(inWet);inWet.connect(lp);
  const loopN=(f,type,g,dst)=>{const n=actx.createBufferSource(),fl=actx.createBiquadFilter(),e=actx.createGain();n.buffer=nb;n.loop=true;fl.type=type;fl.frequency.value=f;e.gain.value=g;n.connect(fl);fl.connect(e);e.connect(dst);n.start();return e};
- fetch("audio/outdoor.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(buf=>{const n=actx.createBufferSource();n.buffer=buf;n.loop=true;n.connect(ambOut);n.start()}).catch(()=>{});
+ fetch("audio/outdoor.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(buf=>{const n=actx.createBufferSource();n.buffer=buf;n.loop=true;const o=loopFix(n,buf,TD.outdoor);n.connect(ambOut);n.start(0,o)}).catch(()=>{});
  const pan=(x,dst)=>{if(actx.createStereoPanner){const p=actx.createStereoPanner();p.pan.value=x;p.connect(dst);return p}return dst};
  const car=t=>{const d=3+Math.random()*3,n=actx.createBufferSource(),fl=actx.createBiquadFilter(),e=actx.createGain(),pp=actx.createStereoPanner?actx.createStereoPanner():null,dir=Math.random()<.5?-1:1;
   n.buffer=nb;n.loop=true;fl.type="bandpass";fl.Q.value=.8;fl.frequency.setValueAtTime(250,t);fl.frequency.linearRampToValueAtTime(700,t+d*.5);fl.frequency.linearRampToValueAtTime(320,t+d);
@@ -228,7 +235,7 @@ function startMusic(){if(IOS){if(!IA){const mk2=src=>{const a=new Audio(src);a.l
  const horn=t=>{for(const f of[392,494]){const o=actx.createOscillator(),fl=actx.createBiquadFilter(),e=actx.createGain();o.type="square";o.frequency.value=f;fl.frequency.value=700;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.012,t+.03);e.gain.setValueAtTime(.012,t+.32);e.gain.linearRampToValueAtTime(0,t+.4);o.connect(fl);fl.connect(e);e.connect(ambOut);o.start(t);o.stop(t+.45)}};
  // Innen: echte Crowd-Aufnahme in Schleife (audio/indoor.mp3)
  fetch("audio/indoor.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(buf=>{const n=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();
-  n.buffer=buf;n.loop=true;f.frequency.value=4200;g.gain.value=.9;n.connect(f);f.connect(g);g.connect(ambIn);n.start()}).catch(()=>{});
+  n.buffer=buf;n.loop=true;const o=loopFix(n,buf,TD.indoor);f.frequency.value=4200;g.gain.value=.9;n.connect(f);f.connect(g);g.connect(ambIn);n.start(0,o)}).catch(()=>{});
  let nCar=actx.currentTime+1,nHorn=actx.currentTime+12;
  setInterval(()=>{const t=actx.currentTime;
 },100);
@@ -287,7 +294,12 @@ function nmat(m){const a00=m[0],a01=m[4],a02=m[8],a10=m[1],a11=m[5],a12=m[9],a20
  return new Float32Array([c00/d,c10/d,c20/d,c01/d,c11/d,c21/d,c02/d,c12/d,c22/d])}
 const VS=`attribute vec3 p,n;attribute vec2 u;uniform mat4 uM,uVP;uniform mat3 uN;varying vec3 vN,vW;varying vec2 vU;
 void main(){vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=uN*n;vU=u;gl_Position=uVP*w;}`;
-const FS=`precision mediump float;uniform vec3 uC,uEye,uFog,uSp[10];uniform float uSi[10],uSr[10];uniform vec3 uUp[18];uniform sampler2D uT;uniform float uTex,uUnlit,uA,uIn,uSh;uniform vec2 uFR;varying vec3 vN,vW;varying vec2 vU;
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec3 uC,uEye,uFog,uSp[10];uniform float uSi[10],uSr[10];uniform vec3 uUp[18];uniform sampler2D uT;uniform float uTex,uUnlit,uA,uIn,uSh;uniform vec2 uFR;varying vec3 vN,vW;varying vec2 vU;
 void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize(vN);vec3 col;
  if(uUnlit>.5)col=b;else if(uIn>.5){float l=.16+.08*(N.y*.5+.5);for(int i=0;i<10;i++){vec3 d=uSp[i]-vW;float r=length(d.xz);l+=uSi[i]*(1.-smoothstep(1.2*uSr[i],4.2*uSr[i],r))*(.45+.55*max(dot(N,normalize(d)),0.));}col=b*l;
  if(uSh>0.){vec3 V=normalize(uEye-vW);float sp=0.;for(int i=0;i<10;i++){vec3 L=normalize(uSp[i]-vW);float r=length((uSp[i]-vW).xz);sp+=uSi[i]/1.35*pow(max(dot(reflect(-L,N),V),0.),40.)*(1.-smoothstep(2.,6.,r));}float fr=pow(1.-max(dot(N,V),0.),3.);col+=uSh*(sp*.9+fr*.22+.03);}}
@@ -347,7 +359,7 @@ const column=(x,z)=>{add(G.flute,C(M.t(x,FL+.25+3.3,z),M.s(1.12,6.6,1.12)),MARBL
  add(G.ech,C(M.t(x,H-.42,z),M.s(1.12,.36,1.12)),MARBLE);add(G.box,B(x-.78,x+.78,H-.24,H,z-.78,z+.78),STONE);COL.push([x-.55,x+.55,z-.55,z+.55]);CAM.push([x-.55,x+.55,0,H,z-.55,z+.55])};
 for(let x=-18;x<=18;x+=4){column(x,1.8);column(x,-41.8)}
 const UPL=[];for(let x=-16;x<=16;x+=4){if(x!==0)UPL.push([x,FL,2.6]);UPL.push([x,FL,-42.6])}
-for(const[x,y,z]of UPL){add(G.box,B(x-.22,x+.22,y,y+.14,z-.2,z+.2),"#2a2a2c");add(G.box,B(x-.16,x+.16,y+.14,y+.15,z-.14,z+.14),[1,.86,.62],{unlit:1})}for(let z=-2.2;z>=-38.2;z-=4){column(-18,z);column(18,z)}
+for(const[x,y,z]of UPL){add(G.box,B(x-.22,x+.22,y,y+.14,z-.2,z+.2),"#2a2a2c");add(G.box,B(x-.16,x+.16,y+.11,y+.17,z-.14,z+.14),[1,.86,.62],{unlit:1})}for(let z=-2.2;z>=-38.2;z-=4){column(-18,z);column(18,z)}
 // Gebälk, Fries, Giebel, Dach
 add(G.box,B(-19.4,19.4,H,H+.75,-42.6,2.6),STONE);add(G.box,B(-19.5,19.5,H+.75,H+.85,-42.7,2.7),SHADE);
 for(let x=-18.5;x<=18.6;x+=2){for(const z of[2.62,-42.62])add(G.box,B(x-.28,x+.28,H+.85,H+1.55,z-.02,z+.02),SHADE)}
