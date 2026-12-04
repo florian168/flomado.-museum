@@ -160,8 +160,11 @@ function setMusic(on){musicOn=on;$("music").textContent=on?"♪ Sounds on":"♪ 
 $("music").onclick=()=>{if(!actx&&!audioEl)startMusic();setMusic(!musicOn)};
 let ambSet=()=>{};
 function startMusic(){
- if(actx){actx.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();
- master=actx.createGain();master.gain.value=0;const lp=actx.createBiquadFilter();lp.frequency.value=5200;master.connect(actx.destination);lp.connect(actx.destination);
+ if(actx){actx.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();const OUT=actx.createGain();OUT.connect(actx.destination);
+ const fadeOut=()=>{try{const t=actx.currentTime;OUT.gain.cancelScheduledValues(t);OUT.gain.setValueAtTime(OUT.gain.value,t);OUT.gain.linearRampToValueAtTime(0,t+.06);setTimeout(()=>{try{actx.suspend()}catch(e){}},90)}catch(e){}};
+ const fadeIn=()=>{if(!musicOn)return;try{actx.resume().then(()=>{const t=actx.currentTime;OUT.gain.cancelScheduledValues(t);OUT.gain.setValueAtTime(0,t);OUT.gain.linearRampToValueAtTime(1,t+.4)})}catch(e){}};
+ addEventListener("pagehide",fadeOut);addEventListener("beforeunload",fadeOut);document.addEventListener("visibilitychange",()=>document.hidden?fadeOut():fadeIn());
+ master=actx.createGain();master.gain.value=0;const lp=actx.createBiquadFilter();lp.frequency.value=5200;master.connect(OUT);lp.connect(OUT);
  if(MUSIC_URL)fetch(MUSIC_URL).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(buf=>{const n=actx.createBufferSource();n.buffer=buf;n.loop=true;n.connect(master);n.start()}).catch(()=>{});
  const rv=actx.createConvolver(),L=actx.sampleRate*2.2,ir=actx.createBuffer(2,L,actx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
  rv.buffer=ir;const wet=actx.createGain();wet.gain.value=.38;rv.connect(wet);wet.connect(master);const bus=actx.createGain();bus.connect(master);bus.connect(rv);
