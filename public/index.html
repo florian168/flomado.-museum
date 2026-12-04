@@ -210,6 +210,7 @@ $("pClose").onclick=()=>close();
 // Songs im Kofferraum: audio/trunk/<id>.mp3 (nur hier verwendet, nirgends sonst im Museum)
 const TRUNK=["flex","full","visions","skull","seasons","fragments"],TROT=[-6,4,-2.5,7,-4,2],TOFF=[[-8,6],[10,-4],[-4,-10],[6,8],[-12,-2],[4,12]];
 let tIdx=0,tSrc=null,tGain=null;
+let TRUNK_W=null,CAMV=null;const TRA={ph:"idle",t0:0};/* idle → opening → out → show → back → closing */
 const tAlbum=id=>ALBUMS.find(a=>a.id===id);
 // Songs im Kofferraum: EIN Player für alle Alben, beim Wischen wird nur der Song gewechselt
 let tEl=null,tG=null;
@@ -231,9 +232,9 @@ function tDrag(c,j){let x0=null,y0=0,dx=0,t0=0;
  c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;const dy=(e.clientY-y0)*.3;c.style.transform=`translate(${TOFF[j][0]+dx}px,${TOFF[j][1]+dy}px) rotate(${TROT[j]+dx*.06}deg)`};
  c.onpointerup=c.onpointercancel=e=>{if(x0===null)return;const v=Math.abs(dx)/Math.max(1,performance.now()-t0);x0=null;c.classList.remove("drag");
   if(Math.abs(dx)>90||(v>.6&&Math.abs(dx)>30))tNext(dx>0?1:-1);else c.style.transform=`translate(${TOFF[j][0]}px,${TOFF[j][1]}px) rotate(${TROT[j]}deg)`}}
-function openTrunk(){trunkOpen=true;tRender();show("trunkV");if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx])}
+function openTrunk(){if(TRA.ph!=="idle")return;trunkOpen=true;TRA.ph="opening";TRA.t0=performance.now();if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx])}
 $("tClose").onclick=()=>close();
-function show(v){if(modal==="trunkV"&&v!=="trunkV")trunkStop();for(const id of["intro","cardV","listV","trunkV","padV"])$(id).hidden=id!==v;modal=v;if(v){$("flyBtn").hidden=true;flyHold=false}if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
+function show(v){if(modal==="trunkV"&&v!=="trunkV"){trunkStop();TRA.ph="back";TRA.t0=performance.now()}for(const id of["intro","cardV","listV","trunkV","padV"])$(id).hidden=id!==v;modal=v;if(v){$("flyBtn").hidden=true;flyHold=false}if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
 function openAlbum(i){const a=ALBUMS[i],l=linkFor(a);$("cImg").src=coverOf(a);$("cImg").alt=a.title+" cover";$("cTitle").textContent=a.title;$("cMeta").textContent=a.meta;$("cDesc").textContent=a.desc;
  const ol=$("cTracks");ol.innerHTML="";(a.tracks||[]).forEach(t=>{const li=document.createElement("li");li.textContent=t;ol.append(li)});ol.hidden=!a.tracks;
  const lk=$("cLink");if(a.na){lk.removeAttribute("href");lk.textContent="Not available";lk.classList.add("na");lk.setAttribute("aria-disabled","true")}else{lk.href=l.h;lk.textContent=l.t;lk.classList.remove("na");lk.removeAttribute("aria-disabled")}show("cardV")}
@@ -528,13 +529,8 @@ function extr(poly,w){const P=[],N=[],Uv=[],I=[],h=w/2;const face=(sx)=>{const b
 {const PX=0,PZ=-37.75,W0=C(M.t(PX,FL,PZ));
  add(G.box,C(W0,M.t(0,.15,0),M.s(6.4,.3,3.1)),"#1c1c1e",IN);for(const[w,l,x,z]of[[6.46,.05,0,1.555],[6.46,.05,0,-1.555],[.05,3.16,3.205,0],[.05,3.16,-3.205,0]])add(G.box,C(W0,M.t(x,.29,z),M.s(w,.04,l)),"#8a8a8a",IN);COL.push([PX-3.2,PX+3.2,PZ-1.55,PZ+1.55]);
  const Wc=C(W0,M.t(0,.31,0),M.ry(-Math.PI/2)),ao=(g,m,c,x={})=>add(g,C(Wc,m),c,{in:1,...x});buildCar(ao);
- // Kofferraum leicht offen (nur dieser Audi): Deckel am Scharnier hinter der Heckscheibe angehoben, dunkler Innenraum
- ao(G.box,C(M.t(0,.935,-1.79),M.rx(.24),M.t(0,.016,-.33),M.s(1.66,.032,.68)),"#a9aeb4",{sh:.55});
- ao(G.box,C(M.t(0,.94,-2.11),M.s(1.52,.01,.6)),"#0c0c0d");
- // drei Album-Cover, nicht sauber gestapelt, ragen hinten heraus
- for(const[id,x,y,z,ry,rx]of[["full",-.2,.952,-2.39,.14,.16],["skull",.16,.968,-2.44,-.2,.2],["fragments",-.03,.984,-2.35,.33,.13]]){
-  const Mc=C(M.t(x,y,z),M.ry(ry),M.rx(rx));ao(G.box,C(Mc,M.s(.32,.008,.32)),"#e9e4da");
-  ao(G.quad,C(Mc,M.t(0,.0045,0),M.rx(-Math.PI/2),M.s(.31,.31,1)),[1,1,1],{tex:tex("covers/"+id+".jpg")})}}
+ // Kofferraum (nur dieser Audi): dunkler Innenraum statisch, Deckel und Cover werden pro Bild gezeichnet
+  ao(G.box,C(M.t(0,.94,-2.11),M.s(1.52,.01,.6)),"#0c0c0d");TRUNK_W=Wc}
 function buildCar(o){const SIL="#a9aeb4",GLS="#141a21",BLK="#1c1c1c",CHR="#d9dde2",car={in:1,sh:.55},glass={in:1,sh:1.4};
  const bx=(x,y,z,w,h,l,c,f={},R)=>o(G.box,C(M.t(x,y,z),R||M.I(),M.s(w,h,l)),c,f);
  const edge=(z0,y0,z1,y1,x,w,t,c,f)=>{const dz=z1-z0,dy=y1-y0;bx(x,(y0+y1)/2,(z0+z1)/2,w,t,Math.hypot(dz,dy),c,f,M.rx(-Math.atan2(dy,dz)))};
@@ -725,6 +721,40 @@ function jetpack(D,ch,t,ins){const ex=ins?{in:1}:{},p=(g,m,c,o={})=>D.push({g,m:
   if(thrust){const L=.34+.1*Math.sin(t*47+sx*2)+.06*Math.sin(t*83+sx),Li=L*.6;
    p(G.cone,C(M.t(X,.03-L/2,-.25),M.rx(Math.PI),M.s(.1,L,.1)),[1,.42,.06],{unlit:1});
    p(G.cone,C(M.t(X,.03-Li/2,-.25),M.rx(Math.PI),M.s(.055,Li,.055)),[1,.88,.45],{unlit:1})}}}
+// ===== Kofferraum-Animation =====
+const TR_SLOTS=[[-.18,.950,-2.33,.14,.10],[.14,.962,-2.36,-.18,.12],[-.04,.974,-2.30,.30,.08],[.2,.986,-2.27,-.06,.11],[-.22,.998,-2.31,-.25,.09],[.04,1.010,-2.34,.08,.13]];
+const TRT={};const trTex=id=>TRT[id]||(TRT[id]=tex("covers/"+id+".jpg"));
+const v3=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const tf=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]],td=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2],m[1]*p[0]+m[5]*p[1]+m[9]*p[2],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]];
+const basis=(X,Y,Z,p)=>{const m=M.I();m.set([X[0],X[1],X[2],0,Y[0],Y[1],Y[2],0,Z[0],Z[1],Z[2],0,p[0],p[1],p[2],1]);return m};
+const easeIO=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+// Lage eines Covers im Kofferraum (Welt): Position + Achsen (X rechts, Y Flächennormale, Z = -Bild-oben)
+function trStart(k){const[x,y,z,ry,rx]=TR_SLOTS[k],L=C(TRUNK_W,M.t(x,y,z),M.ry(ry),M.rx(rx));return{p:tf(L,[0,0,0]),X:nrm(td(L,[1,0,0])),Y:nrm(td(L,[0,1,0]))}}
+// Lage vor der Kamera (wie der Stapel in der Wisch-Ansicht)
+function trEnd(k){const e=CAMV.e,f=nrm([CAMV.T[0]-e[0],CAMV.T[1]-e[1],CAMV.T[2]-e[2]]),r=nrm(crs(f,[0,1,0])),u=crs(r,f),a=(TROT[(tIdx+k)%6]||0)*Math.PI/180,
+ rr=v3(r,u,0).map((_,i)=>r[i]*Math.cos(a)+u[i]*Math.sin(a)),o=TOFF[(tIdx+k)%6]||[0,0],d=.62+k*.012,
+ p=[e[0]+f[0]*d+r[0]*o[0]*.0012-u[0]*o[1]*.0012,e[1]+f[1]*d+r[1]*o[0]*.0012-u[1]*o[1]*.0012,e[2]+f[2]*d+r[2]*o[0]*.0012-u[2]*o[1]*.0012];
+ return{p,X:rr,Y:[-f[0],-f[1],-f[2]]}}
+// Flugbahn: erst senkrecht hoch über das Autodach, dann im Bogen zum Ziel (kein Durchfliegen des Autos)
+const ROOFTOP=FL+.31+1.42+.45;
+function bez(A,B,s,up){const P1=up?[A[0],Math.max(A[1]+1.1,ROOFTOP+.6),A[2]]:[A[0],Math.max(A[1],ROOFTOP)+.5,A[2]],P2=up?[B[0],Math.max(B[1],ROOFTOP)+.5,B[2]]:[B[0],Math.max(B[1]+1.1,ROOFTOP+.6),B[2]],u=1-s;
+ return[0,1,2].map(i=>u*u*u*A[i]+3*u*u*s*P1[i]+3*u*s*s*P2[i]+s*s*s*B[i])}
+function trCard(D,id,A,B,k01,arc,up=true){const s=easeIO(k01);let p=arc?bez(A.p,B.p,s,up):v3(A.p,B.p,s);
+ const Y=nrm(v3(A.Y,B.Y,s));let X=v3(A.X,B.X,s);const dd=dot(X,Y);X=nrm([X[0]-Y[0]*dd,X[1]-Y[1]*dd,X[2]-Y[2]*dd]);const Z=crs(X,Y),W=basis(X,Y,Z,p);
+ D.push({g:G.box,m:C(W,M.s(.32,.008,.32)),c:hex("#e9e4da"),in:1});D.push({g:G.quad,m:C(W,M.t(0,.0045,0),M.rx(-Math.PI/2),M.s(.31,.31,1)),c:[.92,.92,.92],tex:trTex(id),unlit:1})}
+function trunkDraw(D){if(!TRUNK_W)return;const now=performance.now(),el=(now-TRA.t0)/1000,OPEN=1.3,REST=.24;let lid=REST,fly=null,dir=1;
+ if(TRA.ph==="opening"){lid=REST+(OPEN-REST)*easeIO(el/.7);if(el>=.7){TRA.ph="out";TRA.t0=now}}
+ else if(TRA.ph==="out"){lid=OPEN;fly=el;if(el>=1.25){TRA.ph="show";tRender();show("trunkV")}}
+ else if(TRA.ph==="show")lid=OPEN;
+ else if(TRA.ph==="back"){lid=OPEN;fly=el;dir=-1;if(el>=1.25){TRA.ph="closing";TRA.t0=now}}
+ else if(TRA.ph==="closing"){lid=OPEN-(OPEN-REST)*easeIO(el/.6);if(el>=.6)TRA.ph="idle"}
+ // Deckel
+ D.push({g:G.box,m:C(TRUNK_W,M.t(0,.935,-1.79),M.rx(lid),M.t(0,.016,-.33),M.s(1.66,.032,.68)),c:hex("#a9aeb4"),in:1,sh:.55});
+ // Cover: im Kofferraum liegend, oder im Flug (versetzt nacheinander)
+ const inView=TRA.ph==="show";
+ for(let k=5;k>=0;k--){const id=TRUNK[(tIdx+k)%6];if(inView)continue;
+  if(fly!==null&&CAMV){const st=(dir>0?k:5-k)*.08,q=Math.max(0,Math.min(1,(fly-st)/.75)),A=trStart(k),B=trEnd(k);trCard(D,id,dir>0?A:B,dir>0?B:A,q,1,dir>0)}
+  else{const A=trStart(k);trCard(D,id,A,A,0,0)}}}
 function update(dt){if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
  driveStep(dt,driving?Math.max(-1,Math.min(1,F)):0,driving?Math.max(-1,Math.min(1,Rr)):0);
  $("tacho").hidden=!driving||!!modal;if(TOUCH)$("eBtn").style.bottom=driving?"190px":"";
@@ -737,7 +767,7 @@ function update(dt){if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET
  near=-1;let best=3.4;for(const e of EX){if(e.center&&!(RV.t0!==null&&performance.now()/1000-RV.t0>4.2))continue;const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<best){best=d;near=e.i}}
  if(RV.t0===null&&Math.hypot(P.x,P.z-BZ)<1.7)near=-2;
  {const dx=P.x-CAR.x,dz=P.z-CAR.z,fw=dx*Math.sin(CAR.h)+dz*Math.cos(CAR.h),lt=-dx*Math.cos(CAR.h)+dz*Math.sin(CAR.h);if(Math.abs(fw)<3.3&&Math.abs(lt)<2.1&&Math.hypot(CAR.vx,CAR.vz)<3)near=-3}
- {const dT=Math.hypot(P.x,P.z+37.75);if(dT<4.4&&inCella(P.x,P.z)&&(near===-1||(near>=0&&dT<best)))near=-4}
+ {const dT=Math.hypot(P.x,P.z+37.75);if(dT<4.4&&inCella(P.x,P.z)&&TRA.ph==="idle"&&(near===-1||(near>=0&&dT<best)))near=-4}
  if(!inCella(P.x,P.z)&&P.x<-16.5&&P.x>-18.8&&Math.abs(P.z+4.2)<1.5&&P.y<FL+.6)near=-5;
  const pe=$("prompt");if(TOUCH)$("eBtn").textContent=near===-3?"Drive":near===-2?"Press":near===-4?"Open":near===-5?"Enter":"View";if(near===-3&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("drive the Oldie 100")}else if(near===-2&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("mysterious red button")}else if(near===-4&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("open the trunk")}else if(near===-5&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("admin panel")}else if(near>=0&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append(ALBUMS[near].title)}else pe.hidden=true;
  $("eBtn").hidden=!(TOUCH&&(near>=0||near===-2||near===-3||near===-4||near===-5)&&!modal)}
@@ -778,6 +808,7 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
  if(seeOut){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));for(const q of DCAR)D.push({...q,m:M.mul(CW,q.m0),nm:null});
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?CAR.st:0),M.rx(CAR.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
   D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}
+ trunkDraw(D);
  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
  {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP}:{fp:FP});if(JET)jetpack(D,fg.ch,t,ins)}
@@ -811,7 +842,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/
  if(started&&!modal)update(dt);
  const dpr=Math.min(TOUCH?1.5:2,devicePixelRatio||1)*QS,w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const v=camera(),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);
+ const v=(CAMV=camera()),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);
  const all=S.concat(dyn(t));
  if(!inCella(P.x,P.z)){gl.enable(gl.BLEND);gl.depthMask(false);STAR.draw(VPM,v.e,dpr,t);gl.depthMask(true)}
  gl.disable(gl.BLEND);gl.depthMask(true);for(const o of all)if(!o.tr)drawO(o);
