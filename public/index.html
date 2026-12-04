@@ -290,7 +290,7 @@ const FL=.9,H=8.4;// Bodenhöhe Tempel, Säulenhöhe
 const column=(x,z)=>{add(G.flute,C(M.t(x,FL+.25+3.3,z),M.s(1.12,6.6,1.12)),MARBLE);add(G.box,B(x-.68,x+.68,FL,FL+.25,z-.68,z+.68),STONE);
  add(G.ech,C(M.t(x,H-.42,z),M.s(1.12,.36,1.12)),MARBLE);add(G.box,B(x-.78,x+.78,H-.24,H,z-.78,z+.78),STONE);COL.push([x-.55,x+.55,z-.55,z+.55]);CAM.push([x-.55,x+.55,0,H,z-.55,z+.55])};
 for(let x=-18;x<=18;x+=4){column(x,1.8);column(x,-41.8)}
-const UPL=[];for(let x=-16;x<=16;x+=4){UPL.push([x,FL,2.6]);UPL.push([x,FL,-42.6])}
+const UPL=[];for(let x=-16;x<=16;x+=4){if(x!==0)UPL.push([x,FL,2.6]);UPL.push([x,FL,-42.6])}
 for(const[x,y,z]of UPL){add(G.box,B(x-.22,x+.22,y,y+.14,z-.2,z+.2),"#2a2a2c");add(G.box,B(x-.16,x+.16,y+.14,y+.15,z-.14,z+.14),[1,.86,.62],{unlit:1})}for(let z=-2.2;z>=-38.2;z-=4){column(-18,z);column(18,z)}
 // Gebälk, Fries, Giebel, Dach
 add(G.box,B(-19.4,19.4,H,H+.75,-42.6,2.6),STONE);add(G.box,B(-19.5,19.5,H+.75,H+.85,-42.7,2.7),SHADE);
@@ -611,7 +611,7 @@ function drawO(o){gl.uniformMatrix4fv(U.uM,false,o.m);gl.uniformMatrix3fv(U.uN,f
  gl.bindBuffer(gl.ARRAY_BUFFER,g.u);gl.vertexAttribPointer(A.u,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.drawElements(gl.TRIANGLES,g.c,gl.UNSIGNED_SHORT,0)}
 for(const k of["p","n","u"])gl.enableVertexAttribArray(A[k]);gl.uniform1i(U.uT,0);gl.activeTexture(gl.TEXTURE0);
 gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(.07,.08,.11,1);
-gl.uniform3fv(U.uFog,[.07,.08,.11]);gl.uniform2fv(U.uFR,[35,150]);gl.uniform3fv(U.uSp,new Float32Array(SP));gl.uniform3fv(U.uUp,new Float32Array(UPL.flat()));gl.uniform1fv(U.uSr,new Float32Array([...Array(10)].map((_,i)=>i===BL?.32:1)));gl.uniform1fv(U.uSi,new Float32Array([...Array(10)].map((_,i)=>SP[i*3+2]<-36?.7:1.35)));
+gl.uniform3fv(U.uFog,[.07,.08,.11]);gl.uniform2fv(U.uFR,[35,150]);gl.uniform3fv(U.uSp,new Float32Array(SP));gl.uniform3fv(U.uUp,new Float32Array(UPL.concat([[0,-999,0]]).slice(0,18).flat()));gl.uniform1fv(U.uSr,new Float32Array([...Array(10)].map((_,i)=>i===BL?.32:1)));gl.uniform1fv(U.uSi,new Float32Array([...Array(10)].map((_,i)=>SP[i*3+2]<-36?.7:1.35)));
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  if(started&&!modal)update(dt);
