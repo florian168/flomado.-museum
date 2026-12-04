@@ -26,18 +26,21 @@
    LAYOUT: full-screen canvas, corner HUD, centred cards for intro / album / list. */
 :root{color-scheme:light;--ink:#141414;--mute:#6b6b6b;--gold:#c9a14a;--blue:#1f4e8c;--red:#b33a2b}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#f2f2f2;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
-.hud{position:fixed;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--gb:0px}
+html,body{margin:0;height:100%;overflow:hidden;background:#121419;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
+canvas{position:fixed;top:0;left:0;width:100%;height:calc(100% + var(--gb));display:block;outline:none}
+.hud{position:fixed;top:calc(var(--sat) + 12px);left:calc(var(--sal) + 16px);right:calc(var(--sar) + 16px);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 .brand{font:700 17px Cinzel,serif;letter-spacing:.04em;background:rgba(255,255,255,.85);border-radius:99px;padding:10px 16px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
 .hud button{pointer-events:auto}
+.hud .brand,.hud button{white-space:nowrap;flex-shrink:0}
+@media(max-width:600px){.hud{gap:8px}.hud .brand{font-size:13px;padding:8px 12px}.hud button{font-size:13px;padding:8px 12px;min-height:38px;gap:5px}#fs{font-size:0;gap:0;padding:8px 11px}#fs::before{content:"⛶";font-size:17px}}
 button,.btn{font:600 15px Inter,sans-serif;border:0;border-radius:99px;padding:11px 18px;min-height:44px;cursor:pointer;background:#141414;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 button.ghost{background:rgba(255,255,255,.85);color:#141414;box-shadow:0 2px 12px rgba(0,0,0,.08)}
 button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.help{position:fixed;left:20px;bottom:16px;font-size:13px;color:#8e8e8e;background:none;padding:4px 0;text-shadow:0 1px 2px rgba(0,0,0,.25);pointer-events:none}
-.prompt{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:rgba(10,10,10,.82);color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;pointer-events:none;white-space:nowrap}
+.help{position:fixed;left:calc(var(--sal) + 20px);bottom:calc(16px + var(--sab) - var(--gb));font-size:13px;color:#8e8e8e;background:none;padding:4px 0;text-shadow:0 1px 2px rgba(0,0,0,.25);pointer-events:none}
+.prompt{position:fixed;left:50%;bottom:calc(72px + var(--sab) - var(--gb));transform:translateX(-50%);background:rgba(10,10,10,.82);color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;pointer-events:none;white-space:nowrap}
 .prompt kbd{display:inline-block;min-width:24px;padding:1px 7px;margin-right:8px;border-radius:6px;background:#fff;color:#111;font:700 13px Inter,sans-serif;text-align:center}
-.veil{position:fixed;inset:0;display:grid;place-items:center;background:rgba(242,242,242,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
+.veil{position:fixed;inset:0;bottom:calc(0px - var(--gb));padding-top:calc(var(--sat) + 20px)!important;display:grid;place-items:center;background:rgba(242,242,242,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
 .card{background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.18);width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:28px}
 .introV{background:rgba(8,9,13,.35);backdrop-filter:blur(18px) saturate(.9);-webkit-backdrop-filter:blur(18px) saturate(.9);z-index:5}
 .intro .ttl{display:inline-block}.intro .ttl h1{white-space:nowrap}
@@ -63,12 +66,12 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-of
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .head h2{font:700 26px Cinzel,serif;margin:0}
 .note{font-size:12px;color:var(--mute);margin-top:14px}
-.joy{position:fixed;left:28px;bottom:28px;width:120px;height:120px;border-radius:50%;background:rgba(20,20,20,.18);touch-action:none;display:grid;place-items:center}
+.joy{position:fixed;left:calc(var(--sal) + 28px);bottom:calc(20px + var(--sab) - var(--gb));width:120px;height:120px;border-radius:50%;background:rgba(20,20,20,.18);touch-action:none;display:grid;place-items:center}
 .knob{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(0,0,0,.2);pointer-events:none}
-.ebtn{position:fixed;right:28px;bottom:44px;width:84px;height:84px;border-radius:50%;justify-content:center;font-size:14px}
+.ebtn{position:fixed;right:calc(var(--sar) + 28px);bottom:calc(36px + var(--sab) - var(--gb));width:84px;height:84px;border-radius:50%;justify-content:center;font-size:14px}
 canvas{touch-action:none}
 .btn.na{background:#d9d9d9;color:#6b6b6b;cursor:not-allowed;pointer-events:none}
-.tacho{position:fixed;inset:auto 18px 14px auto;width:220px;height:220px;pointer-events:none;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
+.tacho{position:fixed;inset:auto calc(var(--sar) + 18px) calc(14px + var(--sab) - var(--gb)) auto;width:220px;height:220px;pointer-events:none;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
 @media(max-height:520px),(max-width:600px){.tacho{width:150px;height:150px}}
 body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.pre .tacho{visibility:hidden}
 [hidden]{display:none!important}
@@ -162,10 +165,40 @@ $("music").onclick=()=>{if(!actx&&!audioEl)startMusic();setMusic(!musicOn)};
 let ambSet=()=>{};
 // iOS: <audio>-Elemente statt Web Audio – iOS pausiert sie beim Wegwischen sauber (kein Piepen)
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);let IA=null,iosIn=false;
-const iosSync=()=>{if(!IA)return;const want=musicOn&&!document.hidden;IA.i.muted=IA.o.muted=false;if(want){(iosIn?IA.i:IA.o).play().catch(()=>{});(iosIn?IA.o:IA.i).pause()}else{IA.i.pause();IA.o.pause()}};
+const iosSync=()=>{if(!IA)return;const want=musicOn&&!document.hidden;
+ if(!want){IA.i.pause();IA.o.pause();IX&&IX.kill();return}
+ IA.i.play().catch(()=>{});IA.o.play().catch(()=>{});if(!IX||!IX.busy){IA.i.muted=!iosIn;IA.o.muted=iosIn}};
+// Überblendung drinnen/draußen: kurz Web Audio (dekodierte Kopie, gleiche Position), danach wieder die <audio>-Elemente.
+// Der AudioContext läuft nur während der ~1,6 s Überblendung, sonst ist er pausiert -> kein Piepen beim Schließen.
+let IX=null;
+function iosX(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+ const c=new AC(),x={c,busy:false,buf:{},src:{},g:{},lv:{i:0,o:0},r:null,timer:0,T:1.6};
+ for(const k of["i","o"]){const g=c.createGain();g.gain.value=0;g.connect(c.destination);x.g[k]=g;
+  fetch(k==="i"?"audio/ios_inside.mp3":"audio/ios_outside.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>{x.buf[k]=b}).catch(()=>{})}
+ try{const u=c.createBufferSource();u.buffer=c.createBuffer(1,1,22050);u.connect(c.destination);u.start(0)}catch(e){}
+ c.resume().then(()=>setTimeout(()=>{if(!x.busy)c.suspend().catch(()=>{})},200)).catch(()=>{});
+ const lvl=k=>{const r=x.r;if(!r)return x.lv[k];const p=Math.min(1,Math.max(0,(c.currentTime-r.t)/r.T));return r.a[k]+(r.b[k]-r.a[k])*p};
+ x.ready=()=>!!(x.buf.i&&x.buf.o);
+ x.kill=()=>{clearTimeout(x.timer);for(const k in x.src){try{x.src[k].stop()}catch(e){}}x.src={};x.r=null;x.busy=false;for(const k of["i","o"]){x.g[k].gain.cancelScheduledValues(0);x.g[k].gain.value=0}
+  c.suspend().catch(()=>{});if(IA&&musicOn&&!document.hidden){IA.i.muted=!iosIn;IA.o.muted=iosIn}};
+ x.go=()=>{clearTimeout(x.timer);
+  const ramp=()=>{const t=c.currentTime+.03,a={i:lvl("i"),o:lvl("o")},b={i:iosIn?1:0,o:iosIn?0:1},T=x.T*Math.max(.25,Math.abs(b.i-a.i));
+   for(const k of["i","o"]){const g=x.g[k].gain;g.cancelScheduledValues(0);g.setValueAtTime(a[k],t);g.linearRampToValueAtTime(b[k],t+T)}
+   x.r={t,T,a,b};
+   x.timer=setTimeout(()=>{if(!x.busy)return;const k=iosIn?"i":"o",n=iosIn?"o":"i";IA[k].muted=false;IA[n].muted=true;
+    const t2=c.currentTime;for(const q of["i","o"]){const g=x.g[q].gain;g.cancelScheduledValues(0);g.setValueAtTime(q===k?1:0,t2);g.linearRampToValueAtTime(0,t2+.03)}
+    setTimeout(()=>{if(x.busy)x.kill()},120)},(T+.08)*1000)};
+  if(x.busy){ramp();return}
+  x.busy=true;x.lv={i:iosIn?0:1,o:iosIn?1:0};x.r=null;
+  c.resume().then(()=>{if(!x.busy)return;const t0=c.currentTime+.04;
+   for(const k of["i","o"]){const s=c.createBufferSource(),el=IA[k];s.buffer=x.buf[k];s.loop=true;s.connect(x.g[k]);
+    s.start(t0,(el.currentTime+.04)%x.buf[k].duration);x.src[k]=s;x.g[k].gain.cancelScheduledValues(0);x.g[k].gain.setValueAtTime(x.lv[k],t0)}
+   setTimeout(()=>{if(x.busy){IA.i.muted=true;IA.o.muted=true}},40);ramp()}).catch(()=>x.kill())};
+ return x}
 function startMusic(){if(IOS){if(!IA){const mk2=src=>{const a=new Audio(src);a.loop=true;a.preload="auto";a.setAttribute("playsinline","");return a};IA={i:mk2("audio/ios_inside.mp3"),o:mk2("audio/ios_outside.mp3")};
-  for(const a of[IA.i,IA.o]){a.muted=true;a.play().then(()=>{}).catch(()=>{})}setTimeout(iosSync,60);
-  ambSet=inside=>{if(inside===iosIn)return;iosIn=inside;iosSync()};document.addEventListener("visibilitychange",iosSync);addEventListener("pagehide",()=>{IA.i.pause();IA.o.pause()})}return}
+  for(const a of[IA.i,IA.o]){a.muted=true;a.play().then(()=>{}).catch(()=>{})}setTimeout(iosSync,60);IX=iosX();
+  ambSet=inside=>{if(inside===iosIn)return;iosIn=inside;if(IX&&IX.ready()&&musicOn&&!document.hidden)IX.go();else iosSync()};
+  document.addEventListener("visibilitychange",iosSync);addEventListener("pagehide",()=>{IA.i.pause();IA.o.pause();IX&&IX.kill()})}return}
  if(actx){actx.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();const OUT=actx.createGain();OUT.connect(actx.destination);
  const fadeOut=()=>{try{const t=actx.currentTime;OUT.gain.cancelScheduledValues(0);OUT.gain.value=0;OUT.gain.setValueAtTime(0,t);master&&(master.gain.cancelScheduledValues(0),master.gain.value=0);setTimeout(()=>{if(document.hidden)try{actx.suspend()}catch(e){}},300)}catch(e){}};
  const fadeIn=()=>{if(!musicOn)return;try{actx.resume().then(()=>{const t=actx.currentTime;OUT.gain.cancelScheduledValues(0);OUT.gain.setValueAtTime(0,t);OUT.gain.linearRampToValueAtTime(1,t+.5);master&&master.gain.setTargetAtTime(musicGain(),t,.4)})}catch(e){}};
@@ -673,6 +706,13 @@ if(TOUCH){$("joy").hidden=false;document.querySelector(".help").hidden=true;$("o
  cv.addEventListener("pointerup",()=>lid=null);$("eBtn").onclick=()=>{if(driving||near===-3){carAct()}else if(near===-2){trig()}else if(near>=0){fromList=false;openAlbum(near)}}}
 }
 }
+</script>
+<script>
+// Homescreen-App auf iOS: der sichtbare Bereich ist manchmal um die Statusleiste zu kurz -> unten ausgleichen
+(function(){const st=navigator.standalone||matchMedia("(display-mode: standalone)").matches;if(!st)return;
+ const fix=()=>{const land=innerWidth>innerHeight,sw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+  let g=0;if(Math.abs(innerWidth-sw)<2&&sh>innerHeight&&sh-innerHeight<80)g=sh-innerHeight;document.documentElement.style.setProperty("--gb",g+"px")};
+ fix();addEventListener("resize",fix);addEventListener("orientationchange",()=>setTimeout(fix,300));setTimeout(fix,500);setTimeout(fix,1500)})();
 </script>
 </body>
 </html>
