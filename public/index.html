@@ -239,7 +239,7 @@ function tRender(){const pile=$("tPile");if(pile.childElementCount)return;for(co
  V.addEventListener("pointermove",e=>{if(!DRG)return;DRG.dx=e.clientX-DRG.x0;DRG.dy=e.clientY-DRG.y0});
  const up=()=>{if(!DRG)return;const dx=DRG.dx,v=Math.abs(dx)/Math.max(1,performance.now()-DRG.t0);DRG=null;if(Math.abs(dx)>90||(v>.6&&Math.abs(dx)>30))tNext(dx>0?1:-1)};
  V.addEventListener("pointerup",up);V.addEventListener("pointercancel",up)}
-function openTrunk(){if(TRA.ph!=="idle")return;TCS={};SWP=null;DRG=null;trunkOpen=true;TRA.ph="opening";TRA.t0=performance.now();if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx])}
+function openTrunk(){if(TRA.ph!=="idle")return;TCS={};SWP=null;DRG=null;trunkOpen=true;TRA.ph="walk";TRA.wp=null;TRA.t0=performance.now();if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx])}
 $("tClose").onclick=()=>close();
 function show(v){if(modal==="trunkV"&&v!=="trunkV"){trunkStop();TRA.ph="back";TRA.t0=performance.now();$("trunkV").classList.remove("blur");for(const id in TDOM)TDOM[id].style.display="none"}for(const id of["intro","cardV","listV","trunkV","padV"])$(id).hidden=id!==v;modal=v;if(v){$("flyBtn").hidden=true;flyHold=false}if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
 function openAlbum(i){const a=ALBUMS[i],l=linkFor(a);$("cImg").src=coverOf(a);$("cImg").alt=a.title+" cover";$("cTitle").textContent=a.title;$("cMeta").textContent=a.meta;$("cDesc").textContent=a.desc;
@@ -776,8 +776,24 @@ function trunkDraw(D){if(!TRUNK_W)return;const now=performance.now(),el=(now-TRA
  for(let k=5;k>=0;k--){const id=TRUNK[(tIdx+k)%6];if(inView)continue;
   if(fly!==null&&CAMV){const st=(dir>0?k:5-k)*.08,q=Math.max(0,Math.min(1,(fly-st)/.75)),A=trStart(k),B=dir<0&&TCS[id]?TCS[id]:trEnd(k);trCard(D,id,dir>0?A:B,dir>0?B:A,q,1,dir>0)}
   else{const A=trStart(k);trCard(D,id,A,A,0,0)}}}
-let LOCKV=null;
-function update(dt){if(TRA.ph!=="idle"){if(!LOCKV)LOCKV=[cy,cp];cy=LOCKV[0];cp=LOCKV[1];P.moving=false;vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}LOCKV=null;if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
+// Zielpunkt am Heck (Podest: x ±3.2, z -39.3…-36.2) und feste Kamera wie im Referenzbild
+const TR_P=[3.78,-37.0],TR_CAM=[.46,.36],TR_HIT=[[-3.68,-39.8],[3.68,-35.6]],TR_C=3.95,TR_ZF=-35.3;
+function trSegHit(a,b){let t0=0,t1=1;for(let i=0;i<2;i++){const d=b[i]-a[i],mn=TR_HIT[0][i],mx=TR_HIT[1][i];if(Math.abs(d)<1e-6){if(a[i]<mn||a[i]>mx)return false}else{let u=(mn-a[i])/d,v=(mx-a[i])/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1)return false}}return true}
+function trPath(){const pts=[];let cur=[P.x,P.z];
+ if(P.x<TR_HIT[0][0]&&P.z<TR_ZF){pts.push([-TR_C,TR_ZF]);cur=[-TR_C,TR_ZF]}   // links am Podest: erst vorne links herum
+ if(trSegHit(cur,TR_P))pts.push([TR_C,TR_ZF]);                                 // würde das Podest schneiden: über die vordere rechte Ecke
+ pts.push(TR_P);return pts}
+const angD=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
+function trunkAuto(dt){const k=Math.min(1,dt*3);cy+=angD(cy,TR_CAM[0])*k;cp+=(TR_CAM[1]-cp)*k;P.moving=false;
+ P.y+=(floorAt(P.x,P.z,P.y)-P.y)*Math.min(1,dt*8);
+ if(TRA.ph!=="walk")return;
+ if(!TRA.wp)TRA.wp=trPath();
+ if(TRA.wp.length){const[tx,tz]=TRA.wp[0],dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz),st=2.8*dt;
+  if(d<=st+.02){P.x=tx;P.z=tz;TRA.wp.shift()}else{P.x+=dx/d*st;P.z+=dz/d*st;P.yaw+=angD(P.yaw,Math.atan2(dx,dz))*Math.min(1,dt*10)}
+  P.moving=true;P.ph+=dt*2.8*2;collide()}
+ else{P.yaw+=angD(P.yaw,-Math.PI/2)*Math.min(1,dt*8);
+  if(Math.abs(angD(P.yaw,-Math.PI/2))<.06&&Math.abs(angD(cy,TR_CAM[0]))<.04&&Math.abs(TR_CAM[1]-cp)<.03){TRA.ph="opening";TRA.t0=performance.now()}}}
+function update(dt){if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
  driveStep(dt,driving?Math.max(-1,Math.min(1,F)):0,driving?Math.max(-1,Math.min(1,Rr)):0);
  $("tacho").hidden=!driving||!!modal;if(TOUCH)$("eBtn").style.bottom=driving?"190px":"";
  if(driving){const spd=Math.hypot(CAR.vx,CAR.vz);TACHO.draw(spd*8.3,spd*dt*8.3/3.6);P.x=CAR.x;P.z=CAR.z;P.y=0;P.moving=false;ambSet(false);near=-1;let dd=CAR.h+Math.PI-cy;dd=Math.atan2(Math.sin(dd),Math.cos(dd));if(!drag&&!locked||true)cy+=dd*Math.min(1,dt*2.5);
