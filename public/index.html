@@ -796,7 +796,7 @@ function trSegHit(a,b){let t0=0,t1=1;for(let i=0;i<2;i++){const d=b[i]-a[i],mn=T
 const TR_ZB=-40.0;
 function trPath(){// Knoten: Start, 4 Ecken um das Podest, Ziel – kürzester Weg ohne das Podest zu schneiden
  let sx=P.x,sz=P.z;if(sx>TR_HIT[0][0]&&sx<TR_HIT[1][0]&&sz>TR_HIT[0][1]&&sz<TR_HIT[1][1]){const dl=sx-TR_HIT[0][0],dr=TR_HIT[1][0]-sx,db=sz-TR_HIT[0][1],df=TR_HIT[1][1]-sz,m=Math.min(dl,dr,db,df);if(m===dl)sx=TR_HIT[0][0]-.01;else if(m===dr)sx=TR_HIT[1][0]+.01;else if(m===db)sz=TR_HIT[0][1]-.01;else sz=TR_HIT[1][1]+.01}
- const behind=sz<TR_HIT[0][1],N=behind?[[sx,sz],[-TR_C,TR_ZF],[TR_C,TR_ZF],[TR_C,TR_ZB],[-TR_C,TR_ZB],TR_P]:[[sx,sz],[-TR_C,TR_ZF],[TR_C,TR_ZF],[-TR_C,-37.75],TR_P],n=N.length,dist=Array(n).fill(1e9),prev=Array(n).fill(-1),done=Array(n).fill(false);dist[0]=0;
+ /* zwischen Podest und Rückwand gibt es keinen Durchgang: nur Wege vorne herum */const N=[[sx,sz],[-TR_C,TR_ZF],[TR_C,TR_ZF],[-TR_C,-37.75],TR_P],n=N.length,dist=Array(n).fill(1e9),prev=Array(n).fill(-1),done=Array(n).fill(false);dist[0]=0;
  for(let it=0;it<n;it++){let u=-1;for(let i=0;i<n;i++)if(!done[i]&&(u<0||dist[i]<dist[u]))u=i;if(u<0||dist[u]>=1e9)break;done[u]=true;
   for(let v=0;v<n;v++){if(done[v]||trSegHit(N[u],N[v]))continue;const d=dist[u]+Math.hypot(N[v][0]-N[u][0],N[v][1]-N[u][1]);if(d<dist[v]){dist[v]=d;prev[v]=u}}}
  if(prev[n-1]<0&&dist[n-1]>=1e9)return[TR_P];const path=[];for(let v=n-1;v>0;v=prev[v]){path.unshift(N[v]);if(prev[v]<0)break}return path}
