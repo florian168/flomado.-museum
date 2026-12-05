@@ -1115,6 +1115,9 @@ const STAR=(()=>{const vs=`attribute vec3 d;attribute vec4 a;uniform mat4 vp;uni
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.POINTS,0,N);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.disableVertexAttribArray(L.d);gl.disableVertexAttribArray(L.a);gl.useProgram(pr);for(const k of["p","n","u"])gl.enableVertexAttribArray(A[k])}}})();
 let last=performance.now(),QS=1,qT=0,qN=0,qGood=0;
+ cv.addEventListener("webglcontextlost",e=>{e.preventDefault()},false);cv.addEventListener("webglcontextrestored",()=>location.reload(),false);
+ const resume=()=>{if(document.hidden)return;if(gl.isContextLost&&gl.isContextLost()){location.reload();return}last=performance.now();qT=0;qN=0;qGood=0;QS=1};
+ document.addEventListener("visibilitychange",resume);addEventListener("pageshow",resume);addEventListener("focus",resume);
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  // Auflösung automatisch anpassen: unter ~50 Bildern/s etwas runter, bei Luft langsam wieder hoch
  qT+=dt;qN++;if(qT>1.5){const avg=qT/qN;if(avg>1/50&&QS>.55){QS=Math.max(.55,QS*.85);qGood=0}else if(avg<1/57){if(++qGood>=4&&QS<1){QS=Math.min(1,QS*1.08);qGood=0}}else qGood=0;qT=0;qN=0}
