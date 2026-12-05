@@ -254,7 +254,7 @@ function trunkCancel(){if(TRA.ph==="walk"){TRA.ph="idle";TRA.wp=null;trunkStop()
  else if(TRA.ph==="opening"){const p=Math.min(1,(performance.now()-TRA.t0)/700);TRA.ph="closing";TRA.t0=performance.now()-(1-p)*600;trunkStop()}
  $("tCancel").hidden=true}
 $("tCancel").onclick=()=>trunkCancel();
-function openTrunk(){if(TRA.ph!=="idle")return;tIdx=0;/* immer mit flex, love & dreams beginnen, dann nach Jahren */TCS={};SWP=null;SWPS=[];DRG=null;trunkOpen=true;TRA.ph="walk";TRA.wp=null;TRA.t0=performance.now();tUnlock()}
+function openTrunk(){if(TRA.ph!=="idle")return;TCS={};SWP=null;SWPS=[];DRG=null;trunkOpen=true;TRA.ph="walk";TRA.wp=null;TRA.t0=performance.now();tUnlock()}
 $("tClose").onclick=()=>close();
 function show(v){if(modal==="trunkV"&&v!=="trunkV"){trunkStop();TRA.ph="back";TRA.t0=performance.now();$("trunkV").classList.remove("blur");for(const id in TDOM)TDOM[id].style.display="none"}for(const id of["intro","cardV","listV","trunkV","padV"])$(id).hidden=id!==v;modal=v;if(v){$("flyBtn").hidden=true;flyHold=false}if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
 function openAlbum(i){const a=ALBUMS[i],l=linkFor(a);$("cImg").src=coverOf(a);$("cImg").alt=a.title+" cover";$("cTitle").textContent=a.title;$("cMeta").textContent=a.meta;$("cDesc").textContent=a.desc;
