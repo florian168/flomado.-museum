@@ -226,7 +226,8 @@ function beep(seq){if(!actx||!AOUT||!musicOn)return;let t=actx.currentTime+.01;f
  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.09,t+.006);v.gain.setValueAtTime(.09,t+d-.02);v.gain.linearRampToValueAtTime(0,t+d);o.connect(lp);lp.connect(v);v.connect(AOUT);o.start(t);o.stop(t+d+.02);t+=d+(g||0)}}
 // Cap-Jingle (audio/cap_jingle.mp3): Datei vorladen, beim Fund einmal abspielen
 const CAPJ={ab:fetch("audio/cap_jingle.mp3").then(r=>r.arrayBuffer()).catch(()=>null),buf:null};
-function chime(){if(!actx||!AOUT||!musicOn)return;const play=b=>{const n=actx.createBufferSource(),v=actx.createGain();n.buffer=b;v.gain.value=2;n.connect(v);v.connect(AOUT);n.start()};
+function chime(){if(!actx||!AOUT||!musicOn)return;const play=b=>{const n=actx.createBufferSource(),v=actx.createGain();n.buffer=b;v.gain.value=2;n.connect(v);v.connect(AOUT);n.start();
+  /* Jazz ganz ausblenden, nach dem Jingle wieder einblenden */window.__capDuck=true;if(master)master.gain.setTargetAtTime(0,actx.currentTime,.22);clearTimeout(CAPJ.tm);CAPJ.tm=setTimeout(()=>{window.__capDuck=false;if(master)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.9)},Math.max(500,(b.duration-.4)*1000))};
  if(CAPJ.buf){play(CAPJ.buf);return}CAPJ.ab.then(ab=>ab&&new Promise((ok,no)=>actx.decodeAudioData(ab.slice(0),ok,no))).then(b=>{if(b){CAPJ.buf=b;play(b)}}).catch(()=>{})}
 const BEEP={key:[[1320,.07]],del:[[740,.09]],ok:[[1100,.06,.05],[1100,.06,.05],[1100,.06,.12]],good:[[1046,.09,.03],[1318,.09,.03],[1760,.18]],bad:[[440,.16,.06],[330,.34]]};
 function padKey(k){if(padBusy)return;if(k==="del"){padIn=padIn.slice(0,-1);beep(BEEP.del)}else if(k==="ok"){padCheck();return}else if(padIn.length<8){padIn+=k;beep(BEEP.key)}padDraw(padIn?"•".repeat(padIn.length):"ADMIN")}
@@ -382,7 +383,7 @@ function startMusic(){
    pno(c.r+12,t,.05,6);c.v.forEach((v,j)=>pno(v,t+.05+j*.045,.032));c.v.forEach((v,j)=>pno(v,t+4*B+j*.03,.02,3.5));if(Math.random()<.5)pno(c.v[3]+12,t+6.5*B,.018,2.5);
    if(cyc%3!==2){let bt=0;for(const[m,d]of MEL[k]){if(m)sax(m+(Math.random()<.12?2:0),t+(bt+.5)*B,d*B*.95,.05);bt+=d}}});cyc++};
  const tick=()=>{while(cStart<actx.currentTime+1.5){cycle(cStart);cStart+=32*B}};if(!MUSIC_URL){setInterval(tick,250);tick()}
- musicGain=()=>musicOn&&ambState===true&&!trunkOpen?(INTRO.on?.13:.4):0;master.gain.setTargetAtTime(musicGain(),actx.currentTime,.8)}
+ musicGain=()=>musicOn&&ambState===true&&!trunkOpen&&!window.__capDuck?(INTRO.on?.13:.4):0;master.gain.setTargetAtTime(musicGain(),actx.currentTime,.8)}
 $("enter").onclick=()=>{document.body.classList.remove("pre");startMusic();started=true;show(null);cv.focus();try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 cv.addEventListener("click",()=>{if(!modal&&!document.pointerLockElement){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}});
 document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===cv});
