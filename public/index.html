@@ -577,7 +577,7 @@ let cdLast="";function drawCD(){let ms=Math.max(0,SEVEN_RELEASE-Date.now());cons
 drawCD();
 for(let k=0;k<4;k++)add(G.quad,C(M.t(0,FL+5.125,CZ),M.ry(k*Math.PI/2),M.t(0,0,1.67),M.s(3.2,.8,1)),[1,1,1],{tex:cdT,unlit:1,vit:1});
 // Besucherzähler-Ständer (direkt hinter der Tür links, schaut leicht schräg nach draußen)
-{const VX=-2.05,VZ=-1.9,VR=.4,vc=document.createElement("canvas");vc.width=1024;vc.height=512;const vx=vc.getContext("2d"),vT=tex(vc);
+{const VX=-4.1,VZ=-2.7,VR=.85,vc=document.createElement("canvas");vc.width=1024;vc.height=512;const vx=vc.getContext("2d"),vT=tex(vc);
  const seg=(x0,y0,w,h,d,th)=>{for(const k of"abcdefg"){const[[ax,ay],[bx,by]]=SEG[k],on=DIG[d].includes(k);vx.strokeStyle=on?"#ff2d1a":"#2c0806";vx.shadowColor="#ff2d1a";vx.shadowBlur=on?18:0;
   vx.lineWidth=th;vx.lineCap="round";vx.beginPath();const p=(u,v)=>[x0+u*w,y0+v*h/2],[x1,y1]=p(ax,ay),[x2,y2]=p(bx,by),dx=Math.sign(x2-x1)*th*.9,dy=Math.sign(y2-y1)*th*.9;vx.moveTo(x1+dx,y1+dy);vx.lineTo(x2-dx,y2-dy);vx.stroke()}vx.shadowBlur=0};
  let last=-1;const draw=n=>{if(n===last)return;last=n;const x=vx;x.fillStyle="#0b0504";x.fillRect(0,0,1024,512);x.strokeStyle="#3a3a3a";x.lineWidth=12;x.strokeRect(6,6,1012,500);
@@ -607,7 +607,7 @@ function sign(lines,dir,col=MARBLE){const c=document.createElement("canvas");c.w
  const ax=dir<0?70:954,tx=dir<0?170:854;x.textAlign=dir<0?"left":"right";
  lines.forEach((l,i)=>{x.font=l.f;x.fillText(l.t,tx,lines.length>2?[50,124,204][i]:lines.length>1?(i?170:92):128)});
  x.lineWidth=14;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(ax-dir*60,128);x.lineTo(ax,128);x.moveTo(ax+dir*-34,94);x.lineTo(ax,128);x.lineTo(ax+dir*-34,162);x.stroke();return tex(c)}
-SP.push(500,H-1,500);
+const CL=SP.length/3;SP.push(-4.1,H-1,-2.7);/* kleiner Spot auf den Besucherzähler (wie beim roten Knopf) */
 add(G.quad,C(M.t(-15.43,FL+4.2,-6.3),M.ry(Math.PI/2),M.s(9,4.5,1)),[1,1,1],{tex:bigSign("ALBUMS","from 2022 – 2024","“the beginnings”",1),unlit:1,tr:1});
 add(G.quad,C(M.t(15.43,FL+4.2,-6.3),M.ry(-Math.PI/2),M.s(9,4.5,1)),[1,1,1],{tex:bigSign("ALBUMS","from 2025 – 2026","“the recent ones”",-1),unlit:1,tr:1});
 add(G.quad,C(M.t(-11.6,FL+4.2,-39.42),M.s(7,1.75,1)),[1,1,1],{tex:sign([{t:"ALBUMS",f:"700 78px Cinzel, serif"},{t:"from 2022 – 2024",f:"500 60px Cinzel, serif"}],-1),unlit:1,tr:1});
@@ -1062,7 +1062,7 @@ function drawO(o){gl.uniformMatrix4fv(U.uM,false,o.m);gl.uniformMatrix3fv(U.uN,f
  gl.bindBuffer(gl.ARRAY_BUFFER,g.u);gl.vertexAttribPointer(A.u,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.drawElements(gl.TRIANGLES,g.c,gl.UNSIGNED_SHORT,0)}
 for(const k of["p","n","u"])gl.enableVertexAttribArray(A[k]);gl.uniform1i(U.uT,0);gl.activeTexture(gl.TEXTURE0);
 gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(.07,.08,.11,1);
-gl.uniform3fv(U.uFog,[.07,.08,.11]);gl.uniform2fv(U.uFR,[35,150]);gl.uniform3fv(U.uSp,new Float32Array(SP));gl.uniform3fv(U.uUp,new Float32Array(UPL.concat([[0,-999,0]]).slice(0,18).flat()));gl.uniform1fv(U.uSr,new Float32Array([...Array(10)].map((_,i)=>i===BL?.32:1)));gl.uniform1fv(U.uSi,new Float32Array([...Array(10)].map((_,i)=>SP[i*3+2]<-36?.7:1.35)));
+gl.uniform3fv(U.uFog,[.07,.08,.11]);gl.uniform2fv(U.uFR,[35,150]);gl.uniform3fv(U.uSp,new Float32Array(SP));gl.uniform3fv(U.uUp,new Float32Array(UPL.concat([[0,-999,0]]).slice(0,18).flat()));gl.uniform1fv(U.uSr,new Float32Array([...Array(10)].map((_,i)=>i===BL||i===CL?.32:1)));gl.uniform1fv(U.uSi,new Float32Array([...Array(10)].map((_,i)=>SP[i*3+2]<-36?.7:1.35)));
 // Sternenhimmel: echte Bildpunkte (GL_POINTS), gestochen scharf bei jeder Auflösung, 1 Draw-Call
 const STAR=(()=>{const vs=`attribute vec3 d;attribute vec4 a;uniform mat4 vp;uniform vec3 eye;uniform float px,rot;varying vec4 va;
  void main(){float c=cos(rot),s=sin(rot);vec3 q=vec3(c*d.x+s*d.z,d.y,-s*d.x+c*d.z);gl_Position=vp*vec4(eye+q*300.,1.);gl_Position.z=gl_Position.w*.9999;gl_PointSize=a.w*px;va=vec4(a.rgb,smoothstep(.02,.22,q.y));}`;
