@@ -99,6 +99,11 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-of
 .pKeys .sp{visibility:hidden}
 .ebtn.fly{bottom:calc(140px + var(--sab) - var(--gb));right:calc(var(--sar) + 34px);width:72px;height:72px;touch-action:none;-webkit-user-select:none;user-select:none}
 .tCancel{position:fixed;top:calc(var(--sat) + 70px);right:calc(var(--sar) + 16px);z-index:7}
+.introTxt{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 54px - var(--gb));z-index:7;text-align:center;color:#fff;font:500 clamp(15px,2.1vw,20px)/1.4 Inter,sans-serif;letter-spacing:.01em;text-shadow:0 2px 10px rgba(0,0,0,.85);padding:0 24px;pointer-events:none;white-space:pre-wrap}
+.introTxt::after{content:"|";margin-left:1px;opacity:.85;animation:itC .9s steps(1) infinite}
+@keyframes itC{50%{opacity:0}}
+.hud,.joy,.help,.ebtn,.tacho{transition:opacity .45s ease}
+body.introLock .hud,body.introLock .joy,body.introLock .help,body.introLock .ebtn,body.introLock .tacho,body.introLock .prompt{opacity:0!important;pointer-events:none!important}
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 76px);transform:translateX(-50%);z-index:7;background:rgba(10,11,14,.82);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
 .tHint{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 18px - var(--gb));text-align:center;color:rgba(255,255,255,.7);font-size:14px;letter-spacing:.04em}
 .head h2{font:700 26px Cinzel,serif;margin:0}
@@ -129,6 +134,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <button class="ebtn fly" id="flyBtn" hidden>Fly</button>
 <button class="ghost tCancel" id="tCancel" hidden>Close</button>
 <div class="toast" id="toast" hidden></div>
+<div class="introTxt" id="introTxt" hidden></div>
 <canvas class="tacho" id="tacho" width="440" height="440" hidden aria-label="Speedometer"></canvas>
 
 <div class="veil introV" id="intro"><div class="intro"><div class="ttl">
@@ -218,7 +224,8 @@ $("pClose").onclick=()=>close();
 // Songs im Kofferraum: audio/trunk/<id>.mp3 (nur hier verwendet, nirgends sonst im Museum)
 const TRUNK=["flex","full","visions","skull","seasons","fragments"],TROT=[-6,4,-2.5,7,-4,2],TOFF=[[-8,6],[10,-4],[-4,-10],[6,8],[-12,-2],[4,12]];
 let tIdx=0,tSrc=null,tGain=null;
-let TRUNK_W=null,CAMV=null,REACH=0;const TRA={ph:"idle",t0:0};/* idle → opening → out → show → back → closing */
+let TRUNK_W=null,CAMV=null,REACH=0;
+const INTRO={on:false,done:false,ph:"",t0:0};try{INTRO.done=localStorage.getItem("flomado_intro_done")==="1"}catch(e){}const TRA={ph:"idle",t0:0};/* idle → opening → out → show → back → closing */
 const tAlbum=id=>ALBUMS.find(a=>a.id===id);
 // Songs im Kofferraum: EIN Player für alle Alben, beim Wischen wird nur der Song gewechselt
 let tEl=null,tG=null;
@@ -353,12 +360,12 @@ function startMusic(){
    pno(c.r+12,t,.05,6);c.v.forEach((v,j)=>pno(v,t+.05+j*.045,.032));c.v.forEach((v,j)=>pno(v,t+4*B+j*.03,.02,3.5));if(Math.random()<.5)pno(c.v[3]+12,t+6.5*B,.018,2.5);
    if(cyc%3!==2){let bt=0;for(const[m,d]of MEL[k]){if(m)sax(m+(Math.random()<.12?2:0),t+(bt+.5)*B,d*B*.95,.05);bt+=d}}});cyc++};
  const tick=()=>{while(cStart<actx.currentTime+1.5){cycle(cStart);cStart+=32*B}};if(!MUSIC_URL){setInterval(tick,250);tick()}
- musicGain=()=>musicOn&&ambState===true&&!trunkOpen?.4:0;master.gain.setTargetAtTime(musicGain(),actx.currentTime,.8)}
+ musicGain=()=>musicOn&&ambState===true&&!trunkOpen?(INTRO.on?.13:.4):0;master.gain.setTargetAtTime(musicGain(),actx.currentTime,.8)}
 $("enter").onclick=()=>{document.body.classList.remove("pre");startMusic();started=true;show(null);cv.focus();try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 cv.addEventListener("click",()=>{if(!modal&&!document.pointerLockElement){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}});
 document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===cv});
 const keys=new Set();let cy=0,cp=.04,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(pointer:coarse)").matches;
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();
+addEventListener("keydown",e=>{if(INTRO.on){if(e.key===" ")e.preventDefault();return}const k=e.key.toLowerCase();
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
  if(k==="l"&&started){if(modal==="listV")close();else if(!modal)show("listV");return}
  if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
@@ -824,7 +831,28 @@ function trunkAuto(dt){{const er=TRA.ro?(performance.now()-TRA.ro)/1000:9;REACH=
   P.moving=true;P.ph+=dt*2.8*2;collide()}
  else{P.yaw+=angD(P.yaw,-Math.PI/2)*Math.min(1,dt*8);
   if(Math.abs(angD(P.yaw,-Math.PI/2))<.06&&Math.abs(angD(cy,TR_CAM[0]))<.04&&Math.abs(TR_CAM[1]-cp)<.03){TRA.ph="opening";TRA.t0=performance.now();TRA.ro=TRA.t0}}}
-function update(dt){if(TRA.ph==="idle"){REACH=0;TRA.ro=0}if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
+// ===== Intro beim ersten Betreten =====
+const IN_P=[0,-4.2],IN_CAM0=[0,.13],IN_CAM1=[1.15,.08],IN_YAW1=-1.99;
+const IN_TXT=()=>TOUCH?"Look around the museum and tap the button on the right to interact with things.":"Look around the museum and press \u201cE\u201d to interact with things.";
+function introStart(){INTRO.on=true;INTRO.ph="walk";INTRO.t0=performance.now();INTRO.cy=cy;INTRO.cp=cp;document.body.classList.add("introLock");
+ $("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;if(master&&actx)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.6)}
+function introEnd(){INTRO.on=false;INTRO.done=true;INTRO.ph="";try{localStorage.setItem("flomado_intro_done","1")}catch(e){}$("introTxt").hidden=true;document.body.classList.remove("introLock");
+ if(master&&actx)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.8)}
+function introAuto(dt){const now=performance.now(),el=(now-INTRO.t0)/1000,k=Math.min(1,dt*3);P.moving=false;vy=0;
+ P.y+=(floorAt(P.x,P.z,P.y)-P.y)*Math.min(1,dt*8);const tx=$("introTxt");
+ if(INTRO.ph==="walk"){INTRO.cy+=angD(INTRO.cy,IN_CAM0[0])*k;INTRO.cp+=(IN_CAM0[1]-INTRO.cp)*k;
+  const dx=IN_P[0]-P.x,dz=IN_P[1]-P.z,d=Math.hypot(dx,dz),st=2.6*dt;
+  if(d>st+.02){P.x+=dx/d*st;P.z+=dz/d*st;P.yaw+=angD(P.yaw,Math.atan2(dx,dz))*Math.min(1,dt*10);P.moving=true;P.ph+=dt*2.6*2;collide()}
+  else{P.x=IN_P[0];P.z=IN_P[1];P.yaw+=angD(P.yaw,Math.PI)*Math.min(1,dt*8)}
+  if((d<=st+.02&&Math.abs(angD(P.yaw,Math.PI))<.05&&Math.abs(angD(INTRO.cy,IN_CAM0[0]))<.04)||el>7){INTRO.ph="turn";INTRO.t0=now;INTRO.c0=[INTRO.cy,INTRO.cp,P.yaw]}}
+ else if(INTRO.ph==="turn"){const q=easeIO(el/3.2);INTRO.cy=INTRO.c0[0]+angD(INTRO.c0[0],IN_CAM1[0])*q;INTRO.cp=INTRO.c0[1]+(IN_CAM1[1]-INTRO.c0[1])*q;P.yaw=INTRO.c0[2]+angD(INTRO.c0[2],IN_YAW1)*q;
+  if(el>1.1){const T=IN_TXT(),n=Math.min(T.length,Math.floor((el-1.1)/.032));tx.hidden=false;tx.textContent=T.slice(0,n);if(n>=T.length&&el>=3.2){INTRO.ph="hold";INTRO.t0=now}}}
+ else if(INTRO.ph==="hold"){const T=IN_TXT();tx.hidden=false;tx.textContent=T;if(el>=3){INTRO.ph="erase";INTRO.t0=now}}
+ else if(INTRO.ph==="erase"){const T=IN_TXT(),n=Math.max(0,T.length-Math.floor(el/.014));tx.textContent=T.slice(0,n);if(n<=0)introEnd()}
+ if(INTRO.on){cy=INTRO.cy;cp=INTRO.cp}}
+function update(dt){if(INTRO.on){introAuto(dt);return}
+ if(!INTRO.done&&TRA.ph==="idle"&&!driving&&!modal&&inCella(P.x,P.z)){introStart();introAuto(dt);return}
+ if(TRA.ph==="idle"){REACH=0;TRA.ro=0}if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
  driveStep(dt,driving?Math.max(-1,Math.min(1,F)):0,driving?Math.max(-1,Math.min(1,Rr)):0);
  $("tacho").hidden=!driving||!!modal;if(TOUCH)$("eBtn").style.bottom=driving?"190px":"";
  if(driving){const spd=Math.hypot(CAR.vx,CAR.vz);TACHO.draw(spd*8.3,spd*dt*8.3/3.6);P.x=CAR.x;P.z=CAR.z;P.y=0;P.moving=false;ambSet(false);near=-1;let dd=CAR.h+Math.PI-cy;dd=Math.atan2(Math.sin(dd),Math.cos(dd));if(!drag&&!locked||true)cy+=dd*Math.min(1,dt*2.5);
