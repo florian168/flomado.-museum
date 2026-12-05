@@ -749,9 +749,11 @@ const easeIO=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x
 // Lage eines Covers im Kofferraum (Welt): Position + Achsen (X rechts, Y Flächennormale, Z = -Bild-oben)
 function trStart(k){const[x,y,z,ry,rx]=TR_SLOTS[k],L=C(TRUNK_W,M.t(x,y,z),M.ry(ry),M.rx(rx));return{p:tf(L,[0,0,0]),X:nrm(td(L,[1,0,0])),Y:nrm(td(L,[0,1,0]))}}
 // Lage vor der Kamera (wie der Stapel in der Wisch-Ansicht)
+// Abstand vor der Kamera: Cover ca. halbe Bildhöhe, aber höchstens ~70 % der Bildbreite (Hochformat)
+const trD0=()=>{const fr=Math.min(.5,.7*innerWidth/innerHeight);return .32/(fr*2*Math.tan(.475))};
 function trEnd(k){const e=CAMV.e,f=nrm([CAMV.T[0]-e[0],CAMV.T[1]-e[1],CAMV.T[2]-e[2]]),r=nrm(crs(f,[0,1,0])),u=crs(r,f),a=(TROT[(tIdx+k)%6]||0)*Math.PI/180,
- rr=v3(r,u,0).map((_,i)=>r[i]*Math.cos(a)+u[i]*Math.sin(a)),o=TOFF[(tIdx+k)%6]||[0,0],d=.62+k*.012,
- p=[e[0]+f[0]*d+r[0]*o[0]*.0012-u[0]*o[1]*.0012,e[1]+f[1]*d+r[1]*o[0]*.0012-u[1]*o[1]*.0012,e[2]+f[2]*d+r[2]*o[0]*.0012-u[2]*o[1]*.0012];
+ rr=v3(r,u,0).map((_,i)=>r[i]*Math.cos(a)+u[i]*Math.sin(a)),o=TOFF[(tIdx+k)%6]||[0,0],d0=trD0(),d=d0+k*.012*d0/.62,
+ sc=.0012*d0/.62,p=[e[0]+f[0]*d+r[0]*o[0]*sc-u[0]*o[1]*sc,e[1]+f[1]*d+r[1]*o[0]*sc-u[1]*o[1]*sc,e[2]+f[2]*d+r[2]*o[0]*sc-u[2]*o[1]*sc];
  return{p,X:rr,Y:[-f[0],-f[1],-f[2]]}}
 // Flugbahn: erst senkrecht hoch über das Autodach, dann im Bogen zum Ziel (kein Durchfliegen des Autos)
 const ROOFTOP=FL+.31+1.42+.45;
@@ -778,7 +780,7 @@ function trunkDraw(D){if(!TRUNK_W)return;const now=performance.now(),el=(now-TRA
  D.push({g:G.box,m:C(TRUNK_W,M.t(0,.935,-1.79),M.rx(lid),M.t(0,.016,-.33),M.s(1.66,.032,.68)),c:hex("#a9aeb4"),in:1,sh:.55});
  // Cover: im Kofferraum liegend, oder im Flug (versetzt nacheinander)
  const inView=TRA.ph==="show";
- if(inView&&CAMV){const dt=Math.min(.05,(now-TRA.lt)/1000),a=1-Math.exp(-dt*14),wpp=(2*.62*Math.tan(.475))/innerHeight;TRA.lt=now;
+ if(inView&&CAMV){const dt=Math.min(.05,(now-TRA.lt)/1000),a=1-Math.exp(-dt*14),wpp=(2*trD0()*Math.tan(.475))/innerHeight;TRA.lt=now;
   for(let k=5;k>=0;k--){const id=TRUNK[(tIdx+k)%6];let T=trEnd(k);
    if(k===0&&DRG)T=poseOff(T,DRG.dx*wpp,-DRG.dy*wpp*.3,-DRG.dx*wpp*.9,.02);
    let snap=false,zz=5-k;
