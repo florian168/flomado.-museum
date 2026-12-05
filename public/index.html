@@ -478,6 +478,14 @@ const FL=.9,H=8.4;// Bodenhöhe Tempel, Säulenhöhe
 const column=(x,z)=>{add(G.flute,C(M.t(x,FL+.25+3.3,z),M.s(1.12,6.6,1.12)),MARBLE);add(G.box,B(x-.68,x+.68,FL,FL+.25,z-.68,z+.68),STONE);
  add(G.ech,C(M.t(x,H-.42,z),M.s(1.12,.36,1.12)),MARBLE);add(G.box,B(x-.78,x+.78,H-.24,H,z-.78,z+.78),STONE);COL.push([x-.55,x+.55,z-.55,z+.55,H+.85]);CAM.push([x-.55,x+.55,0,H,z-.55,z+.55])};
 for(let x=-18;x<=18;x+=4){column(x,1.8);column(x,-41.8)}
+{const c=document.createElement("canvas");c.width=1024;c.height=512;const x=c.getContext("2d");x.scale(1,512/400);x.textAlign="center";x.textBaseline="middle";
+ x.font="600 118px 'Cormorant Garamond', Georgia, serif";["what goes inside","comes around"].forEach((t,i)=>{const y=128+i*150;x.fillStyle="rgba(0,0,0,.55)";x.fillText(t,512,y-4);x.fillStyle="rgba(232,220,196,.62)";x.fillText(t,512,y)});
+ const S=20,y0=FL+1.95,y1=FL+2.35,yl=y=>(y-(FL+3.55))/6.6,rad=y=>1.12*(.5-.07*(yl(y)+.5)),E=.002,P=[],N=[],U=[],I=[];
+ const fA=216/180*Math.PI,fB=324/180*Math.PI;/* 6 Facetten um die Seite, die zur Cella zeigt (-z) */
+ for(let j=12;j<18;j++){const f0=j/S*Math.PI*2,f1=(j+1)/S*Math.PI*2,fm=(f0+f1)/2,b=P.length/3;
+  for(const[ff,yy]of[[f0,y0],[f1,y0],[f1,y1],[f0,y1]]){const r=rad(yy);P.push(Math.cos(ff)*r+Math.cos(fm)*E,yy,Math.sin(ff)*r+Math.sin(fm)*E);N.push(Math.cos(fm),0,Math.sin(fm));U.push((fB-ff)/(fB-fA),yy===y0?0:1)}
+  I.push(b,b+1,b+2,b,b+2,b+3)}
+ add(mk(P,N,U,I),M.t(-2,0,1.8),[1,1,1],{tex:tex(c),tr:1,unlit:1})}
 const UPL=[];for(let x=-16;x<=16;x+=4){if(x!==0)UPL.push([x,FL,2.6]);UPL.push([x,FL,-42.6])}
 for(const[x,y,z]of UPL){add(G.box,B(x-.22,x+.22,y,y+.14,z-.2,z+.2),"#2a2a2c");add(G.box,B(x-.16,x+.16,y+.11,y+.17,z-.14,z+.14),[1,.86,.62],{unlit:1})}for(let z=-2.2;z>=-38.2;z-=4){column(-18,z);column(18,z)}
 // Gebälk, Fries, Giebel, Dach
