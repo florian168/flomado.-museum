@@ -13,6 +13,11 @@ export class Lobby {
     sql.exec("CREATE TABLE IF NOT EXISTS v(id TEXT PRIMARY KEY)");
     sql.exec("CREATE TABLE IF NOT EXISTS c(k INTEGER PRIMARY KEY, n INTEGER)");
     sql.exec("INSERT OR IGNORE INTO c VALUES(1,0)");
+    // Einmaliger Reset zum Launch: 06.12.2026 17:00 Uhr (Berlin) = 16:00 UTC
+    sql.exec("INSERT OR IGNORE INTO c VALUES(2,0)");
+    if (Date.now() >= Date.UTC(2026, 11, 6, 16, 0, 0) && sql.exec("SELECT n FROM c WHERE k=2").one().n === 0) {
+      sql.exec("DELETE FROM v"); sql.exec("UPDATE c SET n=0 WHERE k=1"); sql.exec("UPDATE c SET n=1 WHERE k=2");
+    }
     if (id) {
       const cur = sql.exec("INSERT OR IGNORE INTO v VALUES(?)", id); cur.toArray();
       if (cur.rowsWritten > 0) sql.exec("UPDATE c SET n=n+1 WHERE k=1");
