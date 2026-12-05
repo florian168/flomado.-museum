@@ -357,7 +357,7 @@ addEventListener("keydown",e=>{const k=e.key.toLowerCase();
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
  if(k==="l"&&started){if(modal==="listV")close();else if(!modal)show("listV");return}
  if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
-  if(k==="e"&&started&&(TRA.ph==="walk"||TRA.ph==="opening")){trunkCancel();return}
+  if(k==="e"&&started&&TRA.ph!=="idle"&&TRA.ph!=="show")return;
   if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"){close();return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
  if(!modal){keys.add(k);if(k.startsWith("arrow")||k===" ")e.preventDefault()}});
 addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
@@ -809,13 +809,16 @@ const angD=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.
 function trunkAuto(dt){const k=Math.min(1,dt*3);cy+=angD(cy,TR_CAM[0])*k;cp+=(TR_CAM[1]-cp)*k;P.moving=false;
  P.y+=(floorAt(P.x,P.z,P.y)-P.y)*Math.min(1,dt*8);
  if(TRA.ph!=="walk")return;
- if(!TRA.wp)TRA.wp=trPath();
+ if(!TRA.wp){TRA.wp=trPath();TRA.ws=performance.now();TRA.lp=[P.x,P.z];TRA.lpt=TRA.ws}
+ // Sicherheitsnetz: hängt der Avatar (kein Fortschritt 1,5 s) oder dauert es zu lange (8 s), bricht er selbst ab
+ {const nw=performance.now();if(Math.hypot(P.x-TRA.lp[0],P.z-TRA.lp[1])>.15){TRA.lp=[P.x,P.z];TRA.lpt=nw}
+  if(TRA.wp.length&&(nw-TRA.lpt>1500||nw-TRA.ws>8000)){trunkCancel();P.moving=false;return}}
  if(TRA.wp.length){const[tx,tz]=TRA.wp[0],dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz),st=2.8*dt;
   if(d<=st+.02){P.x=tx;P.z=tz;TRA.wp.shift()}else{P.x+=dx/d*st;P.z+=dz/d*st;P.yaw+=angD(P.yaw,Math.atan2(dx,dz))*Math.min(1,dt*10)}
   P.moving=true;P.ph+=dt*2.8*2;collide()}
  else{P.yaw+=angD(P.yaw,-Math.PI/2)*Math.min(1,dt*8);
   if(Math.abs(angD(P.yaw,-Math.PI/2))<.06&&Math.abs(angD(cy,TR_CAM[0]))<.04&&Math.abs(TR_CAM[1]-cp)<.03){TRA.ph="opening";TRA.t0=performance.now()}}}
-function update(dt){$("tCancel").hidden=!(TRA.ph==="walk"||TRA.ph==="opening");if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
+function update(dt){if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
  driveStep(dt,driving?Math.max(-1,Math.min(1,F)):0,driving?Math.max(-1,Math.min(1,Rr)):0);
  $("tacho").hidden=!driving||!!modal;if(TOUCH)$("eBtn").style.bottom=driving?"190px":"";
  if(driving){const spd=Math.hypot(CAR.vx,CAR.vz);TACHO.draw(spd*8.3,spd*dt*8.3/3.6);P.x=CAR.x;P.z=CAR.z;P.y=0;P.moving=false;ambSet(false);near=-1;let dd=CAR.h+Math.PI-cy;dd=Math.atan2(Math.sin(dd),Math.cos(dd));if(!drag&&!locked||true)cy+=dd*Math.min(1,dt*2.5);
