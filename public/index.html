@@ -342,6 +342,10 @@ function startMusic(){
  else OUT.connect(actx.destination);
  const fadeOut=()=>{IOSEL&&IOSEL.pause();if(IOS)try{actx.suspend()}catch(e){}try{const t=actx.currentTime;OUT.gain.cancelScheduledValues(0);OUT.gain.value=0;OUT.gain.setValueAtTime(0,t);master&&(master.gain.cancelScheduledValues(0),master.gain.value=0);setTimeout(()=>{if(document.hidden)try{actx.suspend()}catch(e){}},300)}catch(e){}};
  const fadeIn=()=>{if(!musicOn)return;try{actx.resume().then(()=>{IOSEL&&IOSEL.play().catch(()=>{});const t=actx.currentTime;OUT.gain.cancelScheduledValues(0);OUT.gain.setValueAtTime(0,t);OUT.gain.linearRampToValueAtTime(1,t+.5);master&&master.gain.setTargetAtTime(musicGain(),t,.4)})}catch(e){}};
+ const unlock=()=>{if(!musicOn||document.hidden)return;try{if(actx.state!=="running")actx.resume();if(IOSEL&&IOSEL.paused)IOSEL.play().catch(()=>{});const t=actx.currentTime;if(OUT.gain.value<.5){OUT.gain.cancelScheduledValues(0);OUT.gain.setValueAtTime(OUT.gain.value,t);OUT.gain.linearRampToValueAtTime(1,t+.4)}master&&master.gain.setTargetAtTime(musicGain(),t,.4)}catch(e){}};
+ for(const ev of["touchend","pointerup","keydown"])addEventListener(ev,unlock,{passive:true,capture:true});
+ document.addEventListener("fullscreenchange",()=>setTimeout(unlock,50));document.addEventListener("webkitfullscreenchange",()=>setTimeout(unlock,50));
+ try{actx.resume()}catch(e){}
  addEventListener("pagehide",fadeOut);addEventListener("beforeunload",fadeOut);document.addEventListener("freeze",fadeOut);addEventListener("blur",()=>{if(document.hidden)fadeOut()});document.addEventListener("visibilitychange",()=>document.hidden?fadeOut():fadeIn());
  master=actx.createGain();master.gain.value=0;const lp=actx.createBiquadFilter();lp.frequency.value=5200;master.connect(OUT);lp.connect(OUT);
  if(MUSIC_URL)fetch(MUSIC_URL).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(buf=>{if(jIdx!==0)return;const n=actx.createBufferSource(),g=actx.createGain();n.buffer=buf;n.loop=true;const o=loopFix(n,buf,TD.jazz);n.connect(g);g.connect(master);n.start(0,o);jz={g,stop:()=>{try{n.stop()}catch(e){}}}}).catch(()=>{});
