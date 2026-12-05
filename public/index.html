@@ -424,7 +424,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
  if(uUnlit>.5)col=b;else if(uIn>.5){float l=.16+.08*(N.y*.5+.5);for(int i=0;i<10;i++){vec3 d=uSp[i]-vW;float r=length(d.xz);l+=uSi[i]*(1.-smoothstep(1.2*uSr[i],4.2*uSr[i],r))*(.45+.55*max(dot(N,normalize(d)),0.));}col=b*l;
  if(uSh>0.){vec3 V=normalize(uEye-vW);float sp=0.;for(int i=0;i<10;i++){vec3 L=normalize(uSp[i]-vW);float r=length((uSp[i]-vW).xz);sp+=uSi[i]/1.35*pow(max(dot(reflect(-L,N),V),0.),40.)*(1.-smoothstep(2.,6.,r));}float fr=pow(1.-max(dot(N,V),0.),3.);col+=uSh*(sp*.9+fr*.22+.03);}}
  else{float h=mix(.62,1.,N.y*.5+.5),d=max(dot(N,vec3(.3,.85,.42)),0.);vec3 L=vec3(.12,.135,.19)*(.4+.6*h)+vec3(.07,.075,.1)*d;
-  for(int i=0;i<18;i++){vec3 q=vW-uUp[i];float dist=length(q)+1e-3;if(dist>16.)continue;vec3 ax=normalize(vec3(0.,1.,uUp[i].z>-20.?-.42:.42));float c=dot(q/dist,ax);
+  for(int i=0;i<18;i++){vec3 q=vW-uUp[i];float dist=length(q)+1e-3;if(dist>16.)continue;vec3 ax=normalize(uUp[i].x<-18.?vec3(.42,1.,0.):vec3(0.,1.,uUp[i].z>-20.?-.42:.42));float c=dot(q/dist,ax);
    float k=smoothstep(.84,.95,c)/(1.+.02*dist*dist);float f=max(dot(N,-q/dist),0.)*.8+.2;L+=vec3(1.,.88,.7)*1.15*k*f;}
   col=b*L;}
  float f=uIn>.5?0.:smoothstep(uFR.x,uFR.y,length(vW-uEye));gl_FragColor=vec4(mix(col,uFog,f),uA*t.a);}`;
@@ -489,6 +489,10 @@ for(let x=-18;x<=18;x+=4){column(x,1.8);column(x,-41.8)}
  add(mk(P,N,U,I),M.t(-2,0,1.8),[1,1,1],{tex:tex(c),tr:1,unlit:1})}
 const UPL=[];for(let x=-16;x<=16;x+=4){if(x!==0)UPL.push([x,FL,2.6]);UPL.push([x,FL,-42.6])}
 for(const[x,y,z]of UPL){add(G.box,B(x-.22,x+.22,y,y+.14,z-.2,z+.2),"#2a2a2c");add(G.box,B(x-.16,x+.16,y+.11,y+.17,z-.14,z+.14),[1,.86,.62],{unlit:1})}for(let z=-2.2;z>=-38.2;z-=4){column(-18,z);column(18,z)}
+const MLP=[-18.62,FL,-8.2];add(G.box,B(MLP[0]-.2,MLP[0]+.2,FL,FL+.14,MLP[2]-.22,MLP[2]+.22),"#2a2a2c");
+/* 7 = --...  ; Einheit .24 s; Buchstabenpause 3, lange Pause 14 (~3,4 s) vor jedem neuen 777 */
+const MORSE=(()=>{const q=[];for(let k=0;k<3;k++){[3,3,1,1,1].forEach((d,i)=>{q.push([1,d]);if(i<4)q.push([0,1])});q.push([0,k<2?3:14])}let T=0;const o=q.map(([v,d])=>{const r=[v,T,T+d];T+=d;return r});return{o,T}})();
+const morseOn=t=>{const u=(t/.24)%MORSE.T;for(const[v,a,b]of MORSE.o)if(u>=a&&u<b)return v;return 0};
 // Gebälk, Fries, Giebel, Dach
 add(G.box,B(-19.4,19.4,H,H+.75,-42.6,2.6),STONE);add(G.box,B(-19.5,19.5,H+.75,H+.85,-42.7,2.7),SHADE);
 for(let x=-18.5;x<=18.6;x+=2){for(const z of[2.62,-42.62])add(G.box,B(x-.28,x+.28,H+.85,H+1.55,z-.02,z+.02),SHADE)}
@@ -932,9 +936,7 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
  if(Math.floor(t*4)!==dyn.k){dyn.k=Math.floor(t*4);drawCD()}
  if(seeOut){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));for(const q of DCAR)D.push({...q,m:M.mul(CW,q.m0),nm:null});
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?CAR.st:0),M.rx(CAR.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
-  D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}
- trunkDraw(D);
- if(driving)return D;
+  D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  trunkDraw(D);  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
  {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP,rc:REACH}:{fp:FP,rc:REACH});if(JET)jetpack(D,fg.ch,t,ins)}
  {const fl0=floorAt(P.x,P.z,P.y),ha=Math.max(0,1-(P.y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(P.x,fl0+.03,P.z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1,a:ha})}return D}
@@ -967,8 +969,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/
  if(started&&!modal)update(dt);
  const dpr=Math.min(TOUCH?1.5:2,devicePixelRatio||1)*QS,w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const v=(CAMV=camera()),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);
- const all=S.concat(dyn(t));
+ const v=(CAMV=camera()),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);  MORSE.cur=morseOn(t);gl.uniform3fv(MORSE.loc||(MORSE.loc=gl.getUniformLocation(pr,"uUp[17]")),MORSE.cur?MLP:[0,-999,0]);  const all=S.concat(dyn(t));
  if(!inCella(P.x,P.z)){gl.enable(gl.BLEND);gl.depthMask(false);STAR.draw(VPM,v.e,dpr,t);gl.depthMask(true)}
  gl.disable(gl.BLEND);gl.depthMask(true);for(const o of all)if(!o.tr)drawO(o);
  gl.enable(gl.BLEND);gl.depthMask(false);for(const o of all)if(o.tr)drawO(o);gl.depthMask(true);requestAnimationFrame(frame)}
