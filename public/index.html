@@ -142,7 +142,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <body class="pre">
 <canvas id="c" tabindex="0"></canvas>
 <div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="song" aria-label="Change song"><span class="ic">⇄</span><span class="tx"> Change song</span></button><button class="ghost" id="music" aria-pressed="true"><span>♪<span class="tx"> Sounds</span> on</span></button><button class="ghost" id="openList">Albums · Z</button><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button></div></div>
-<div class="launchClock" id="launchClock" hidden><small>doors open at 17:07</small><span id="lcT">01:07:00</span></div>
+<div class="launchClock" id="launchClock" hidden><small id="lcL">doors open at 17:07</small><span id="lcT">01:07:00</span></div>
 <div class="mpCount" id="mpCount" hidden>players in lobby 1/10</div>
 <div class="help">WASD move · mouse look · E view album · Esc free cursor</div>
 <div class="prompt" id="prompt" hidden></div>
@@ -1020,7 +1020,7 @@ function ltStep(){const first=LT.prev.init===undefined;LT.prev.init=1;
  {const v=ltDoor()>0;if(!first&&v&&!LT.prev.door)ltRumble();LT.prev.door=v}
  const dc=ltDoor()<1;if(dc&&!LT.doorCol){LT.doorCol=[-2.6,2.6,-.6,.6,9];COL.push(LT.doorCol)}if(!dc&&LT.doorCol){const i=COL.indexOf(LT.doorCol);if(i>=0)COL.splice(i,1);LT.doorCol=null}
  if(dc&&started&&!driving&&TRA.ph==="idle"&&inCella(P.x,P.z)&&P.y<H){P.x=0;P.z=12;P.y=0;P.yaw=Math.PI;cy=0}/* Türen zu: alle warten draußen */
- const c=$("launchClock");if(c){const t=ltT(),show=t>=LT.CLOSE&&t<LT.OPEN+15000;if(c.hidden===show)c.hidden=!show;if(show){const left=Math.max(0,Math.ceil((LT.OPEN-t)/1000)),h=Math.floor(left/3600),m=Math.floor(left/60)%60,sx=left%60;
+ const c=$("launchClock");if(c){const t=ltT(),show=t<LT.OPEN+15000,cl=t<LT.CLOSE,goal=cl?LT.CLOSE:LT.OPEN;if(c.hidden===show)c.hidden=!show;if(show){const lb=cl?"doors close at 16:00":"doors open at 17:07";if($("lcL").textContent!==lb)$("lcL").textContent=lb;const left=Math.max(0,Math.ceil((goal-t)/1000)),h=Math.floor(left/3600),m=Math.floor(left/60)%60,sx=left%60;
   $("lcT").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sx).padStart(2,"0");c.classList.toggle("gone",t>=LT.OPEN)}}}
 function update(dt){ltStep();if(!MP.tried&&started){MP.tried=true;if(!window.__mpOff)mpConnect();try{window.__visit&&window.__visit()}catch(e){}}if(INTRO.on){introAuto(dt);return}
  if(MED.on){medStep(dt);return}
