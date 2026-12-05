@@ -252,7 +252,7 @@ function padCheck(){if(!padIn){beep(BEEP.del);return}padBusy=true;const hh=fnv("
  if(!ok){const d=document.querySelector(".pDev");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");setTimeout(()=>{padBusy=false;padDraw("ADMIN")},1300);return}
  setTimeout(()=>{padBusy=false;if(bd){close();window.__hat&&window.__hat();return}JET=true;close();toast(TOUCH?"jetpack equipped · hold FLY to fly":"jetpack equipped · hold SPACE to fly",10000)},1100)},560)}
 function openPad(){padIn="";padBusy=false;padDraw("ADMIN");show("padV")}
-{const K=$("pKeys");for(const k of["1","2","3","4","5","6","7","8","9","del","0","ok"]){const b=document.createElement("button");if(!k){b.className="sp";b.tabIndex=-1}else{b.textContent=k==="del"?"⌫":k==="ok"?"⏎":k;b.setAttribute("aria-label",k==="del"?"delete":k==="ok"?"enter":k);b.onclick=()=>padKey(k)}K.append(b)}}
+{const K=$("pKeys");for(const k of["1","2","3","4","5","6","7","8","9","del","0","ok"]){const b=document.createElement("button");if(!k){b.className="sp";b.tabIndex=-1}else{b.textContent=k==="del"?"⌫":k==="ok"?"⏎":k;b.setAttribute("aria-label",k==="del"?"delete":k==="ok"?"enter":k);b.tabIndex=-1;b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{padKey(k);b.blur()}}K.append(b)}}
 $("pClose").onclick=()=>close();$("cntClose").onclick=()=>close();
 function cntPaint(){const c=window.__cnt;if(!c)return;const x=$("cntScr").getContext("2d");x.drawImage(c.c,0,0,1024,512)}setInterval(()=>{if(modal==="cntV")cntPaint()},1000);
 {const fb=$("flyBtn"),on=e=>{e.preventDefault();flyHold=true},off=()=>{flyHold=false};fb.addEventListener("pointerdown",on);for(const ev of["pointerup","pointercancel","pointerleave"])fb.addEventListener(ev,off);fb.addEventListener("contextmenu",e=>e.preventDefault())}
@@ -414,7 +414,7 @@ addEventListener("keydown",e=>{if(INTRO.on){if(e.key===" ")e.preventDefault();re
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
  if(k==="z"&&started){if(!modal)show("listV");return}/* Z nur öffnen, schließen mit E */
  if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
-  if(modal==="padV"){const dg=/^(Digit|Numpad)([0-9])$/.exec(e.code||""),d=dg?dg[2]:/^[0-9]$/.test(k)?k:null;if(d||k==="backspace"||k==="delete"||k==="enter"){e.preventDefault();padKey(d||(k==="enter"?"ok":"del"));return}}
+  if(modal==="padV"&&(/^[0-9]$/.test(k)||/^(Digit|Numpad)/.test(e.code||"")||k==="backspace"||k==="delete"||k==="enter"||k===" ")){e.preventDefault();return}/* Admin-Panel nur mit den Tasten auf dem Bildschirm */
   if(k==="e"&&started&&TRA.ph!=="idle"&&TRA.ph!=="show")return;
   if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"||modal==="cntV"){close();return}if(!modal&&near===-6){show("cntV");return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
  if(k==="f"&&started&&!modal&&!TOUCH&&!e.repeat){medStart();return}
