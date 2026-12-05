@@ -22,6 +22,7 @@ export class Lobby {
 
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.searchParams.has("time")) return new Response(JSON.stringify({ t: Date.now() }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
     if (url.searchParams.has("visit") || url.searchParams.has("count")) {
       const id = url.searchParams.get("visit") || "";
       const n = this.visits(/^[a-z0-9]{12,32}$/.test(id) ? id : "");

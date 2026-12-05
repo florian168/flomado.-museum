@@ -116,6 +116,7 @@ body.pcnote #intro .intro{opacity:0;pointer-events:none}
 .mpCount{position:fixed;right:calc(var(--sar) + 20px);bottom:calc(16px + var(--sab) - var(--gb));font-size:13px;color:#8e8e8e;padding:4px 0;text-shadow:0 1px 2px rgba(0,0,0,.25);pointer-events:none;z-index:4}
 @media (pointer:coarse){.mpCount{bottom:calc(6px + var(--sab) - var(--gb));font-size:12px}}
 body.pre .mpCount,body.introLock .mpCount{visibility:hidden}
+.launchClock{position:fixed;left:50%;top:calc(var(--sat) + 70px);transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;color:#ff3b2a;background:rgba(10,6,6,.72);padding:8px 18px;border-radius:14px;pointer-events:none;transition:opacity 4s ease 1.2s}.launchClock[hidden]{display:none}.launchClock small{font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#b3261a}.launchClock span{font:700 24px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-shadow:0 0 10px #ff2d1a}.launchClock.gone{opacity:0}body.pre .launchClock,body.introLock .launchClock{visibility:hidden}
 .hud,.joy,.help,.ebtn,.tacho{transition:opacity .45s ease}
 body.introLock .hud,body.introLock .joy,body.introLock .help,body.introLock .ebtn,body.introLock .tacho,body.introLock .prompt{opacity:0!important;pointer-events:none!important}
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 76px);transform:translateX(-50%);z-index:7;background:rgba(10,11,14,.82);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
@@ -141,6 +142,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <body class="pre">
 <canvas id="c" tabindex="0"></canvas>
 <div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="song" aria-label="Change song"><span class="ic">⇄</span><span class="tx"> Change song</span></button><button class="ghost" id="music" aria-pressed="true"><span>♪<span class="tx"> Sounds</span> on</span></button><button class="ghost" id="openList">Albums · Z</button><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button></div></div>
+<div class="launchClock" id="launchClock" hidden><small>doors open at 17:07</small><span id="lcT">01:07:00</span></div>
 <div class="mpCount" id="mpCount" hidden>players in lobby 1/10</div>
 <div class="help">WASD move · mouse look · E view album · Esc free cursor</div>
 <div class="prompt" id="prompt" hidden></div>
@@ -503,7 +505,7 @@ for(let x=-18;x<=18;x+=4){column(x,1.8);column(x,-41.8)}
   I.push(b,b+1,b+2,b,b+2,b+3)}
  add(mk(P,N,U,I),M.t(-2,0,1.8),[1,1,1],{tex:tex(c),tr:1,unlit:1})}
 const UPL=[];for(let x=-16;x<=16;x+=4){if(x!==0)UPL.push([x,FL,2.6]);UPL.push([x,FL,-42.6])}
-for(const[x,y,z]of UPL){add(G.box,B(x-.22,x+.22,y,y+.14,z-.2,z+.2),"#2a2a2c");add(G.box,B(x-.16,x+.16,y+.11,y+.17,z-.14,z+.14),[1,.86,.62],{unlit:1})}for(let z=-2.2;z>=-38.2;z-=4){column(-18,z);column(18,z)}
+for(const[x,y,z]of UPL){add(G.box,B(x-.22,x+.22,y,y+.14,z-.2,z+.2),"#2a2a2c");add(G.box,B(x-.16,x+.16,y+.11,y+.17,z-.14,z+.14),[1,.86,.62],{unlit:1,upx:z>0?x:undefined})}for(let z=-2.2;z>=-38.2;z-=4){column(-18,z);column(18,z)}
 const MLP=[-18.62,FL,-8.2];add(G.box,B(MLP[0]-.2,MLP[0]+.2,FL,FL+.14,MLP[2]-.22,MLP[2]+.22),"#2a2a2c");
 /* 7 = --...  ; Einheit .24 s; Buchstabenpause 3, lange Pause 14 (~3,4 s) vor jedem neuen 777 */
 const MORSE=(()=>{const q=[];for(let k=0;k<3;k++){[3,3,1,1,1].forEach((d,i)=>{q.push([1,d]);if(i<4)q.push([0,1])});q.push([0,k<2?3:14])}let T=0;const o=q.map(([v,d])=>{const r=[v,T,T+d];T+=d;return r});return{o,T}})();
@@ -515,7 +517,7 @@ add(G.box,B(-19.45,19.45,H+.85,H+1.55,-42.6,2.6),MARBLE);add(G.box,B(-19.8,19.8,
 const PY=H+1.75;for(const z of[2.7,-42.7]){add(G.tri,C(M.t(0,PY,z),M.s(39.6,3.2,.6)),STONE);add(G.tri,C(M.t(0,PY+.3,z+(z>0?.12:-.12)),M.s(34,2.5,.5)),MARBLE)}
 const ang=Math.atan2(3.2,19.8);for(const sx of[-1,1])add(G.box,C(M.t(sx*9.9,PY+1.62,-20),M.rz(-sx*ang),M.s(20.8,.3,47.6)),ROOF);
 add(G.box,B(-10.8,10.8,H+.08,H+1.5,2.6,2.78),MARBLE);add(G.quad,C(M.t(0,H+.79,2.82),M.s(20.4,1.275,1)),[1,1,1],{tex:(()=>{const c=document.createElement("canvas");c.width=2048;c.height=128;const x=c.getContext("2d");x.font="700 100px Cinzel, serif";x.fillStyle="#4f493f";x.textBaseline="middle";
- x.fillStyle="#ffdca8";x.shadowColor="rgba(255,170,80,.9)";x.shadowBlur=18;const ch=[..."FLOMADO. MUSEUM"],ws=ch.map(q=>x.measureText(q).width),gap=(c.width*.92-ws.reduce((a,b)=>a+b,0))/(ch.length-1);let px=c.width*.04;ch.forEach((q,i)=>{x.fillText(q,px,68);px+=ws[i]+gap});return tex(c)})(),unlit:1,tr:1});
+ x.fillStyle="#ffdca8";x.shadowColor="rgba(255,170,80,.9)";x.shadowBlur=18;const ch=[..."FLOMADO. MUSEUM"],ws=ch.map(q=>x.measureText(q).width),gap=(c.width*.92-ws.reduce((a,b)=>a+b,0))/(ch.length-1);let px=c.width*.04;ch.forEach((q,i)=>{x.fillText(q,px,68);px+=ws[i]+gap});return tex(c)})(),unlit:1,tr:1,frz:1});
 // Admin-Panel: linke Außenwand der Cella, zwischen 2. und 3. Säule von vorne (nur von außen erreichbar)
 {const PZc=-4.2,PX0=-16.5,PCOL="#cfc8bb";add(G.box,B(PX0-.1,PX0,FL+.95,FL+2.42,PZc-.6,PZc+.6),PCOL);
  add(G.box,B(PX0-.13,PX0-.1,FL+1.98,FL+2.32,PZc-.44,PZc+.44),"#1a1b1d");
@@ -996,7 +998,31 @@ function mpDraw(D,t){const now=performance.now();
   if(f&4)CAP.model(D,C(fg.hd,M.t(0,.07,0),M.rx(-.12)));
   if(b[9]>=0)medDrawAt(D,b[9]+(now-p.tb)/1000,x,y,z);
   const fl0=floorAt(x,z,y),ha=Math.max(0,1-(y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(x,fl0+.03,z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1,a:ha})}}
-function update(dt){if(!MP.tried&&started){MP.tried=true;if(!window.__mpOff)mpConnect();try{window.__visit&&window.__visit()}catch(e){}}if(INTRO.on){introAuto(dt);return}
+// ===== Launch-Event =====
+const LT={CLOSE:Date.UTC(2026,11,6,15,0,0),OPEN:Date.UTC(2026,11,6,16,7,0),off:0,prev:{},doorCol:null,synced:false};
+(function ltSync(){let u=null;try{const q=new URLSearchParams(location.search).get("mp");if(q)u=q.replace(/^ws/,"http")+"/mp?time=1"}catch(e){}
+ if(!u&&/(^|\.)pages\.dev$/.test(location.hostname))u="/mp?time=1";if(!u)return;const t0=Date.now();
+ fetch(u,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(Number.isFinite(j.t)){LT.off=j.t+(Date.now()-t0)/2-Date.now();LT.synced=true}}).catch(()=>{});setTimeout(ltSync,300000)})();
+function ltT(){return Date.now()+LT.off}
+function ltE(){return(ltT()-LT.OPEN)/1000}/* Sekunden seit 17:07 */
+function ltClosed(){const t=ltT();return t>=LT.CLOSE&&t<LT.OPEN}
+function ltUpX(x){if(ltT()<LT.CLOSE)return 1;const e=ltE()-(x+16)/4*.5;return e<=0?0:Math.min(1,e/.12)}
+function ltFrz(){return ltT()<LT.CLOSE?1:Math.max(0,Math.min(1,(ltE()-4.2)/1.2))}
+function ltDoor(){if(ltT()<LT.CLOSE)return 1;const e=ltE()-5.2;return e<=0?0:Math.min(1,e/2.6)}
+function ltClunk(){if(!actx||!AOUT||!musicOn)return;const t=actx.currentTime,o=actx.createOscillator(),v=actx.createGain(),n=actx.createBufferSource(),nb=actx.createBuffer(1,Math.floor(actx.sampleRate*.08),actx.sampleRate),d=nb.getChannelData(0),nv=actx.createGain(),lp=actx.createBiquadFilter();
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;n.buffer=nb;lp.type="lowpass";lp.frequency.value=1800;n.connect(lp);lp.connect(nv);nv.gain.value=.35;nv.connect(AOUT);
+ o.type="sine";o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(45,t+.25);v.gain.setValueAtTime(.4,t);v.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(v);v.connect(AOUT);o.start(t);o.stop(t+.4);n.start(t)}
+function ltRumble(){if(!actx||!AOUT||!musicOn)return;const t=actx.currentTime,L=2.8,nb=actx.createBuffer(1,Math.floor(actx.sampleRate*L),actx.sampleRate),d=nb.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=b*.985+(Math.random()*2-1)*.015;d[i]=b*8}
+ const n=actx.createBufferSource(),lp=actx.createBiquadFilter(),v=actx.createGain();n.buffer=nb;lp.type="lowpass";lp.frequency.value=260;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.5,t+.4);v.gain.setValueAtTime(.5,t+L-.6);v.gain.linearRampToValueAtTime(0,t+L);n.connect(lp);lp.connect(v);v.connect(AOUT);n.start(t)}
+function ltStep(){const first=LT.prev.init===undefined;LT.prev.init=1;
+ /* Klack/Rumpeln nur, wenn man den Moment live erlebt */
+ for(let k=0;k<9;k++){const x=-16+k*4;if(x===0)continue;const v=ltUpX(x)>0;if(!first&&v&&!LT.prev[x])ltClunk();LT.prev[x]=v}
+ {const v=ltDoor()>0;if(!first&&v&&!LT.prev.door)ltRumble();LT.prev.door=v}
+ const dc=ltDoor()<1;if(dc&&!LT.doorCol){LT.doorCol=[-2.6,2.6,-.6,.6,9];COL.push(LT.doorCol)}if(!dc&&LT.doorCol){const i=COL.indexOf(LT.doorCol);if(i>=0)COL.splice(i,1);LT.doorCol=null}
+ if(dc&&started&&!driving&&TRA.ph==="idle"&&inCella(P.x,P.z)&&P.y<H){P.x=0;P.z=12;P.y=0;P.yaw=Math.PI;cy=0}/* Türen zu: alle warten draußen */
+ const c=$("launchClock");if(c){const t=ltT(),show=t>=LT.CLOSE&&t<LT.OPEN+15000;if(c.hidden===show)c.hidden=!show;if(show){const left=Math.max(0,Math.ceil((LT.OPEN-t)/1000)),h=Math.floor(left/3600),m=Math.floor(left/60)%60,sx=left%60;
+  $("lcT").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sx).padStart(2,"0");c.classList.toggle("gone",t>=LT.OPEN)}}}
+function update(dt){ltStep();if(!MP.tried&&started){MP.tried=true;if(!window.__mpOff)mpConnect();try{window.__visit&&window.__visit()}catch(e){}}if(INTRO.on){introAuto(dt);return}
  if(MED.on){medStep(dt);return}
  if(!INTRO.done&&TRA.ph==="idle"&&!driving&&!modal&&inCella(P.x,P.z)&&P.y<FL+1.2){/* nur unten in der Halle, nicht auf dem Dach */introStart();introAuto(dt);return}
  if(TRA.ph==="idle"){REACH=0;TRA.ro=0}if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
@@ -1052,11 +1078,11 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
  if(Math.floor(t*4)!==dyn.k){dyn.k=Math.floor(t*4);drawCD()}
  if(seeOut){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));for(const q of DCAR)D.push({...q,m:M.mul(CW,q.m0),nm:null});
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?CAR.st:0),M.rx(CAR.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
-  D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  mpDraw(D,t);  if(driving)capDraw(D,t,null,false);  trunkDraw(D);  if(driving)return D;
+  D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  if(ltT()>=LT.CLOSE&&ltE()<12){const k=ltDoor(),q=k<.5?2*k*k:1-(-2*k+2)**2/2,off=q*2.75;if(off<2.7)for(const sd of[-1,1]){const x0=sd<0?-2.6-off:0+off,x1=sd<0?0-off:2.6+off;D.push({g:G.box,m:B(x0,x1,FL,5.6,-.08,.08),c:hex("#050506"),unlit:1});D.push({g:G.box,m:B(sd<0?x1-.03:x0,sd<0?x1:x0+.03,FL+.1,5.5,-.1,.1),c:hex("#151517"),unlit:1})}}  mpDraw(D,t);  if(driving)capDraw(D,t,null,false);  trunkDraw(D);  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
  {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP,rc:REACH,md:MED.k}:{fp:FP,rc:REACH,md:MED.k});if(JET)jetpack(D,fg.ch,t,ins);capDraw(D,t,fg.hd,ins);medDraw(D,t)}
  {const fl0=floorAt(P.x,P.z,P.y),ha=Math.max(0,1-(P.y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(P.x,fl0+.03,P.z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1,a:ha})}return D}
-function drawO(o){gl.uniformMatrix4fv(U.uM,false,o.m);gl.uniformMatrix3fv(U.uN,false,o.nm||(o.nm=nmat(o.m)));gl.uniform3fv(U.uC,o.c);gl.uniform1f(U.uTex,o.tex?1:0);if(o.tex)gl.bindTexture(gl.TEXTURE_2D,o.tex);
+function drawO(o){gl.uniformMatrix4fv(U.uM,false,o.m);gl.uniformMatrix3fv(U.uN,false,o.nm||(o.nm=nmat(o.m)));gl.uniform3fv(U.uC,o.upx!==undefined&&ltT()>=LT.CLOSE&&ltE()<12?o.c.map(v=>v*(.015+.985*ltUpX(o.upx))):o.frz&&ltT()>=LT.CLOSE&&ltE()<12?o.c.map(v=>v*(.08+.92*ltFrz())):o.c);gl.uniform1f(U.uTex,o.tex?1:0);if(o.tex)gl.bindTexture(gl.TEXTURE_2D,o.tex);
  gl.uniform1f(U.uUnlit,o.unlit?1:0);gl.uniform1f(U.uA,o.a??1);gl.uniform1f(U.uIn,o.in?1:0);gl.uniform1f(U.uSh,o.sh||0);const g=o.g;
  gl.bindBuffer(gl.ARRAY_BUFFER,g.p);gl.vertexAttribPointer(A.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,g.n);gl.vertexAttribPointer(A.n,3,gl.FLOAT,false,0,0);
  gl.bindBuffer(gl.ARRAY_BUFFER,g.u);gl.vertexAttribPointer(A.u,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.drawElements(gl.TRIANGLES,g.c,gl.UNSIGNED_SHORT,0)}
@@ -1085,7 +1111,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/
  if(started&&!modal)update(dt);
  const dpr=Math.min(TOUCH?1.5:2,devicePixelRatio||1)*QS,w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const v=(CAMV=camera()),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);  MORSE.cur=morseOn(t);gl.uniform3fv(MORSE.loc||(MORSE.loc=gl.getUniformLocation(pr,"uUp[17]")),MORSE.cur?MLP:[0,-999,0]);  const all=S.concat(dyn(t));
+ const v=(CAMV=camera()),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);  if(ltT()>=LT.CLOSE&&ltE()<12){const a=[];for(let i=0;i<17;i++){const q=UPL[i];a.push(...(q&&(q[2]<0||ltUpX(q[0])>.5)?q:[0,-999,0]))}gl.uniform3fv(U.uUp,new Float32Array(a));LT.upDirty=true}else if(LT.upDirty){gl.uniform3fv(U.uUp,new Float32Array(UPL.concat([[0,-999,0]]).slice(0,18).flat()));LT.upDirty=false}MORSE.cur=morseOn(t);gl.uniform3fv(MORSE.loc||(MORSE.loc=gl.getUniformLocation(pr,"uUp[17]")),MORSE.cur?MLP:[0,-999,0]);  const all=S.concat(dyn(t));
  if(!inCella(P.x,P.z)||P.y>H-.5||driving){/* auch oben auf dem Dach */gl.enable(gl.BLEND);gl.depthMask(false);STAR.draw(VPM,v.e,dpr,t);gl.depthMask(true)}
  gl.disable(gl.BLEND);gl.depthMask(true);for(const o of all)if(!o.tr)drawO(o);
  gl.enable(gl.BLEND);gl.depthMask(false);for(const o of all)if(o.tr)drawO(o);gl.depthMask(true);requestAnimationFrame(frame)}
