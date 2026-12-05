@@ -49,17 +49,17 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-of
 body.pcnote #intro .intro{opacity:0;pointer-events:none}
 .introV{overflow:hidden;background:rgba(8,9,13,.35);backdrop-filter:blur(18px) saturate(.9);-webkit-backdrop-filter:blur(18px) saturate(.9);z-index:5}
 .intro .ttl{display:inline-block}.intro .ttl h1{white-space:nowrap}
-.intro #enter{margin-top:clamp(40px,16vh,160px)}
+.intro .startBtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:clamp(40px,16vh,160px)}
 .intro{text-align:center;max-width:none;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45)}
 .intro .kicker{font:500 clamp(18px,3.2vw,30px) Cinzel,serif;white-space:nowrap;letter-spacing:.1em;color:rgba(255,255,255,.75);margin-bottom:4px}.intro .kicker b{color:#fff;font-weight:700;letter-spacing:.16em}
 .intro .kicker i{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:1.22em;letter-spacing:.05em;text-transform:lowercase}
 .intro h1{font:700 clamp(54px,11vw,92px)/1 Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 12px;color:#fff}
 .intro p{color:rgba(255,255,255,.78);margin:0 0 26px}.intro .sub{font-size:18px;letter-spacing:.02em}
-.intro #enter{background:#fff;color:#111;padding:13px 28px;font-size:16px}.intro .note{color:rgba(255,255,255,.7);margin:18px 0 0}
+.intro #enter{background:#fff;color:#111;padding:13px 28px;font-size:16px}.intro #enterOff{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.85);padding:12px 26px;font-size:16px}.intro .note{color:rgba(255,255,255,.7);margin:18px 0 0}
 .intro .rotHint{display:none}
 @media (orientation:portrait) and (pointer:coarse){
  .intro .rotHint{display:flex;align-items:center;justify-content:center;gap:8px;margin:clamp(28px,7vh,70px) 0 0;font-size:13px;letter-spacing:.02em;color:rgba(255,255,255,.5)}
- .intro .rotHint+#enter{margin-top:clamp(22px,5vh,50px)}
+ .intro .rotHint+.startBtns{margin-top:clamp(22px,5vh,50px)}
  .rotHint .ph{transform-box:fill-box;transform-origin:50% 50%;animation:rotPh 4.5s ease-in-out infinite}
 }
 @keyframes rotPh{0%,30%{transform:rotate(0)}45%,75%{transform:rotate(-90deg)}90%,100%{transform:rotate(0)}}
@@ -131,7 +131,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 [hidden]{display:none!important}
 @media(max-width:600px){.album{grid-template-columns:1fr}.help{display:none}}
 @media(max-height:520px){.veil{padding:10px}.card{padding:16px 22px;max-height:calc(100vh - 20px)}
- .intro h1{margin-bottom:6px}.intro p{margin-bottom:14px}.intro #enter{margin-top:clamp(20px,9vh,60px)}
+ .intro h1{margin-bottom:6px}.intro p{margin-bottom:14px}.intro .startBtns{margin-top:clamp(20px,9vh,60px)}
  .album{grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:16px}.album h2{font-size:24px}}
 </style>
 </head>
@@ -154,7 +154,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <h1 id="ttlH">flomado.</h1></div>
 <p class="sub">revisit every album</p>
 <p class="rotHint" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><rect class="ph" x="8" y="3" width="8" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>turn your phone sideways for the full view</span></p>
-<button id="enter">explore now</button>
+<div class="startBtns" id="startBtns"><button id="enter">Play Online</button><button id="enterOff">Play Offline</button></div>
 <p class="note" id="iosTip" hidden>Tip: tap <b>Share → Add to Home Screen</b> to play in fullscreen.</p>
 <p class="note" id="glnote" hidden>Your browser could not start 3D graphics. Use the album list instead.</p>
 </div></div>
@@ -401,7 +401,8 @@ addEventListener("blur",()=>keys.clear());
 let drag=false;cv.addEventListener("mousedown",()=>drag=true);addEventListener("mouseup",()=>drag=false);
 addEventListener("mousemove",e=>{if(modal)return;if(locked||drag){cy-=e.movementX*.0026;cp=Math.min(1.05,Math.max(-.15,cp+e.movementY*.0022))}});
 
-if(!gl){$("enter").textContent="Show albums";$("glnote").hidden=false;$("enter").onclick=()=>{document.body.classList.remove("pre");started=true;show("listV")};}
+$("enterOff").onclick=()=>{window.__mpOff=true;$("enter").click()};
+if(!gl){$("enterOff").hidden=true;$("enter").textContent="Show albums";$("glnote").hidden=false;$("enter").onclick=()=>{document.body.classList.remove("pre");started=true;show("listV")};}
 else{
 // ===== Mini-3D-Engine (WebGL) =====
 const M={I(){const m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m},
@@ -933,13 +934,43 @@ function medStep(dt){const el=(performance.now()-MED.t0)/1000,sm=x=>x<=0?0:x>=1?
  const up=sm(el/1.1)*(1-sm((el-(MED.D-1.1))/1.1));P.y=MED.y0+1.6*up+Math.sin(el*2.2)*.05*up;vy=0;P.moving=false;
  MED.k=sm((el-.25)/.7)*(1-sm((el-(MED.D-1.0))/.75));$("prompt").hidden=true;
  if(el>=MED.D){MED.on=false;MED.k=0;P.y=MED.y0}}
-function medDraw(D,t){if(!MED.on)return;const el=(performance.now()-MED.t0)/1000,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),a=sm((el-.7)/.8)*(1-sm((el-(MED.D-1.5))/.8));if(a<=.01)return;
- const cy=P.y+1.05,r=1.15+.55*a,sp=el*1.25+el*el*.06;
- for(let k=0;k<6;k++){const an=sp+k*Math.PI/3,x=P.x+Math.cos(an)*r,z=P.z+Math.sin(an)*r,y=cy+Math.sin(el*1.8+k*1.1)*.18,yw=Math.atan2(Math.cos(an),Math.sin(an)),sc=.62*a;
+function medDraw(D,t){if(!MED.on)return;medDrawAt(D,(performance.now()-MED.t0)/1000,P.x,P.y,P.z)}
+function medDrawAt(D,el,PX,PY,PZ){const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),a=sm((el-.7)/.8)*(1-sm((el-(MED.D-1.5))/.8));if(a<=.01)return;
+ const cy=PY+1.05,r=1.15+.55*a,sp=el*1.25+el*el*.06;
+ for(let k=0;k<6;k++){const an=sp+k*Math.PI/3,x=PX+Math.cos(an)*r,z=PZ+Math.sin(an)*r,y=cy+Math.sin(el*1.8+k*1.1)*.18,yw=Math.atan2(Math.cos(an),Math.sin(an)),sc=.62*a;
   const W=C(M.t(x,y,z),M.ry(yw),M.rx(Math.sin(el*1.3+k)*.12));
   D.push({g:G.box,m:C(W,M.t(0,0,-.012),M.s(sc*1.04,sc*1.04,.02)),c:hex("#141414"),unlit:1});
   D.push({g:G.quad,m:C(W,M.s(sc,sc,1)),c:[.95,.95,.95],tex:trTex(TRUNK[k]),unlit:1})}}
-function update(dt){if(INTRO.on){introAuto(dt);return}
+// ===== Multiplayer =====
+const MP={ws:null,id:null,peers:new Map(),fails:0,last:"",lastT:0,tried:false};
+function mpUrl(){try{const q=new URLSearchParams(location.search).get("mp");if(q)return q}catch(e){}
+ return /(^|\.)pages\.dev$/.test(location.hostname)?(location.protocol==="https:"?"wss://":"ws://")+location.host+"/mp":null}
+function mpConnect(){const u=mpUrl();if(!u||MP.ws)return;let ws,ok=false;try{ws=new WebSocket(u)}catch(e){return}MP.ws=ws;
+ ws.onmessage=e=>{const d=String(e.data),c=d[0];
+  if(c==="W"){ok=true;MP.fails=0;MP.id=d.split("|")[1];MP.last="";return}
+  if(c==="L"){MP.peers.delete(d.slice(2));return}
+  if(c==="S"){const i=d.indexOf("|",2),id=d.slice(2,i),a=d.slice(i+1).split(",").map(Number);if(a.length<11||!a.every(Number.isFinite))return;
+   const now=performance.now();let p=MP.peers.get(id);if(!p){p={b:a,tb:now};MP.peers.set(id,p)}else{p.b=a;p.tb=now}p.seen=now}};
+ ws.onclose=()=>{MP.ws=null;MP.id=null;MP.peers.clear();MP.fails=ok?0:MP.fails+1;if(MP.fails<4)setTimeout(mpConnect,ok?2500:4000*MP.fails)};
+ ws.onerror=()=>{try{ws.close()}catch(_){}}}
+setInterval(()=>{const now=performance.now();for(const[id,p]of MP.peers)if(now-p.seen>7000)MP.peers.delete(id);
+ if(!MP.ws||MP.ws.readyState!==1||!MP.id)return;
+ const fl=(JET?1:0)|(thrust?2:0)|(CAP.st===2?4:0)|(driving?8:0)|(inCella(P.x,P.z)&&P.y<H?16:0),me=MED.on?(now-MED.t0)/1000:-1;
+ const a=[P.x,P.y,P.z,P.yaw,P.moving?1:0,P.ph%(Math.PI*2),FP,MED.k,fl,me,REACH].map(v=>Math.round(v*100)/100).join(",");
+ if(a===MP.last&&now-MP.lastT<2000)return;MP.last=a;MP.lastT=now;try{MP.ws.send(a)}catch(_){}},100);
+function mpDraw(D,t){const now=performance.now();
+ for(const p of MP.peers.values()){const b=p.b;if(!p.r)p.r=b.slice();const r=p.r,k=1-Math.exp(-Math.min(.1,(now-(p.lt||now))/1000)*12);p.lt=now;
+  for(const i of[0,1,2,6,7,10])r[i]+=(b[i]-r[i])*k;
+  let dy=b[3]-r[3];dy=Math.atan2(Math.sin(dy),Math.cos(dy));r[3]+=dy*k;
+  let dp=b[5]-r[5];dp=Math.atan2(Math.sin(dp),Math.cos(dp));r[5]+=dp*k;
+  const f=b[8];if(f&8)continue;/* fährt gerade: lokal kein zweites Auto */
+  const x=r[0],y=r[1],z=r[2],ins=!!(f&16),fp=r[6],ex=ins?{in:1,fp,rc:r[10],md:r[7]}:{fp,rc:r[10],md:r[7]};
+  const fg=figure(D,C(M.t(x,y,z),M.ry(r[3]),M.t(0,1,0),M.rx(fp*.34),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],b[4]*(1-fp),r[5],t,ex);
+  if(f&1){const th0=thrust;thrust=!!(f&2);jetpack(D,fg.ch,t,ins);thrust=th0}
+  if(f&4)CAP.model(D,C(fg.hd,M.t(0,.07,0),M.rx(-.12)));
+  if(b[9]>=0)medDrawAt(D,b[9]+(now-p.tb)/1000,x,y,z);
+  const fl0=floorAt(x,z,y),ha=Math.max(0,1-(y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(x,fl0+.03,z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1,a:ha})}}
+function update(dt){if(!MP.tried&&started){MP.tried=true;if(!window.__mpOff)mpConnect()}if(INTRO.on){introAuto(dt);return}
  if(MED.on){medStep(dt);return}
  if(!INTRO.done&&TRA.ph==="idle"&&!driving&&!modal&&inCella(P.x,P.z)&&P.y<FL+1.2){/* nur unten in der Halle, nicht auf dem Dach */introStart();introAuto(dt);return}
  if(TRA.ph==="idle"){REACH=0;TRA.ro=0}if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
@@ -995,7 +1026,7 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
  if(Math.floor(t*4)!==dyn.k){dyn.k=Math.floor(t*4);drawCD()}
  if(seeOut){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));for(const q of DCAR)D.push({...q,m:M.mul(CW,q.m0),nm:null});
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?CAR.st:0),M.rx(CAR.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
-  D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  if(driving)capDraw(D,t,null,false);  trunkDraw(D);  if(driving)return D;
+  D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  mpDraw(D,t);  if(driving)capDraw(D,t,null,false);  trunkDraw(D);  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
  {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP,rc:REACH,md:MED.k}:{fp:FP,rc:REACH,md:MED.k});if(JET)jetpack(D,fg.ch,t,ins);capDraw(D,t,fg.hd,ins);medDraw(D,t)}
  {const fl0=floorAt(P.x,P.z,P.y),ha=Math.max(0,1-(P.y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(P.x,fl0+.03,P.z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1,a:ha})}return D}

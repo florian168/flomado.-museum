@@ -1,0 +1,10 @@
+{
+  // Multiplayer-Server für das flomado. museum (Cloudflare Worker + Durable Object)
+  "name": "flomado-museum-mp",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby"] }]
+}

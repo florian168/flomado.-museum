@@ -16,3 +16,9 @@ Begehbares 3D-Museum mit allen Alben von flomado. – läuft direkt im Browser, 
 ## TODO
 - [ ] Lizenzen von Jazz-Track und Crowd-Aufnahme prüfen
 - [ ] Storys für die Alben ergänzen
+
+## Multiplayer
+- `multiplayer/` – Cloudflare Worker `flomado-museum-mp` mit Durable Object `Lobby`: max. 10 Spieler pro Museum, leitet nur Positionsdaten weiter (keine Namen, keine Speicherung).
+- `functions/mp.js` – Pages-Function: `/mp` wird per Service-Binding `MP` an den Worker durchgereicht.
+- Im Spiel: „Play Online“ verbindet sich mit `/mp`, „Play Offline“ nicht. Zum Testen: `?mp=ws://localhost:8790`.
+- Geteilte Objekte (Auto, Kofferraum, Cap, Jetpack …) bleiben für jeden lokal; Spieler kollidieren nicht.
