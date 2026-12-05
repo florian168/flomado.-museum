@@ -295,7 +295,7 @@ const close=()=>{if(modal==="cardV"&&fromList){fromList=false;show("listV");retu
  const exitFS=()=>{try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}};
  const iPh=/iPhone|iPod/.test(navigator.userAgent);
  if(!standalone&&iPh){$("iosTip").hidden=false;setTimeout(()=>window.fitIntroH&&fitIntroH(),0)}
- else if(canFS&&!standalone){$("fs").hidden=false;$("fs").onclick=()=>isFS()?exitFS():goFS();$("enter").addEventListener("click",()=>{if(matchMedia("(pointer:coarse)").matches&&!isFS())goFS()})}
+ else if(canFS&&!standalone){$("fs").hidden=false;$("fs").onclick=()=>isFS()?exitFS():goFS();/* kein automatischer Vollbildmodus beim Start: nur über den Fullscreen-Knopf */}
  if(matchMedia("(pointer:coarse)").matches){const n=$("pcNote");document.body.classList.add("pcnote");n.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add("on")));
   setTimeout(()=>n.classList.remove("on"),1900);setTimeout(()=>{n.hidden=true;document.body.classList.remove("pcnote");window.fitIntroH&&fitIntroH()},2600)}
  const upd=()=>{$("fs").textContent=isFS()?"✕ Fullscreen":"⛶ Fullscreen"};document.addEventListener("fullscreenchange",upd);document.addEventListener("webkitfullscreenchange",upd);upd()}
