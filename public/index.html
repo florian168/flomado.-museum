@@ -227,6 +227,9 @@ function tPlay(id){if(!actx||!AOUT||!musicOn)return;/* Sounds aus: keine Musik *
  g.cancelScheduledValues(now);g.setValueAtTime(0,now);tEl.src=url;
  const go=()=>{if(trunkOpen&&tEl.src.endsWith(url))g.setTargetAtTime(.9,actx.currentTime,.15)};
  const p=tEl.play();if(p&&p.then)p.then(go).catch(()=>setTimeout(()=>{if(trunkOpen&&tEl.src.endsWith(url))tEl.play().then(go).catch(()=>{})},250));else go()}
+// stumm freischalten (muss im Tipp/Tastendruck passieren), hörbar wird es erst in der Wisch-Ansicht
+function tUnlock(){if(!actx||!AOUT||!musicOn)return;tEnsure();const g=tG.gain;g.cancelScheduledValues(actx.currentTime);g.setValueAtTime(0,actx.currentTime);
+ tEl.src="audio/trunk/"+TRUNK[tIdx]+".mp3";const p=tEl.play();if(p&&p.then)p.then(()=>{if(TRA.ph!=="show")tEl.pause()}).catch(()=>{})}
 function trunkStop(){trunkOpen=false;if(tG&&actx){const g=tG.gain;g.cancelScheduledValues(actx.currentTime);g.setTargetAtTime(0,actx.currentTime,.15);setTimeout(()=>{if(!trunkOpen&&tEl)tEl.pause()},700)}
  if(master&&actx)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.6)}
 function tRender(){const pile=$("tPile");pile.innerHTML="";for(let k=TRUNK.length-1;k>=0;k--){const j=(tIdx+k)%TRUNK.length,id=TRUNK[j],c=document.createElement("div");c.className="tc";
@@ -246,7 +249,7 @@ function trunkCancel(){if(TRA.ph==="walk"){TRA.ph="idle";TRA.wp=null;trunkStop()
  else if(TRA.ph==="opening"){const p=Math.min(1,(performance.now()-TRA.t0)/700);TRA.ph="closing";TRA.t0=performance.now()-(1-p)*600;trunkStop()}
  $("tCancel").hidden=true}
 $("tCancel").onclick=()=>trunkCancel();
-function openTrunk(){if(TRA.ph!=="idle")return;TCS={};SWP=null;SWPS=[];DRG=null;trunkOpen=true;TRA.ph="walk";TRA.wp=null;TRA.t0=performance.now();if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx])}
+function openTrunk(){if(TRA.ph!=="idle")return;TCS={};SWP=null;SWPS=[];DRG=null;trunkOpen=true;TRA.ph="walk";TRA.wp=null;TRA.t0=performance.now();tUnlock()}
 $("tClose").onclick=()=>close();
 function show(v){if(modal==="trunkV"&&v!=="trunkV"){trunkStop();TRA.ph="back";TRA.t0=performance.now();$("trunkV").classList.remove("blur");for(const id in TDOM)TDOM[id].style.display="none"}for(const id of["intro","cardV","listV","trunkV","padV"])$(id).hidden=id!==v;modal=v;if(v){$("flyBtn").hidden=true;flyHold=false}if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
 function openAlbum(i){const a=ALBUMS[i],l=linkFor(a);$("cImg").src=coverOf(a);$("cImg").alt=a.title+" cover";$("cTitle").textContent=a.title;$("cMeta").textContent=a.meta;$("cDesc").textContent=a.desc;
@@ -767,7 +770,7 @@ function trHTML(id,P3,z){const el=TDOM[id];if(!el||!CAMV)return;const e=CAMV.e,f
  el.style.display="block";el.style.zIndex=z;el.style.width=el.style.height=sz+"px";el.style.transform=`translate(${sx-sz/2}px,${sy-sz/2}px) rotate(${-ang}rad)`}
 function trunkDraw(D){if(!TRUNK_W)return;const now=performance.now(),el=(now-TRA.t0)/1000,OPEN=1.3,REST=.24;let lid=REST,fly=null,dir=1;
  if(TRA.ph==="opening"){lid=REST+(OPEN-REST)*easeIO(el/.7);if(el>=.7){TRA.ph="out";TRA.t0=now}}
- else if(TRA.ph==="out"){lid=OPEN;fly=el;if(el>=1.25){TRA.ph="show";tRender();show("trunkV");requestAnimationFrame(()=>$("trunkV").classList.add("blur"))}}
+ else if(TRA.ph==="out"){lid=OPEN;fly=el;if(el>=1.25){TRA.ph="show";tRender();show("trunkV");if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx]);requestAnimationFrame(()=>$("trunkV").classList.add("blur"))}}
  else if(TRA.ph==="show"){lid=OPEN;TRA.lt=TRA.lt||now}
  else if(TRA.ph==="back"){lid=OPEN;fly=el;dir=-1;if(el>=1.25){TRA.ph="closing";TRA.t0=now}}
  else if(TRA.ph==="closing"){lid=OPEN-(OPEN-REST)*easeIO(el/.6);if(el>=.6)TRA.ph="idle"}
