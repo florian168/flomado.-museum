@@ -43,7 +43,11 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-of
 .prompt kbd{display:inline-block;min-width:24px;padding:1px 7px;margin-right:8px;border-radius:6px;background:#fff;color:#111;font:700 13px Inter,sans-serif;text-align:center}
 .veil{position:fixed;inset:0;bottom:calc(0px - var(--gb));padding-top:calc(var(--sat) + 20px)!important;display:grid;place-items:center;background:rgba(242,242,242,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
 .card{background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.18);width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:28px}
-.introV{background:rgba(8,9,13,.35);backdrop-filter:blur(18px) saturate(.9);-webkit-backdrop-filter:blur(18px) saturate(.9);z-index:5}
+.pcNote{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:0 28px;text-align:center;color:rgba(255,255,255,.88);font:500 clamp(16px,2.6vw,22px)/1.4 Inter,sans-serif;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .7s ease;pointer-events:none}
+.pcNote.on{opacity:1}
+#intro .intro{transition:opacity .6s ease;transform-origin:50% 50%}
+body.pcnote #intro .intro{opacity:0;pointer-events:none}
+.introV{overflow:hidden;background:rgba(8,9,13,.35);backdrop-filter:blur(18px) saturate(.9);-webkit-backdrop-filter:blur(18px) saturate(.9);z-index:5}
 .intro .ttl{display:inline-block}.intro .ttl h1{white-space:nowrap}
 .intro #enter{margin-top:clamp(40px,16vh,160px)}
 .intro{text-align:center;max-width:none;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45)}
@@ -137,6 +141,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <div class="introTxt" id="introTxt" hidden></div>
 <canvas class="tacho" id="tacho" width="440" height="440" hidden aria-label="Speedometer"></canvas>
 
+<div class="pcNote" id="pcNote" hidden>best experienced on a computer</div>
 <div class="veil introV" id="intro"><div class="intro"><div class="ttl">
 <div class="kicker"><i>the</i> <b>MUSEUM</b> <i>of</i></div>
 <h1 id="ttlH">flomado.</h1></div>
@@ -271,18 +276,23 @@ const close=()=>{if(modal==="cardV"&&fromList){fromList=false;show("listV");retu
 {const el=document.documentElement,canFS=!!(el.requestFullscreen||el.webkitRequestFullscreen),isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),standalone=matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches||navigator.standalone;
  const goFS=()=>{try{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:"hide"});r&&r.catch&&r.catch(()=>{});screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}};
  const exitFS=()=>{try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}};
- if(canFS&&!standalone){$("fs").hidden=false;$("fs").onclick=()=>isFS()?exitFS():goFS();$("enter").addEventListener("click",()=>{if(matchMedia("(pointer:coarse)").matches&&!isFS())goFS()})}
- else if(!standalone&&/iPhone|iPod/.test(navigator.userAgent))$("iosTip").hidden=false;
+ const iPh=/iPhone|iPod/.test(navigator.userAgent);
+ if(!standalone&&iPh){$("iosTip").hidden=false;setTimeout(()=>window.fitIntroH&&fitIntroH(),0)}
+ else if(canFS&&!standalone){$("fs").hidden=false;$("fs").onclick=()=>isFS()?exitFS():goFS();$("enter").addEventListener("click",()=>{if(matchMedia("(pointer:coarse)").matches&&!isFS())goFS()})}
+ if(matchMedia("(pointer:coarse)").matches){const n=$("pcNote");document.body.classList.add("pcnote");n.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add("on")));
+  setTimeout(()=>n.classList.remove("on"),1900);setTimeout(()=>{n.hidden=true;document.body.classList.remove("pcnote");window.fitIntroH&&fitIntroH()},2600)}
  const upd=()=>{$("fs").textContent=isFS()?"✕ Fullscreen":"⛶ Fullscreen"};document.addEventListener("fullscreenchange",upd);document.addEventListener("webkitfullscreenchange",upd);upd()}
 {const cv2=document.createElement("canvas");cv2.width=1600;cv2.height=260;const cx=cv2.getContext("2d",{willReadFrequently:true});
  const inkW=parts=>{cx.clearRect(0,0,1600,260);cx.fillStyle="#000";cx.textBaseline="middle";let x=40;for(const[el,t]of parts){const cs=getComputedStyle(el);cx.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
    const ls=parseFloat(cs.letterSpacing)||0,tt=cs.textTransform==="uppercase"?t.toUpperCase():t;for(const ch of tt){cx.fillText(ch,x,130);x+=cx.measureText(ch).width+ls}}
   const d=cx.getImageData(0,0,1600,260).data;let mn=1e9,mx=-1;for(let y=0;y<260;y+=2)for(let xx=0;xx<1600;xx++)if(d[(y*1600+xx)*4+3]>60){if(xx<mn)mn=xx;if(xx>mx)mx=xx}return mx>mn?mx-mn:0};
- const fit=()=>{const k=document.querySelector(".intro .kicker"),h=$("ttlH");if(!k||!h)return;const parts=[...k.childNodes].map(n=>[n.nodeType===1?n:k,n.textContent]).filter(p=>p[1]);
+ window.fitIntroH=function(){const b=document.querySelector(".intro");if(!b)return;b.style.transform="";const hh=b.getBoundingClientRect().height,av=(window.visualViewport?visualViewport.height:innerHeight)-28-2*(parseFloat(getComputedStyle($("intro")).paddingTop)||0);if(hh>av)b.style.transform=`scale(${(av/hh).toFixed(3)})`}
+addEventListener("resize",()=>setTimeout(fitIntroH,60));if(window.visualViewport)visualViewport.addEventListener("resize",()=>setTimeout(fitIntroH,60));
+const fit=()=>{const k=document.querySelector(".intro .kicker"),h=$("ttlH");if(!k||!h)return;const parts=[...k.childNodes].map(n=>[n.nodeType===1?n:k,n.textContent]).filter(p=>p[1]);
   k.style.fontSize="";h.style.fontSize="100px";h.style.fontSize=(100*k.getBoundingClientRect().width/h.getBoundingClientRect().width).toFixed(2)+"px";
   const kw=inkW(parts),hw=inkW([[h,"flomado."]]);if(kw&&hw)k.style.fontSize=(parseFloat(getComputedStyle(k).fontSize)*hw/kw).toFixed(2)+"px";
   const mx=Math.min(innerWidth*.84,760),cw=Math.max(h.getBoundingClientRect().width,k.getBoundingClientRect().width);if(cw>mx){const f=mx/cw;h.style.fontSize=(parseFloat(h.style.fontSize)*f).toFixed(2)+"px";k.style.fontSize=(parseFloat(k.style.fontSize)*f).toFixed(2)+"px"}
-  k.style.fontSize=(parseFloat(getComputedStyle(k).fontSize)*.58).toFixed(2)+"px"};// Kicker bewusst kleiner als flomado.
+  k.style.fontSize=(parseFloat(getComputedStyle(k).fontSize)*.58).toFixed(2)+"px";fitIntroH()};// Kicker bewusst kleiner als flomado.
  fit();addEventListener("resize",fit);if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",fit)}setTimeout(fit,600);setTimeout(fit,2000)}
 $("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)";$("tClose").textContent="Close (E)";$("pClose").textContent="Close (E)";$("tCancel").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
 // ===== Musik =====
