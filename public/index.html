@@ -385,7 +385,7 @@ document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockEl
 const keys=new Set();let cy=0,cp=.04,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(pointer:coarse)").matches;
 addEventListener("keydown",e=>{if(INTRO.on){if(e.key===" ")e.preventDefault();return}const k=e.key.toLowerCase();
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
- if(k==="z"&&started){if(modal==="listV")close();else if(!modal)show("listV");return}
+ if(k==="z"&&started){if(!modal)show("listV");return}/* Z nur öffnen, schließen mit E */
  if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
   if(k==="e"&&started&&TRA.ph!=="idle"&&TRA.ph!=="show")return;
   if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"){close();return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
