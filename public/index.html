@@ -540,7 +540,8 @@ ALBUMS.slice(0,6).forEach((a,i)=>{const[sd,pz]=POS[i],px=sd*12,rot=-sd*Math.PI/2
  add(G.box,C(W,M.t(0,FL+4.1,-.05),M.s(6.3,6.3,.1)),"#050505",IN);
  add(G.quad,C(W,M.t(0,FL+4.1,.02),M.s(6,6,1)),[1,1,1],{tex:tex(`covers/${a.id}.jpg`),unlit:1});
  add(G.quad,C(W,M.t(0,FL+.6,.02),M.s(2.4,.5,1)),[1,1,1],{tex:txt([{t:a.title,f:"700 34px Cinzel, serif"},{t:a.meta,f:"22px Inter, sans-serif"}],512,128,"#0e0e0f",MARBLE),unlit:1});
- add(G.box,B(px-.7,px+.7,FL,FL+1,pz-.7,pz+.7),"#2a2a2d",IN);COL.push([px-.7,px+.7,pz-.7,pz+.7]);
+ add(G.box,B(px-.7,px+.7,FL,FL+1,pz-.7,pz+.7),"#2a2a2d",IN);COL.push([px-.7,px+.7,pz-.7,pz+.7]);if(a.id==="fragments"){const c=document.createElement("canvas");c.width=1024;c.height=128;const x=c.getContext("2d");x.textAlign="center";x.textBaseline="middle";x.font="500 54px Inter, sans-serif";x.fillStyle="rgba(228,222,210,.78)";x.fillText("press F to pay respects",512,66);
+ add(G.quad,C(M.t(px-sd*.712,FL+.55,pz),M.ry(rot),M.s(1.2,.15,1)),[1,1,1],{tex:tex(c),unlit:1,tr:1})}
  SP.push(px,H-1,pz);EX.push({i,x:px,z:pz,rot})});
 // Zentrum: neues Album hinter Milchglas
 const CZ=-23,REL=Date.now()>=SEVEN_RELEASE;
