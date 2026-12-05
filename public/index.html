@@ -223,10 +223,15 @@ const tAlbum=id=>ALBUMS.find(a=>a.id===id);
 // Songs im Kofferraum: EIN Player für alle Alben, beim Wischen wird nur der Song gewechselt
 let tEl=null,tG=null;
 function tEnsure(){if(tEl)return;tEl=new Audio();tEl.loop=true;tEl.preload="auto";tEl.setAttribute("playsinline","");tG=actx.createGain();tG.gain.value=0;try{actx.createMediaElementSource(tEl).connect(tG)}catch(e){}tG.connect(AOUT)}
-function tPlay(id){if(!actx||!AOUT||!musicOn)return;/* Sounds aus: keine Musik */tEnsure();const g=tG.gain,now=actx.currentTime,url="audio/trunk/"+id+".mp3";
- g.cancelScheduledValues(now);g.setValueAtTime(0,now);tEl.src=url;
- const go=()=>{if(trunkOpen&&tEl.src.endsWith(url))g.setTargetAtTime(.9,actx.currentTime,.15)};
- const p=tEl.play();if(p&&p.then)p.then(go).catch(()=>setTimeout(()=>{if(trunkOpen&&tEl.src.endsWith(url))tEl.play().then(go).catch(()=>{})},250));else go()}
+let tReq=0;const tPre={};
+function tPlay(id){if(!actx||!AOUT||!musicOn)return;/* Sounds aus: keine Musik */tEnsure();const g=tG.gain,url="audio/trunk/"+id+".mp3",req=++tReq,now=actx.currentTime,cur=g.value;
+ const start=()=>{if(req!==tReq||!trunkOpen)return;tEl.src=url;const t0=actx.currentTime;g.cancelScheduledValues(t0);g.setValueAtTime(0,t0);
+  const go=()=>{if(req===tReq&&trunkOpen){const t=actx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(.9,t+.12)}};
+  const p=tEl.play();if(p&&p.then)p.then(go).catch(()=>setTimeout(()=>{if(req===tReq&&trunkOpen)tEl.play().then(go).catch(()=>{})},250));else go()};
+ // läuft schon etwas: erst weich ausblenden, dann wechseln
+ if(cur>.02&&!tEl.paused){g.cancelScheduledValues(now);g.setValueAtTime(cur,now);g.linearRampToValueAtTime(0,now+.08);setTimeout(start,90)}else start();
+ // nächstes Album schon im Hintergrund laden, damit es nach dem Wischen sofort startet
+ try{const nx=TRUNK[(TRUNK.indexOf(id)+1)%TRUNK.length];if(!tPre[nx]){tPre[nx]=1;fetch("audio/trunk/"+nx+".mp3").catch(()=>{})}}catch(e){}}
 // stumm freischalten (muss im Tipp/Tastendruck passieren), hörbar wird es erst in der Wisch-Ansicht
 function tUnlock(){if(!actx||!AOUT||!musicOn)return;tEnsure();const g=tG.gain;g.cancelScheduledValues(actx.currentTime);g.setValueAtTime(0,actx.currentTime);
  tEl.src="audio/trunk/"+TRUNK[tIdx]+".mp3";const p=tEl.play();if(p&&p.then)p.then(()=>{if(TRA.ph!=="show")tEl.pause()}).catch(()=>{})}
