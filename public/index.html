@@ -98,6 +98,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-of
 .pKeys button:active{transform:translateY(2px);box-shadow:0 1px 0 #7d766a}
 .pKeys .sp{visibility:hidden}
 .ebtn.fly{bottom:calc(140px + var(--sab) - var(--gb));right:calc(var(--sar) + 34px);width:72px;height:72px;touch-action:none;-webkit-user-select:none;user-select:none}
+.tCancel{position:fixed;top:calc(var(--sat) + 70px);right:calc(var(--sar) + 16px);z-index:7}
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 76px);transform:translateX(-50%);z-index:7;background:rgba(10,11,14,.82);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
 .tHint{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 18px - var(--gb));text-align:center;color:rgba(255,255,255,.7);font-size:14px;letter-spacing:.04em}
 .head h2{font:700 26px Cinzel,serif;margin:0}
@@ -126,6 +127,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <div class="joy" id="joy" hidden><div class="knob" id="knob"></div></div>
 <button class="ebtn" id="eBtn" hidden>E · view</button>
 <button class="ebtn fly" id="flyBtn" hidden>Fly</button>
+<button class="ghost tCancel" id="tCancel" hidden>Close</button>
 <div class="toast" id="toast" hidden></div>
 <canvas class="tacho" id="tacho" width="440" height="440" hidden aria-label="Speedometer"></canvas>
 
@@ -239,6 +241,11 @@ function tRender(){const pile=$("tPile");if(pile.childElementCount)return;for(co
  V.addEventListener("pointermove",e=>{if(!DRG)return;DRG.dx=e.clientX-DRG.x0;DRG.dy=e.clientY-DRG.y0});
  const up=()=>{if(!DRG)return;const dx=DRG.dx,v=Math.abs(dx)/Math.max(1,performance.now()-DRG.t0);DRG=null;if(Math.abs(dx)>90||(v>.6&&Math.abs(dx)>30))tNext(dx>0?1:-1)};
  V.addEventListener("pointerup",up);V.addEventListener("pointercancel",up)}
+// Abbrechen, solange der Avatar noch hinläuft oder der Deckel aufgeht
+function trunkCancel(){if(TRA.ph==="walk"){TRA.ph="idle";TRA.wp=null;trunkStop()}
+ else if(TRA.ph==="opening"){const p=Math.min(1,(performance.now()-TRA.t0)/700);TRA.ph="closing";TRA.t0=performance.now()-(1-p)*600;trunkStop()}
+ $("tCancel").hidden=true}
+$("tCancel").onclick=()=>trunkCancel();
 function openTrunk(){if(TRA.ph!=="idle")return;TCS={};SWP=null;SWPS=[];DRG=null;trunkOpen=true;TRA.ph="walk";TRA.wp=null;TRA.t0=performance.now();if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx])}
 $("tClose").onclick=()=>close();
 function show(v){if(modal==="trunkV"&&v!=="trunkV"){trunkStop();TRA.ph="back";TRA.t0=performance.now();$("trunkV").classList.remove("blur");for(const id in TDOM)TDOM[id].style.display="none"}for(const id of["intro","cardV","listV","trunkV","padV"])$(id).hidden=id!==v;modal=v;if(v){$("flyBtn").hidden=true;flyHold=false}if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
@@ -262,7 +269,7 @@ const close=()=>{if(modal==="cardV"&&fromList){fromList=false;show("listV");retu
   const mx=Math.min(innerWidth*.84,760),cw=Math.max(h.getBoundingClientRect().width,k.getBoundingClientRect().width);if(cw>mx){const f=mx/cw;h.style.fontSize=(parseFloat(h.style.fontSize)*f).toFixed(2)+"px";k.style.fontSize=(parseFloat(k.style.fontSize)*f).toFixed(2)+"px"}
   k.style.fontSize=(parseFloat(getComputedStyle(k).fontSize)*.58).toFixed(2)+"px"};// Kicker bewusst kleiner als flomado.
  fit();addEventListener("resize",fit);if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",fit)}setTimeout(fit,600);setTimeout(fit,2000)}
-$("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)";$("tClose").textContent="Close (E)";$("pClose").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
+$("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)";$("tClose").textContent="Close (E)";$("pClose").textContent="Close (E)";$("tCancel").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
 // ===== Musik =====
 // PLATZHALTER: Die Jazzmusik wird live im Browser erzeugt und ist nur übergangsweise drin.
 // Eigene Jazzmusik: Datei (mp3) neben index.html legen und hier eintragen, z. B. "music/jazz.mp3".
@@ -347,6 +354,7 @@ addEventListener("keydown",e=>{const k=e.key.toLowerCase();
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
  if(k==="l"&&started){if(modal==="listV")close();else if(!modal)show("listV");return}
  if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
+  if(k==="e"&&started&&(TRA.ph==="walk"||TRA.ph==="opening")){trunkCancel();return}
   if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"){close();return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
  if(!modal){keys.add(k);if(k.startsWith("arrow")||k===" ")e.preventDefault()}});
 addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
@@ -788,7 +796,7 @@ function trSegHit(a,b){let t0=0,t1=1;for(let i=0;i<2;i++){const d=b[i]-a[i],mn=T
 const TR_ZB=-40.0;
 function trPath(){// Knoten: Start, 4 Ecken um das Podest, Ziel – kürzester Weg ohne das Podest zu schneiden
  let sx=P.x,sz=P.z;if(sx>TR_HIT[0][0]&&sx<TR_HIT[1][0]&&sz>TR_HIT[0][1]&&sz<TR_HIT[1][1]){const dl=sx-TR_HIT[0][0],dr=TR_HIT[1][0]-sx,db=sz-TR_HIT[0][1],df=TR_HIT[1][1]-sz,m=Math.min(dl,dr,db,df);if(m===dl)sx=TR_HIT[0][0]-.01;else if(m===dr)sx=TR_HIT[1][0]+.01;else if(m===db)sz=TR_HIT[0][1]-.01;else sz=TR_HIT[1][1]+.01}
- const N=[[sx,sz],[-TR_C,TR_ZF],[TR_C,TR_ZF],[TR_C,TR_ZB],[-TR_C,TR_ZB],TR_P],n=N.length,dist=Array(n).fill(1e9),prev=Array(n).fill(-1),done=Array(n).fill(false);dist[0]=0;
+ const behind=sz<TR_HIT[0][1],N=behind?[[sx,sz],[-TR_C,TR_ZF],[TR_C,TR_ZF],[TR_C,TR_ZB],[-TR_C,TR_ZB],TR_P]:[[sx,sz],[-TR_C,TR_ZF],[TR_C,TR_ZF],[-TR_C,-37.75],TR_P],n=N.length,dist=Array(n).fill(1e9),prev=Array(n).fill(-1),done=Array(n).fill(false);dist[0]=0;
  for(let it=0;it<n;it++){let u=-1;for(let i=0;i<n;i++)if(!done[i]&&(u<0||dist[i]<dist[u]))u=i;if(u<0||dist[u]>=1e9)break;done[u]=true;
   for(let v=0;v<n;v++){if(done[v]||trSegHit(N[u],N[v]))continue;const d=dist[u]+Math.hypot(N[v][0]-N[u][0],N[v][1]-N[u][1]);if(d<dist[v]){dist[v]=d;prev[v]=u}}}
  if(prev[n-1]<0&&dist[n-1]>=1e9)return[TR_P];const path=[];for(let v=n-1;v>0;v=prev[v]){path.unshift(N[v]);if(prev[v]<0)break}return path}
@@ -802,7 +810,7 @@ function trunkAuto(dt){const k=Math.min(1,dt*3);cy+=angD(cy,TR_CAM[0])*k;cp+=(TR
   P.moving=true;P.ph+=dt*2.8*2;collide()}
  else{P.yaw+=angD(P.yaw,-Math.PI/2)*Math.min(1,dt*8);
   if(Math.abs(angD(P.yaw,-Math.PI/2))<.06&&Math.abs(angD(cy,TR_CAM[0]))<.04&&Math.abs(TR_CAM[1]-cp)<.03){TRA.ph="opening";TRA.t0=performance.now()}}}
-function update(dt){if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
+function update(dt){$("tCancel").hidden=!(TRA.ph==="walk"||TRA.ph==="opening");if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
  driveStep(dt,driving?Math.max(-1,Math.min(1,F)):0,driving?Math.max(-1,Math.min(1,Rr)):0);
  $("tacho").hidden=!driving||!!modal;if(TOUCH)$("eBtn").style.bottom=driving?"190px":"";
  if(driving){const spd=Math.hypot(CAR.vx,CAR.vz);TACHO.draw(spd*8.3,spd*dt*8.3/3.6);P.x=CAR.x;P.z=CAR.z;P.y=0;P.moving=false;ambSet(false);near=-1;let dd=CAR.h+Math.PI-cy;dd=Math.atan2(Math.sin(dd),Math.cos(dd));if(!drag&&!locked||true)cy+=dd*Math.min(1,dt*2.5);
