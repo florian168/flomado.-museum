@@ -775,6 +775,41 @@ function jetStep(dt,ox,oz){thrust=JET&&!driving&&!modal&&(keys.has(" ")||flyHold
  if(thrust)vy+=(11-vy)*Math.min(1,dt*6);else vy=Math.max(-22,vy-20*dt);
  if(P.y<=fl+.06&&vy<=0&&!thrust){vy=0;P.y+=(fl-P.y)*Math.min(1,dt*14)}
  else{P.y+=vy*dt;if(P.y<fl){P.y=fl;vy=0}if(P.y>cl){P.y=cl;vy=Math.min(vy,0)}}}
+const CAP=(()=>{
+ /* Halbkugel (Krone) */
+ const hemi=(()=>{const P=[],N=[],U=[],I=[],R=7,S=24;for(let i=0;i<=R;i++)for(let j=0;j<=S;j++){const a=i/R*Math.PI/2,f=j/S*Math.PI*2,x=Math.cos(a)*Math.sin(f),y=Math.sin(a),z=Math.cos(a)*Math.cos(f);P.push(x,y,z);N.push(x,y,z);U.push(j/S,i/R)}
+  for(let i=0;i<R;i++)for(let j=0;j<S;j++){const a=i*(S+1)+j,b=a+S+1;I.push(a,b,a+1,b,b+1,a+1)}return mk(P,N,U,I)})();
+ const A=.225,Bh=.2,Cz=.235;
+ /* Logo-Streifen exakt auf der Kronen-Wölbung (minimal darüber), Textur = weißes flomado.-Logo */
+ const logoG=(()=>{const P=[],N=[],U=[],I=[],nx=10,ny=3,ph0=-.62,ph1=.62,y0=.05,y1=.112,E=1.012;
+  for(let i=0;i<=ny;i++)for(let j=0;j<=nx;j++){const y=y0+(y1-y0)*i/ny,ph=ph0+(ph1-ph0)*j/nx,k=Math.sqrt(1-(y/Bh)**2),x=A*k*Math.sin(ph),z=Cz*k*Math.cos(ph);
+   P.push(x*E,y*E,z*E);N.push(Math.sin(ph),0,Math.cos(ph));U.push(.075+.855*j/nx,.18+.624*i/ny)}
+  for(let i=0;i<ny;i++)for(let j=0;j<nx;j++){const a=i*(nx+1)+j,b=a+nx+1;I.push(a,a+1,b+1,a,b+1,b)}return mk(P,N,U,I)})();
+ const gradT=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createLinearGradient(0,64,0,0);g.addColorStop(0,"#b84a08");g.addColorStop(.35,"#f2700f");g.addColorStop(.62,"#ff8f30");g.addColorStop(.74,"#ffd2a0");g.addColorStop(.82,"#ff9a3d");g.addColorStop(1,"#ff8326");x.fillStyle=g;x.fillRect(0,0,64,64);return tex(c)})(),logoT=tex("covers/logo_white.png"),OR=hex("#ff7a1c"),OR2=hex("#e2600d"),OR3=hex("#9c3f08");
+ const model=(D,W)=>{const p=(g,m,c,o={})=>D.push({g,m:C(W,m),c,unlit:1,...o});
+  p(hemi,M.s(A,Bh,Cz),[1,1,1],{tex:gradT});
+  p(G.cyl,C(M.t(0,.012,.2),M.s(.42,.022,.31)),OR2);p(G.cyl,C(M.t(0,.0,.2),M.s(.415,.004,.305)),OR3);
+  p(G.cyl,C(M.t(0,.006,0),M.s(.452,.02,.472)),OR2);
+  p(G.sph,C(M.t(0,Bh,0),M.s(.03,.018,.03)),OR2);
+  p(logoG,M.I(),[1,1,1],{tex:logoT,tr:1})};
+ return{st:0,t0:0,model,p0:null,y0:0}})();
+function capFloatPos(t){return[0,ROOF_Y(0)+2.5+Math.sin(t*1.3)*.12,-20]}
+function capFloatYaw(t){return Math.sin(t*.55)*1.9}
+function capDraw(D,t,hd,ins){
+ if(CAP.st===0){const p=capFloatPos(t),yw=capFloatYaw(t);
+  CAP.model(D,C(M.t(...p),M.ry(yw),M.rz(Math.sin(t*.8)*.08),M.s(3,3,3),M.t(0,-.1,0)));
+  const e=CAMV?CAMV.e:[0,0,0],fy=Math.atan2(e[0]-p[0],e[2]-p[2]);
+  D.push({g:G.quad,m:C(M.t(p[0],p[1]+.1,p[2]),M.ry(fy),M.s(3.4,3.4,1)),c:[1,.55,.18],tex:blob,unlit:1,tr:1,a:.32+Math.sin(t*2)*.06});
+  for(let k=0;k<4;k++){const f=t*.7+k*1.571,tw=Math.max(0,Math.sin(t*2.6+k*1.9));if(tw<.05)continue;
+   D.push({g:G.quad,m:C(M.t(p[0]+Math.cos(f)*.95,p[1]+.25+Math.sin(t*1.7+k)*.35,p[2]+Math.sin(f)*.95),M.ry(fy),M.s(.28*tw,.28*tw,1)),c:[1,.95,.85],tex:blob,unlit:1,tr:1,a:.9*tw})}
+  if(hd&&!driving&&P.y>H&&Math.hypot(P.x,P.z+20)<1.9){CAP.st=1;CAP.t0=t;CAP.p0=p;CAP.y0=yw;try{beep(BEEP.good)}catch(_){}}
+  return}
+ if(!hd)return;const Wh=C(hd,M.t(0,.07,0),M.rx(-.12));
+ if(CAP.st===1){const u=Math.min(1,(t-CAP.t0)/1.05),e=u<.5?2*u*u:1-(-2*u+2)**2/2,p1=[Wh[12],Wh[13],Wh[14]],p0=CAP.p0;
+  const p=[p0[0]+(p1[0]-p0[0])*e,p0[1]+(p1[1]-p0[1])*e+Math.sin(Math.PI*u)*1.1,p0[2]+(p1[2]-p0[2])*e],sc=3+(1-3)*e,yw=CAP.y0+(P.yaw-CAP.y0)*e+Math.PI*4*e;
+  CAP.model(D,C(M.t(...p),M.ry(yw),M.rx(-.12*e),M.s(sc,sc,sc),M.t(0,-.1*(1-e),0)));
+  if(u>=1){CAP.st=2;toast("Congrats, you found the secret cap.",4000)}return}
+ CAP.model(D,Wh)}
 function jetpack(D,ch,t,ins){const ex=ins?{in:1}:{},p=(g,m,c,o={})=>D.push({g,m:C(ch,m),c:typeof c==="string"?hex(c):c,...ex,...o});
  p(G.box,C(M.t(0,.34,-.17),M.s(.3,.36,.05)),"#2b2e33",{sh:.4});
  for(const sx of[-1,1]){const X=sx*.095;p(G.cyl,C(M.t(X,.33,-.25),M.s(.13,.42,.13)),"#6a7078",{sh:.7});p(G.sph,C(M.t(X,.54,-.25),M.s(.13,.09,.13)),"#6a7078",{sh:.7});
@@ -936,9 +971,9 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
  if(Math.floor(t*4)!==dyn.k){dyn.k=Math.floor(t*4);drawCD()}
  if(seeOut){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));for(const q of DCAR)D.push({...q,m:M.mul(CW,q.m0),nm:null});
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?CAR.st:0),M.rx(CAR.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
-  D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  trunkDraw(D);  if(driving)return D;
+  D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  if(driving)capDraw(D,t,null,false);  trunkDraw(D);  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
- {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP,rc:REACH}:{fp:FP,rc:REACH});if(JET)jetpack(D,fg.ch,t,ins)}
+ {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP,rc:REACH}:{fp:FP,rc:REACH});if(JET)jetpack(D,fg.ch,t,ins);capDraw(D,t,fg.hd,ins)}
  {const fl0=floorAt(P.x,P.z,P.y),ha=Math.max(0,1-(P.y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(P.x,fl0+.03,P.z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1,a:ha})}return D}
 function drawO(o){gl.uniformMatrix4fv(U.uM,false,o.m);gl.uniformMatrix3fv(U.uN,false,o.nm||(o.nm=nmat(o.m)));gl.uniform3fv(U.uC,o.c);gl.uniform1f(U.uTex,o.tex?1:0);if(o.tex)gl.bindTexture(gl.TEXTURE_2D,o.tex);
  gl.uniform1f(U.uUnlit,o.unlit?1:0);gl.uniform1f(U.uA,o.a??1);gl.uniform1f(U.uIn,o.in?1:0);gl.uniform1f(U.uSh,o.sh||0);const g=o.g;
