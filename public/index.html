@@ -113,6 +113,9 @@ body.pcnote #intro .intro{opacity:0;pointer-events:none}
 .introTxt{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 54px - var(--gb));z-index:7;text-align:center;color:#fff;font:500 clamp(15px,2.1vw,20px)/1.4 Inter,sans-serif;letter-spacing:.01em;text-shadow:0 2px 10px rgba(0,0,0,.85);padding:0 24px;pointer-events:none;white-space:pre-wrap}
 .introTxt::after{content:"|";margin-left:1px;opacity:.85;animation:itC .9s steps(1) infinite}
 @keyframes itC{50%{opacity:0}}
+.mpCount{position:fixed;right:calc(var(--sar) + 20px);bottom:calc(16px + var(--sab) - var(--gb));font-size:13px;color:#8e8e8e;padding:4px 0;text-shadow:0 1px 2px rgba(0,0,0,.25);pointer-events:none;z-index:4}
+@media (pointer:coarse){.mpCount{bottom:calc(6px + var(--sab) - var(--gb));font-size:12px}}
+body.pre .mpCount,body.introLock .mpCount{visibility:hidden}
 .hud,.joy,.help,.ebtn,.tacho{transition:opacity .45s ease}
 body.introLock .hud,body.introLock .joy,body.introLock .help,body.introLock .ebtn,body.introLock .tacho,body.introLock .prompt{opacity:0!important;pointer-events:none!important}
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 76px);transform:translateX(-50%);z-index:7;background:rgba(10,11,14,.82);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
@@ -138,6 +141,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <body class="pre">
 <canvas id="c" tabindex="0"></canvas>
 <div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button><button class="ghost" id="song" aria-label="Change song"><span class="ic">⇄</span><span class="tx"> Change song</span></button><button class="ghost" id="music" aria-pressed="true"><span>♪<span class="tx"> Sounds</span> on</span></button><button class="ghost" id="openList">Albums · Z</button></div></div>
+<div class="mpCount" id="mpCount" hidden>players in lobby 1/10</div>
 <div class="help">WASD move · mouse look · E view album · Esc free cursor</div>
 <div class="prompt" id="prompt" hidden></div>
 <div class="joy" id="joy" hidden><div class="knob" id="knob"></div></div>
@@ -954,6 +958,7 @@ function mpConnect(){const u=mpUrl();if(!u||MP.ws)return;let ws,ok=false;try{ws=
  ws.onclose=()=>{MP.ws=null;MP.id=null;MP.peers.clear();MP.fails=ok?0:MP.fails+1;if(MP.fails<4)setTimeout(mpConnect,ok?2500:4000*MP.fails)};
  ws.onerror=()=>{try{ws.close()}catch(_){}}}
 setInterval(()=>{const now=performance.now();for(const[id,p]of MP.peers)if(now-p.seen>7000)MP.peers.delete(id);
+ {const el=$("mpCount"),on=!!(MP.ws&&MP.ws.readyState===1&&MP.id);if(el.hidden===on)el.hidden=!on;if(on){const tx="players in lobby "+Math.min(10,MP.peers.size+1)+"/10";if(el.textContent!==tx)el.textContent=tx}}
  if(!MP.ws||MP.ws.readyState!==1||!MP.id)return;
  const fl=(JET?1:0)|(thrust?2:0)|(CAP.st===2?4:0)|(driving?8:0)|(inCella(P.x,P.z)&&P.y<H?16:0),me=MED.on?(now-MED.t0)/1000:-1;
  const a=[P.x,P.y,P.z,P.yaw,P.moving?1:0,P.ph%(Math.PI*2),FP,MED.k,fl,me,REACH].map(v=>Math.round(v*100)/100).join(",");
