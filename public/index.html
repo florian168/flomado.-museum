@@ -923,10 +923,10 @@ function introAuto(dt){const now=performance.now(),el=(now-INTRO.t0)/1000,k=Math
  else if(INTRO.ph==="hold"){const T=IN_TXT();tx.hidden=false;tx.textContent=T;if(el>=3){INTRO.ph="erase";INTRO.t0=now}}
  else if(INTRO.ph==="erase"){const T=IN_TXT(),n=Math.max(0,T.length-Math.floor(el/.014));tx.textContent=T.slice(0,n);if(n<=0)introEnd()}
  if(INTRO.on){cy=INTRO.cy;cp=INTRO.cp}}
-const MED={on:false,t0:0,y0:0,k:0,D:6.0,ab:fetch("audio/f_spray.mp3").then(r=>r.arrayBuffer()).catch(()=>null),buf:null};
+const MED={on:false,t0:0,y0:0,k:0,D:9.4,ab:fetch("audio/f_pose.mp3").then(r=>r.arrayBuffer()).catch(()=>null),buf:null};
 function medStart(){if(MED.on||INTRO.on||driving||modal||TRA.ph!=="idle"||TOUCH)return;const fl=floorAt(P.x,P.z,P.y);if(P.y>fl+.15)return;
  MED.on=true;MED.t0=performance.now();MED.y0=P.y;vy=0;keys.clear();$("prompt").hidden=true;
- if(actx&&AOUT&&musicOn){const play=b=>{const n=actx.createBufferSource(),v=actx.createGain();n.buffer=b;v.gain.value=1.3;n.connect(v);v.connect(AOUT);n.start();
+ if(actx&&AOUT&&musicOn){const play=b=>{const n=actx.createBufferSource(),v=actx.createGain();n.buffer=b;v.gain.value=1;n.connect(v);v.connect(AOUT);n.start();
    window.__capDuck=true;if(master)master.gain.setTargetAtTime(0,actx.currentTime,.22);clearTimeout(MED.tm);MED.tm=setTimeout(()=>{window.__capDuck=false;if(master)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.9)},Math.max(500,(b.duration-.3)*1000))};
   if(MED.buf)play(MED.buf);else MED.ab.then(ab=>ab&&new Promise((ok,no)=>actx.decodeAudioData(ab.slice(0),ok,no))).then(b=>{if(b){MED.buf=b;play(b)}}).catch(()=>{})}}
 function medStep(dt){const el=(performance.now()-MED.t0)/1000,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
