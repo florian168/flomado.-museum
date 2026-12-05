@@ -851,7 +851,7 @@ function introAuto(dt){const now=performance.now(),el=(now-INTRO.t0)/1000,k=Math
  else if(INTRO.ph==="erase"){const T=IN_TXT(),n=Math.max(0,T.length-Math.floor(el/.014));tx.textContent=T.slice(0,n);if(n<=0)introEnd()}
  if(INTRO.on){cy=INTRO.cy;cp=INTRO.cp}}
 function update(dt){if(INTRO.on){introAuto(dt);return}
- if(!INTRO.done&&TRA.ph==="idle"&&!driving&&!modal&&inCella(P.x,P.z)){introStart();introAuto(dt);return}
+ if(!INTRO.done&&TRA.ph==="idle"&&!driving&&!modal&&inCella(P.x,P.z)&&P.y<FL+1.2){/* nur unten in der Halle, nicht auf dem Dach */introStart();introAuto(dt);return}
  if(TRA.ph==="idle"){REACH=0;TRA.ro=0}if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
  driveStep(dt,driving?Math.max(-1,Math.min(1,F)):0,driving?Math.max(-1,Math.min(1,Rr)):0);
  $("tacho").hidden=!driving||!!modal;if(TOUCH)$("eBtn").style.bottom=driving?"190px":"";
