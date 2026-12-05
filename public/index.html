@@ -667,7 +667,7 @@ function figure(D,R0,col,mv,ph,t,ex={}){const fp=ex.fp||0,rc=ex.rc||0;if("fp"in 
   const th=C(pel,M.t(s*.1,-.02,0),M.rx(hipA));part(G.thigh,C(th,M.t(0,-.255,0)));
   const sh=C(th,M.t(0,-.43,0),M.rx(knee));part(G.shin,C(sh,M.t(0,-.24,0)));
   const ft=C(sh,M.t(0,-.44,0),M.rx(-(hipA+knee)));part(G.foot,C(ft,M.t(0,-.02,.06),M.rx(Math.PI/2)))}
- const ch=C(pel,M.t(0,.06,0),M.ry(-Math.sin(ph)*.2*mv),M.rx(.04*mv));part(G.torso,C(ch,M.t(0,.3,0),M.s(1,1,.72)));
+ const ch=C(pel,M.t(0,.06,0),M.ry(-Math.sin(ph)*.2*mv),M.rx(.04*mv+rc*.42));part(G.torso,C(ch,M.t(0,.3,0),M.s(1,1,.72)));
  part(G.neck,C(ch,M.t(0,.66,0)));const hd=C(ch,M.t(0,.86,0),M.rx(-.04*mv+Math.sin(t*1.1)*.02*(1-mv)));part(G.sph,C(hd,M.s(.4,.42,.4)));
  const arms=[];for(const s of[-1,1]){const sw=Math.sin(ph+(s>0?Math.PI:0))*mv;const ua=C(ch,M.t(s*.25,.53,0),M.rz(s*(.1+.42*fp-.08*rc)),M.rx(-sw*.55*(1-fp)+fp*(.38+Math.sin(t*2+s)*.05)-rc*1.15));part(G.uarm,C(ua,M.t(0,-.19,0)));arms.push(ua);
   const fa=C(ua,M.t(0,-.36,0),M.rx(-.25-Math.max(0,sw)*.4));part(G.farm,C(fa,M.t(0,-.17,0)));part(G.hand,C(fa,M.t(0,-.36,0)))}return{pel,ch,hd,arms}}
@@ -880,7 +880,7 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
  trunkDraw(D);
  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
- {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)+REACH*.3),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP,rc:REACH}:{fp:FP,rc:REACH});if(JET)jetpack(D,fg.ch,t,ins)}
+ {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP,rc:REACH}:{fp:FP,rc:REACH});if(JET)jetpack(D,fg.ch,t,ins)}
  {const fl0=floorAt(P.x,P.z,P.y),ha=Math.max(0,1-(P.y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(P.x,fl0+.03,P.z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1,a:ha})}return D}
 function drawO(o){gl.uniformMatrix4fv(U.uM,false,o.m);gl.uniformMatrix3fv(U.uN,false,o.nm||(o.nm=nmat(o.m)));gl.uniform3fv(U.uC,o.c);gl.uniform1f(U.uTex,o.tex?1:0);if(o.tex)gl.bindTexture(gl.TEXTURE_2D,o.tex);
  gl.uniform1f(U.uUnlit,o.unlit?1:0);gl.uniform1f(U.uA,o.a??1);gl.uniform1f(U.uIn,o.in?1:0);gl.uniform1f(U.uSh,o.sh||0);const g=o.g;
