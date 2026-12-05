@@ -414,7 +414,7 @@ addEventListener("keydown",e=>{if(INTRO.on){if(e.key===" ")e.preventDefault();re
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
  if(k==="z"&&started){if(!modal)show("listV");return}/* Z nur öffnen, schließen mit E */
  if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
-  if(modal==="padV"&&(/^[0-9]$/.test(k)||k==="backspace"||k==="enter")){e.preventDefault();padKey(k==="backspace"?"del":k==="enter"?"ok":k);return}
+  if(modal==="padV"){const dg=/^(Digit|Numpad)([0-9])$/.exec(e.code||""),d=dg?dg[2]:/^[0-9]$/.test(k)?k:null;if(d||k==="backspace"||k==="delete"||k==="enter"){e.preventDefault();padKey(d||(k==="enter"?"ok":"del"));return}}
   if(k==="e"&&started&&TRA.ph!=="idle"&&TRA.ph!=="show")return;
   if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"||modal==="cntV"){close();return}if(!modal&&near===-6){show("cntV");return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
  if(k==="f"&&started&&!modal&&!TOUCH&&!e.repeat){medStart();return}
