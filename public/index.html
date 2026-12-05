@@ -230,16 +230,16 @@ function trunkStop(){trunkOpen=false;if(tG&&actx){const g=tG.gain;g.cancelSchedu
 function tRender(){const pile=$("tPile");pile.innerHTML="";for(let k=TRUNK.length-1;k>=0;k--){const j=(tIdx+k)%TRUNK.length,id=TRUNK[j],c=document.createElement("div");c.className="tc";
   const[ox,oy]=TOFF[j];c.style.transform=`translate(${ox}px,${oy}px) rotate(${TROT[j]}deg)`;c.style.zIndex=TRUNK.length-k;c.innerHTML=`<img src="covers/${id}.jpg" alt="">`;pile.append(c);if(k===0)tDrag(c,j)}
  }
-let DRG=null,SWP=null,TCS={};
+let DRG=null,SWP=null,SWPS=[],TCS={};
 // Wischen (links oder rechts): oberstes Cover fliegt raus, nächstes Album spielt
-function tNext(dir=1){if(TRA.ph!=="show")return;const sid=TRUNK[tIdx];SWP={id:sid,dir:dir>0?1:-1,t0:performance.now(),from:TCS[sid]||null};DRG=null;tIdx=(tIdx+1)%TRUNK.length;tPlay(TRUNK[tIdx])}
+function tNext(dir=1){if(TRA.ph!=="show")return;const sid=TRUNK[tIdx];SWPS=SWPS.filter(w=>w.id!==sid);SWPS.push({id:sid,dir:dir>0?1:-1,t0:performance.now(),from:TCS[sid]||null});DRG=null;tIdx=(tIdx+1)%TRUNK.length;tPlay(TRUNK[tIdx])}
 const TDOM={};
 function tRender(){const pile=$("tPile");if(pile.childElementCount)return;for(const id of TRUNK){const c=document.createElement("div");c.className="tc3";c.innerHTML=`<img src="covers/${id}.jpg" alt="">`;c.style.display="none";pile.append(c);TDOM[id]=c}}
 {const V=$("trunkV");V.addEventListener("pointerdown",e=>{if(TRA.ph!=="show"||e.target.closest("button"))return;DRG={x0:e.clientX,y0:e.clientY,dx:0,dy:0,t0:performance.now()};try{V.setPointerCapture(e.pointerId)}catch(_){}});
  V.addEventListener("pointermove",e=>{if(!DRG)return;DRG.dx=e.clientX-DRG.x0;DRG.dy=e.clientY-DRG.y0});
  const up=()=>{if(!DRG)return;const dx=DRG.dx,v=Math.abs(dx)/Math.max(1,performance.now()-DRG.t0);DRG=null;if(Math.abs(dx)>90||(v>.6&&Math.abs(dx)>30))tNext(dx>0?1:-1)};
  V.addEventListener("pointerup",up);V.addEventListener("pointercancel",up)}
-function openTrunk(){if(TRA.ph!=="idle")return;TCS={};SWP=null;DRG=null;trunkOpen=true;TRA.ph="walk";TRA.wp=null;TRA.t0=performance.now();if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx])}
+function openTrunk(){if(TRA.ph!=="idle")return;TCS={};SWP=null;SWPS=[];DRG=null;trunkOpen=true;TRA.ph="walk";TRA.wp=null;TRA.t0=performance.now();if(master&&actx)master.gain.setTargetAtTime(0,actx.currentTime,.3);tPlay(TRUNK[tIdx])}
 $("tClose").onclick=()=>close();
 function show(v){if(modal==="trunkV"&&v!=="trunkV"){trunkStop();TRA.ph="back";TRA.t0=performance.now();$("trunkV").classList.remove("blur");for(const id in TDOM)TDOM[id].style.display="none"}for(const id of["intro","cardV","listV","trunkV","padV"])$(id).hidden=id!==v;modal=v;if(v){$("flyBtn").hidden=true;flyHold=false}if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
 function openAlbum(i){const a=ALBUMS[i],l=linkFor(a);$("cImg").src=coverOf(a);$("cImg").alt=a.title+" cover";$("cTitle").textContent=a.title;$("cMeta").textContent=a.meta;$("cDesc").textContent=a.desc;
@@ -772,20 +772,26 @@ function trunkDraw(D){if(!TRUNK_W)return;const now=performance.now(),el=(now-TRA
    if(k===0&&DRG)T=poseOff(T,DRG.dx*wpp,-DRG.dy*wpp*.3,-DRG.dx*wpp*.9,.02);
    let snap=false,zz=5-k;
    if(k===0&&DRG)snap=true;                                   // beim Ziehen direkt am Finger
-   if(SWP&&SWP.id===id){if(!SWP.from)SWP.from=TCS[id]||T;const e2=(now-SWP.t0)/1000;if(e2<.38){const q=1-Math.pow(1-e2/.38,2);T=poseOff(SWP.from,SWP.dir*1.25*q,.12*q,-SWP.dir*.7*q,.09);snap=true;zz=10}
-    else{SWP=null;snap=true}}                                 // danach sofort unten im Stapel, ohne Rückflug
+   const sw=SWPS.find(w=>w.id===id);
+   if(sw){if(!sw.from)sw.from=TCS[id]||T;const e2=(now-sw.t0)/1000;
+    if(e2<.36){const q=1-Math.pow(1-e2/.36,2);T=poseOff(sw.from,sw.dir*1.25*q,.12*q,-sw.dir*.7*q,.09);sw.out=T;snap=true;zz=10}      // oben drüber raus
+    else if(e2<.36+.55){T=poseLerp(sw.out||T,T,easeIO((e2-.36)/.55));snap=true;zz=0}                                                // hinter den Stapel zurück an die letzte Stelle
+    else{SWPS=SWPS.filter(w=>w!==sw);snap=true}}
    const cur=TCS[id]&&!snap?poseLerp(TCS[id],T,a):T;TCS[id]=cur;trHTML(id,cur,zz)}}
  if(!inView)TRA.lt=0;
  for(let k=5;k>=0;k--){const id=TRUNK[(tIdx+k)%6];if(inView)continue;
   if(fly!==null&&CAMV){const st=(dir>0?k:5-k)*.08,q=Math.max(0,Math.min(1,(fly-st)/.75)),A=trStart(k),B=dir<0&&TCS[id]?TCS[id]:trEnd(k);trCard(D,id,dir>0?A:B,dir>0?B:A,q,1,dir>0)}
   else{const A=trStart(k);trCard(D,id,A,A,0,0)}}}
 // Zielpunkt am Heck (Podest: x ±3.2, z -39.3…-36.2) und feste Kamera wie im Referenzbild
-const TR_P=[3.78,-37.0],TR_CAM=[.46,.36],TR_HIT=[[-3.68,-39.8],[3.68,-35.6]],TR_C=3.95,TR_ZF=-35.3;
+const TR_P=[3.78,-37.0],TR_CAM=[.46,.36],TR_HIT=[[-3.52,-39.62],[3.52,-35.88]],TR_C=3.95,TR_ZF=-35.3;
 function trSegHit(a,b){let t0=0,t1=1;for(let i=0;i<2;i++){const d=b[i]-a[i],mn=TR_HIT[0][i],mx=TR_HIT[1][i];if(Math.abs(d)<1e-6){if(a[i]<mn||a[i]>mx)return false}else{let u=(mn-a[i])/d,v=(mx-a[i])/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1)return false}}return true}
-function trPath(){const pts=[];let cur=[P.x,P.z];
- if(P.x<TR_HIT[0][0]&&P.z<TR_ZF){pts.push([-TR_C,TR_ZF]);cur=[-TR_C,TR_ZF]}   // links am Podest: erst vorne links herum
- if(trSegHit(cur,TR_P))pts.push([TR_C,TR_ZF]);                                 // würde das Podest schneiden: über die vordere rechte Ecke
- pts.push(TR_P);return pts}
+const TR_ZB=-40.0;
+function trPath(){// Knoten: Start, 4 Ecken um das Podest, Ziel – kürzester Weg ohne das Podest zu schneiden
+ let sx=P.x,sz=P.z;if(sx>TR_HIT[0][0]&&sx<TR_HIT[1][0]&&sz>TR_HIT[0][1]&&sz<TR_HIT[1][1]){const dl=sx-TR_HIT[0][0],dr=TR_HIT[1][0]-sx,db=sz-TR_HIT[0][1],df=TR_HIT[1][1]-sz,m=Math.min(dl,dr,db,df);if(m===dl)sx=TR_HIT[0][0]-.01;else if(m===dr)sx=TR_HIT[1][0]+.01;else if(m===db)sz=TR_HIT[0][1]-.01;else sz=TR_HIT[1][1]+.01}
+ const N=[[sx,sz],[-TR_C,TR_ZF],[TR_C,TR_ZF],[TR_C,TR_ZB],[-TR_C,TR_ZB],TR_P],n=N.length,dist=Array(n).fill(1e9),prev=Array(n).fill(-1),done=Array(n).fill(false);dist[0]=0;
+ for(let it=0;it<n;it++){let u=-1;for(let i=0;i<n;i++)if(!done[i]&&(u<0||dist[i]<dist[u]))u=i;if(u<0||dist[u]>=1e9)break;done[u]=true;
+  for(let v=0;v<n;v++){if(done[v]||trSegHit(N[u],N[v]))continue;const d=dist[u]+Math.hypot(N[v][0]-N[u][0],N[v][1]-N[u][1]);if(d<dist[v]){dist[v]=d;prev[v]=u}}}
+ if(prev[n-1]<0&&dist[n-1]>=1e9)return[TR_P];const path=[];for(let v=n-1;v>0;v=prev[v]){path.unshift(N[v]);if(prev[v]<0)break}return path}
 const angD=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
 function trunkAuto(dt){const k=Math.min(1,dt*3);cy+=angD(cy,TR_CAM[0])*k;cp+=(TR_CAM[1]-cp)*k;P.moving=false;
  P.y+=(floorAt(P.x,P.z,P.y)-P.y)*Math.min(1,dt*8);
