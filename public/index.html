@@ -576,6 +576,23 @@ let cdLast="";function drawCD(){let ms=Math.max(0,SEVEN_RELEASE-Date.now());cons
  gl.bindTexture(gl.TEXTURE_2D,cdT);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cdC);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}
 drawCD();
 for(let k=0;k<4;k++)add(G.quad,C(M.t(0,FL+5.125,CZ),M.ry(k*Math.PI/2),M.t(0,0,1.67),M.s(3.2,.8,1)),[1,1,1],{tex:cdT,unlit:1,vit:1});
+// Besucherzähler-Ständer (Eingangsbereich links, schaut Richtung Tür)
+{const VX=-6.2,VZ=-2.6,VR=Math.atan2(6.2,3.1),vc=document.createElement("canvas");vc.width=1024;vc.height=512;const vx=vc.getContext("2d"),vT=tex(vc);
+ const seg=(x0,y0,w,h,d,th)=>{for(const k of"abcdefg"){const[[ax,ay],[bx,by]]=SEG[k],on=DIG[d].includes(k);vx.strokeStyle=on?"#ff2d1a":"#2c0806";vx.shadowColor="#ff2d1a";vx.shadowBlur=on?18:0;
+  vx.lineWidth=th;vx.lineCap="round";vx.beginPath();const p=(u,v)=>[x0+u*w,y0+v*h/2],[x1,y1]=p(ax,ay),[x2,y2]=p(bx,by),dx=Math.sign(x2-x1)*th*.9,dy=Math.sign(y2-y1)*th*.9;vx.moveTo(x1+dx,y1+dy);vx.lineTo(x2-dx,y2-dy);vx.stroke()}vx.shadowBlur=0};
+ let last=-1;const draw=n=>{if(n===last)return;last=n;const x=vx;x.fillStyle="#0b0504";x.fillRect(0,0,1024,512);x.strokeStyle="#3a3a3a";x.lineWidth=12;x.strokeRect(6,6,1012,500);
+  x.textAlign="center";x.textBaseline="middle";x.font="700 62px Inter, sans-serif";x.fillStyle="#ff2d1a";x.shadowColor="#ff2d1a";x.shadowBlur=22;x.fillText("VISITORS SINCE LAUNCH :",512,104);x.shadowBlur=8;x.fillText("VISITORS SINCE LAUNCH :",512,104);x.shadowBlur=0;
+  const str=String(Math.max(0,n)).padStart(5,"0"),cw=Math.min(150,840/str.length),w=cw*.62;let px=512-(str.length*cw)/2+(cw-w)/2;for(const ch of str){seg(px,200,w,250,+ch,20);px+=cw}
+  gl.bindTexture(gl.TEXTURE_2D,vT);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,vc);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)};
+ draw(0);
+ add(G.box,B(VX-.3,VX+.3,FL,FL+.04,VZ-.3,VZ+.3),"#1b1b1d",IN);add(G.box,B(VX-.07,VX+.07,FL,FL+1.1,VZ-.07,VZ+.07),"#232326",IN);
+ const DW=C(M.t(VX,FL+1.42,VZ),M.ry(VR),M.rx(-.2));add(G.box,C(DW,M.s(1.24,.66,.08)),"#141414",IN);add(G.box,C(DW,M.t(0,-.36,-.02),M.s(.18,.12,.06)),"#232326",IN);
+ add(G.quad,C(DW,M.t(0,0,.0415),M.s(1.16,.58,1)),[1,1,1],{tex:vT,unlit:1});COL.push([VX-.32,VX+.32,VZ-.32,VZ+.32]);
+ /* Zählerstand vom Server: jedes Gerät zählt nur einmal */
+ const base=()=>{try{const q=new URLSearchParams(location.search).get("mp");if(q)return q.replace(/^ws/,"http")+"/mp"}catch(e){}return /(^|\.)pages\.dev$/.test(location.hostname)?"/mp":null};
+ const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&Number.isFinite(j.n))draw(j.n)}).catch(()=>{});
+ window.__visit=()=>{const b=base();if(!b)return;let id="";try{id=localStorage.getItem("flomado_vid")||"";if(!/^[a-z0-9]{12,32}$/.test(id)){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random())+Date.now()).replace(/[^a-z0-9]/g,"").slice(0,24);localStorage.setItem("flomado_vid",id)}}catch(e){}
+  get(b+"?visit="+id);setInterval(()=>get(b+"?count=1"),60000)}}
 // Countdown hängt an zwei Drähten von der Decke (beidseitig lesbar)
 
 const BL=SP.length/3;SP.push(0,H-1,-15.5);
@@ -979,7 +996,7 @@ function mpDraw(D,t){const now=performance.now();
   if(f&4)CAP.model(D,C(fg.hd,M.t(0,.07,0),M.rx(-.12)));
   if(b[9]>=0)medDrawAt(D,b[9]+(now-p.tb)/1000,x,y,z);
   const fl0=floorAt(x,z,y),ha=Math.max(0,1-(y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(x,fl0+.03,z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1,a:ha})}}
-function update(dt){if(!MP.tried&&started){MP.tried=true;if(!window.__mpOff)mpConnect()}if(INTRO.on){introAuto(dt);return}
+function update(dt){if(!MP.tried&&started){MP.tried=true;if(!window.__mpOff)mpConnect();try{window.__visit&&window.__visit()}catch(e){}}if(INTRO.on){introAuto(dt);return}
  if(MED.on){medStep(dt);return}
  if(!INTRO.done&&TRA.ph==="idle"&&!driving&&!modal&&inCella(P.x,P.z)&&P.y<FL+1.2){/* nur unten in der Halle, nicht auf dem Dach */introStart();introAuto(dt);return}
  if(TRA.ph==="idle"){REACH=0;TRA.ro=0}if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;

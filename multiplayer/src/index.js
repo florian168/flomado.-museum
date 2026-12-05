@@ -7,7 +7,26 @@ const MAX = 10, MAX_LEN = 200, MIN_GAP = 40; // ms zwischen Nachrichten pro Spie
 export class Lobby {
   constructor(state) { this.state = state; this.lastMsg = new Map(); }
 
+  // Besucherzähler: jedes Gerät zählt nur einmal (zufällige Geräte-ID aus dem Browser, keine IP-Adressen)
+  visits(id) {
+    const sql = this.state.storage.sql;
+    sql.exec("CREATE TABLE IF NOT EXISTS v(id TEXT PRIMARY KEY)");
+    sql.exec("CREATE TABLE IF NOT EXISTS c(k INTEGER PRIMARY KEY, n INTEGER)");
+    sql.exec("INSERT OR IGNORE INTO c VALUES(1,0)");
+    if (id) {
+      const cur = sql.exec("INSERT OR IGNORE INTO v VALUES(?)", id); cur.toArray();
+      if (cur.rowsWritten > 0) sql.exec("UPDATE c SET n=n+1 WHERE k=1");
+    }
+    return sql.exec("SELECT n FROM c WHERE k=1").one().n;
+  }
+
   async fetch(req) {
+    const url = new URL(req.url);
+    if (url.searchParams.has("visit") || url.searchParams.has("count")) {
+      const id = url.searchParams.get("visit") || "";
+      const n = this.visits(/^[a-z0-9]{12,32}$/.test(id) ? id : "");
+      return new Response(JSON.stringify({ n }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    }
     if (req.headers.get("Upgrade") !== "websocket") return new Response("flomado. museum multiplayer", { status: 200 });
     let room = 1;
     while (this.state.getWebSockets("r" + room).length >= MAX) room++;
