@@ -958,7 +958,7 @@ function mpConnect(){const u=mpUrl();if(!u||MP.ws)return;let ws,ok=false;try{ws=
  ws.onclose=()=>{MP.ws=null;MP.id=null;MP.peers.clear();MP.fails=ok?0:MP.fails+1;if(MP.fails<4)setTimeout(mpConnect,ok?2500:4000*MP.fails)};
  ws.onerror=()=>{try{ws.close()}catch(_){}}}
 setInterval(()=>{const now=performance.now();for(const[id,p]of MP.peers)if(now-p.seen>7000)MP.peers.delete(id);
- {const el=$("mpCount"),on=!!(MP.ws&&MP.ws.readyState===1&&MP.id);if(el.hidden===on)el.hidden=!on;if(on){const tx="players in lobby "+Math.min(10,MP.peers.size+1)+"/10";if(el.textContent!==tx)el.textContent=tx}}
+ {const el=$("mpCount"),on=!!(MP.ws&&MP.ws.readyState===1&&MP.id);if(el.hidden&&MP.tried)el.hidden=false;const tx=on?"players in lobby "+Math.min(10,MP.peers.size+1)+"/10":"offline lobby";if(el.textContent!==tx)el.textContent=tx}
  if(!MP.ws||MP.ws.readyState!==1||!MP.id)return;
  const fl=(JET?1:0)|(thrust?2:0)|(CAP.st===2?4:0)|(driving?8:0)|(inCella(P.x,P.z)&&P.y<H?16:0),me=MED.on?(now-MED.t0)/1000:-1;
  const a=[P.x,P.y,P.z,P.yaw,P.moving?1:0,P.ph%(Math.PI*2),FP,MED.k,fl,me,REACH].map(v=>Math.round(v*100)/100).join(",");
