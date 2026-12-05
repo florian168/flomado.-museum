@@ -224,11 +224,10 @@ function padDraw(text){const c=$("pScr"),x=c.getContext("2d");x.fillStyle="#0b04
 // Pieptöne: ein Synth-Klang (Rechteck durch Tiefpass), nur Tonhöhe/Muster unterschiedlich
 function beep(seq){if(!actx||!AOUT||!musicOn)return;let t=actx.currentTime+.01;for(const[fq,d,g]of seq){const o=actx.createOscillator(),lp=actx.createBiquadFilter(),v=actx.createGain();o.type="square";o.frequency.value=fq;lp.type="lowpass";lp.frequency.value=2600;
  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.09,t+.006);v.gain.setValueAtTime(.09,t+d-.02);v.gain.linearRampToValueAtTime(0,t+d);o.connect(lp);lp.connect(v);v.connect(AOUT);o.start(t);o.stop(t+d+.02);t+=d+(g||0)}}
-// Warmer Glocken-Akkord für die Cap: weiche Sinus/Dreieck-Töne, ausklingend, überlappend
-function chime(){if(!actx||!AOUT||!musicOn)return;const t0=actx.currentTime+.02,lp=actx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1700;lp.Q.value=.4;lp.connect(AOUT);
- [[261.6,0],[329.6,.11],[392,.22],[523.3,.33],[659.3,.5]].forEach(([fq,dt],i)=>{const t=t0+dt,len=i===4?2.2:1.5;
-  for(const[ty,mul,g]of[["sine",1,.085],["triangle",.5,.035],["sine",2,.012]]){const o=actx.createOscillator(),v=actx.createGain();o.type=ty;o.frequency.value=fq*mul;o.detune.value=(i%2?4:-4);
-   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.025);v.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(v);v.connect(lp);o.start(t);o.stop(t+len+.05)}})}
+// Cap-Jingle (audio/cap_jingle.mp3): Datei vorladen, beim Fund einmal abspielen
+const CAPJ={ab:fetch("audio/cap_jingle.mp3").then(r=>r.arrayBuffer()).catch(()=>null),buf:null};
+function chime(){if(!actx||!AOUT||!musicOn)return;const play=b=>{const n=actx.createBufferSource(),v=actx.createGain();n.buffer=b;v.gain.value=2;n.connect(v);v.connect(AOUT);n.start()};
+ if(CAPJ.buf){play(CAPJ.buf);return}CAPJ.ab.then(ab=>ab&&new Promise((ok,no)=>actx.decodeAudioData(ab.slice(0),ok,no))).then(b=>{if(b){CAPJ.buf=b;play(b)}}).catch(()=>{})}
 const BEEP={key:[[1320,.07]],del:[[740,.09]],ok:[[1100,.06,.05],[1100,.06,.05],[1100,.06,.12]],good:[[1046,.09,.03],[1318,.09,.03],[1760,.18]],bad:[[440,.16,.06],[330,.34]]};
 function padKey(k){if(padBusy)return;if(k==="del"){padIn=padIn.slice(0,-1);beep(BEEP.del)}else if(k==="ok"){padCheck();return}else if(padIn.length<8){padIn+=k;beep(BEEP.key)}padDraw(padIn?"•".repeat(padIn.length):"ADMIN")}
 function padCheck(){if(!padIn){beep(BEEP.del);return}padBusy=true;const ok=fnv("flomado.admin:"+padIn)===ADMIN_H;padIn="";beep(BEEP.ok);padDraw("• • •");setTimeout(()=>{beep(ok?BEEP.good:BEEP.bad);padDraw(ok?"GRANTED":"DENIED");
