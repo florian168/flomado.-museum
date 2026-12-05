@@ -137,7 +137,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 </head>
 <body class="pre">
 <canvas id="c" tabindex="0"></canvas>
-<div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button><button class="ghost" id="song" aria-label="Change song"><span class="ic">⇄</span><span class="tx"> Change song</span></button><button class="ghost" id="music" aria-pressed="true"><span>♪<span class="tx"> Sounds</span> on</span></button><button class="ghost" id="openList">Albums · L</button></div></div>
+<div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button><button class="ghost" id="song" aria-label="Change song"><span class="ic">⇄</span><span class="tx"> Change song</span></button><button class="ghost" id="music" aria-pressed="true"><span>♪<span class="tx"> Sounds</span> on</span></button><button class="ghost" id="openList">Albums · Z</button></div></div>
 <div class="help">WASD move · mouse look · E view album · Esc free cursor</div>
 <div class="prompt" id="prompt" hidden></div>
 <div class="joy" id="joy" hidden><div class="knob" id="knob"></div></div>
@@ -385,7 +385,7 @@ document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockEl
 const keys=new Set();let cy=0,cp=.04,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(pointer:coarse)").matches;
 addEventListener("keydown",e=>{if(INTRO.on){if(e.key===" ")e.preventDefault();return}const k=e.key.toLowerCase();
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
- if(k==="l"&&started){if(modal==="listV")close();else if(!modal)show("listV");return}
+ if(k==="z"&&started){if(modal==="listV")close();else if(!modal)show("listV");return}
  if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
   if(k==="e"&&started&&TRA.ph!=="idle"&&TRA.ph!=="show")return;
   if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"){close();return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
