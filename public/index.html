@@ -83,6 +83,9 @@ body.pcnote #intro .intro{opacity:0;pointer-events:none}
 .tPile{position:relative;width:min(52vh,72vw,420px);aspect-ratio:1}
 .tBlur{position:absolute;inset:0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(6,7,10,.35);opacity:0;transition:opacity .35s ease;pointer-events:none}
 .trunk.blur .tBlur{opacity:1}
+.cntV{position:fixed;inset:0;bottom:calc(0px - var(--gb));z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(6,7,10,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:cntIn .35s ease}
+.cntV canvas{position:static;inset:auto;display:block;width:min(64vw,calc((100vh - 220px)*2),660px);height:auto;aspect-ratio:2/1;border:clamp(8px,1.6vw,16px) solid #141414;border-radius:10px;box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 40px rgba(255,45,26,.12);background:#0b0504}
+@keyframes cntIn{from{opacity:0}to{opacity:1}}.cntV[hidden]{display:none}
 .trunk .tClose,.trunk .tHint{z-index:3}
 .tPile3{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tPile3 .tc3{position:absolute;left:0;top:0;box-sizing:border-box;background:#141414;will-change:transform;box-shadow:0 10px 28px rgba(0,0,0,.45)}
@@ -176,6 +179,11 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 <div class="pDev"><canvas id="pScr" width="600" height="160"></canvas><div class="pKeys" id="pKeys"></div></div>
 </div>
 
+<div class="pad cntV" id="cntV" hidden>
+<button class="ghost tClose" id="cntClose">Close</button>
+<canvas id="cntScr" width="1024" height="512" aria-label="visitors since launch"></canvas>
+</div>
+
 <div class="trunk" id="trunkV" hidden>
 <button class="ghost tClose" id="tClose">Close</button>
 <div class="tBlur" id="tBlur"></div><div class="tPile3" id="tPile"></div>
@@ -242,7 +250,8 @@ function padCheck(){if(!padIn){beep(BEEP.del);return}padBusy=true;const ok=fnv("
  setTimeout(()=>{padBusy=false;JET=true;close();toast(TOUCH?"jetpack equipped · hold FLY to fly":"jetpack equipped · hold SPACE to fly",10000)},1100)},560)}
 function openPad(){padIn="";padBusy=false;padDraw("ADMIN");show("padV")}
 {const K=$("pKeys");for(const k of["1","2","3","4","5","6","7","8","9","del","","ok"]){const b=document.createElement("button");if(!k){b.className="sp";b.tabIndex=-1}else{b.textContent=k==="del"?"⌫":k==="ok"?"⏎":k;b.setAttribute("aria-label",k==="del"?"delete":k==="ok"?"enter":k);b.onclick=()=>padKey(k)}K.append(b)}}
-$("pClose").onclick=()=>close();
+$("pClose").onclick=()=>close();$("cntClose").onclick=()=>close();
+function cntPaint(){const c=window.__cnt;if(!c)return;const x=$("cntScr").getContext("2d");x.drawImage(c.c,0,0,1024,512)}setInterval(()=>{if(modal==="cntV")cntPaint()},1000);
 {const fb=$("flyBtn"),on=e=>{e.preventDefault();flyHold=true},off=()=>{flyHold=false};fb.addEventListener("pointerdown",on);for(const ev of["pointerup","pointercancel","pointerleave"])fb.addEventListener(ev,off);fb.addEventListener("contextmenu",e=>e.preventDefault())}
 // ===== Kofferraum des Museums-Audi =====
 // Songs im Kofferraum: audio/trunk/<id>.mp3 (nur hier verwendet, nirgends sonst im Museum)
@@ -287,7 +296,7 @@ function trunkCancel(){if(TRA.ph==="walk"){TRA.ph="idle";TRA.wp=null;trunkStop()
 $("tCancel").onclick=()=>trunkCancel();
 function openTrunk(){if(TRA.ph!=="idle")return;TCS={};SWP=null;SWPS=[];DRG=null;trunkOpen=true;TRA.ph="walk";TRA.wp=null;TRA.t0=performance.now();tUnlock()}
 $("tClose").onclick=()=>close();
-function show(v){if(modal==="trunkV"&&v!=="trunkV"){trunkStop();TRA.ph="back";TRA.t0=performance.now();$("trunkV").classList.remove("blur");for(const id in TDOM)TDOM[id].style.display="none"}for(const id of["intro","cardV","listV","trunkV","padV"])$(id).hidden=id!==v;modal=v;if(v){$("flyBtn").hidden=true;flyHold=false}if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
+function show(v){if(modal==="trunkV"&&v!=="trunkV"){trunkStop();TRA.ph="back";TRA.t0=performance.now();$("trunkV").classList.remove("blur");for(const id in TDOM)TDOM[id].style.display="none"}for(const id of["intro","cardV","listV","trunkV","padV","cntV"])$(id).hidden=id!==v;if(v==="cntV")cntPaint();modal=v;if(v){$("flyBtn").hidden=true;flyHold=false}if(v&&document.pointerLockElement)document.exitPointerLock();keys.clear()}
 function openAlbum(i){const a=ALBUMS[i],l=linkFor(a);$("cImg").src=coverOf(a);$("cImg").alt=a.title+" cover";$("cTitle").textContent=a.title;$("cMeta").textContent=a.meta;$("cDesc").textContent=a.desc;
  const ol=$("cTracks");ol.innerHTML="";(a.tracks||[]).forEach(t=>{const li=document.createElement("li");li.textContent=t;ol.append(li)});ol.hidden=!a.tracks;
  const lk=$("cLink");if(a.na){lk.removeAttribute("href");lk.textContent="Not available";lk.classList.add("na");lk.setAttribute("aria-disabled","true")}else{lk.href=l.h;lk.textContent=l.t;lk.classList.remove("na");lk.removeAttribute("aria-disabled")}show("cardV")}
@@ -313,7 +322,7 @@ const fit=()=>{const k=document.querySelector(".intro .kicker"),h=$("ttlH");if(!
   const mx=Math.min(innerWidth*.84,760),cw=Math.max(h.getBoundingClientRect().width,k.getBoundingClientRect().width);if(cw>mx){const f=mx/cw;h.style.fontSize=(parseFloat(h.style.fontSize)*f).toFixed(2)+"px";k.style.fontSize=(parseFloat(k.style.fontSize)*f).toFixed(2)+"px"}
   k.style.fontSize=(parseFloat(getComputedStyle(k).fontSize)*.58).toFixed(2)+"px";fitIntroH()};// Kicker bewusst kleiner als flomado.
  fit();addEventListener("resize",fit);if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",fit)}setTimeout(fit,600);setTimeout(fit,2000)}
-$("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)";$("tClose").textContent="Close (E)";$("pClose").textContent="Close (E)";$("tCancel").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
+$("cClose").onclick=close;if(!matchMedia("(pointer:coarse)").matches){$("cClose").textContent="Close (E)";$("lClose").textContent="Close (E)";$("tClose").textContent="Close (E)";$("cntClose").textContent="Close (E)";$("pClose").textContent="Close (E)";$("tCancel").textContent="Close (E)"}$("lClose").onclick=close;$("openList").onclick=()=>{fromList=false;show("listV")};
 // ===== Musik =====
 // PLATZHALTER: Die Jazzmusik wird live im Browser erzeugt und ist nur übergangsweise drin.
 // Eigene Jazzmusik: Datei (mp3) neben index.html legen und hier eintragen, z. B. "music/jazz.mp3".
@@ -403,7 +412,7 @@ addEventListener("keydown",e=>{if(INTRO.on){if(e.key===" ")e.preventDefault();re
  if(k==="z"&&started){if(!modal)show("listV");return}/* Z nur öffnen, schließen mit E */
  if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
   if(k==="e"&&started&&TRA.ph!=="idle"&&TRA.ph!=="show")return;
-  if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"){close();return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
+  if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"||modal==="cntV"){close();return}if(!modal&&near===-6){show("cntV");return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;openAlbum(near)}return}
  if(k==="f"&&started&&!modal&&!TOUCH&&!e.repeat){medStart();return}
  if(!modal){keys.add(k);if(k.startsWith("arrow")||k===" ")e.preventDefault()}});
 addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
@@ -589,7 +598,7 @@ for(let k=0;k<4;k++)add(G.quad,C(M.t(0,FL+5.125,CZ),M.ry(k*Math.PI/2),M.t(0,0,1.
  draw(0);
  add(G.box,B(VX-.3,VX+.3,FL,FL+.04,VZ-.3,VZ+.3),"#1b1b1d",IN);add(G.box,B(VX-.07,VX+.07,FL,FL+1.1,VZ-.07,VZ+.07),"#232326",IN);
  const DW=C(M.t(VX,FL+1.42,VZ),M.ry(VR),M.rx(-.2));add(G.box,C(DW,M.s(1.24,.66,.08)),"#141414",IN);add(G.box,C(DW,M.t(0,-.36,-.02),M.s(.18,.12,.06)),"#232326",IN);
- add(G.quad,C(DW,M.t(0,0,.0415),M.s(1.16,.58,1)),[1,1,1],{tex:vT,unlit:1});COL.push([VX-.32,VX+.32,VZ-.32,VZ+.32]);
+ add(G.quad,C(DW,M.t(0,0,.0415),M.s(1.16,.58,1)),[1,1,1],{tex:vT,unlit:1});COL.push([VX-.32,VX+.32,VZ-.32,VZ+.32]);window.__cnt={x:VX,z:VZ,c:vc};
  /* Zählerstand vom Server: jedes Gerät zählt nur einmal */
  const base=()=>{try{const q=new URLSearchParams(location.search).get("mp");if(q)return q.replace(/^ws/,"http")+"/mp"}catch(e){}return /(^|\.)pages\.dev$/.test(location.hostname)?"/mp":null};
  const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&Number.isFinite(j.n))draw(j.n)}).catch(()=>{});
@@ -980,7 +989,7 @@ function mpConnect(){const u=mpUrl();if(!u||MP.ws)return;let ws,ok=false;try{ws=
    const now=performance.now();let p=MP.peers.get(id);if(!p){p={b:a,tb:now};MP.peers.set(id,p)}else{p.b=a;p.tb=now}p.seen=now}};
  ws.onclose=()=>{MP.ws=null;MP.id=null;MP.peers.clear();MP.fails=ok?0:MP.fails+1;if(MP.fails<4)setTimeout(mpConnect,ok?2500:4000*MP.fails)};
  ws.onerror=()=>{try{ws.close()}catch(_){}}}
-setInterval(()=>{const now=performance.now();for(const[id,p]of MP.peers)if(now-p.seen>7000)MP.peers.delete(id);
+setInterval(()=>{const now=performance.now();for(const[id,p]of MP.peers)if(now-p.seen>45000)MP.peers.delete(id);/* Abmelden kommt vom Server (L), das hier ist nur die Notbremse */
  {const el=$("mpCount"),on=!!(MP.ws&&MP.ws.readyState===1&&MP.id);if(el.hidden&&MP.tried)el.hidden=false;const tx=on?"players in lobby "+Math.min(10,MP.peers.size+1)+"/10":window.__mpOff?"offline lobby":"no connection";if(el.textContent!==tx)el.textContent=tx}
  if(!MP.ws||MP.ws.readyState!==1||!MP.id)return;
  const fl=(JET?1:0)|(thrust?2:0)|(CAP.st===2?4:0)|(driving?8:0)|(inCella(P.x,P.z)&&P.y<H?16:0),me=MED.on?(now-MED.t0)/1000:-1;
@@ -1039,9 +1048,10 @@ function update(dt){ltStep();if(!MP.tried&&started){MP.tried=true;if(!window.__m
  {const dx=P.x-CAR.x,dz=P.z-CAR.z,fw=dx*Math.sin(CAR.h)+dz*Math.cos(CAR.h),lt=-dx*Math.cos(CAR.h)+dz*Math.sin(CAR.h);if(Math.abs(fw)<3.3&&Math.abs(lt)<2.1&&Math.hypot(CAR.vx,CAR.vz)<3)near=-3}
  {const dT=Math.hypot(P.x,P.z+37.75);if(dT<4.4&&inCella(P.x,P.z)&&TRA.ph==="idle"&&(near===-1||(near>=0&&dT<best)))near=-4}
  if(!inCella(P.x,P.z)&&P.x<-16.5&&P.x>-18.8&&Math.abs(P.z+4.2)<1.5&&P.y<FL+.6)near=-5;
+ {const cc=window.__cnt;if(cc&&inCella(P.x,P.z)&&Math.hypot(P.x-cc.x,P.z-cc.z)<2.2&&(near===-1||near>=0&&Math.hypot(P.x-cc.x,P.z-cc.z)<best))near=-6}
  if(P.y>gh(P.x,P.z)+1.2)near=-1;/* in der Luft oder auf dem Dach: keine Interaktion */
- const pe=$("prompt");if(TOUCH)$("eBtn").textContent=near===-3?"Drive":near===-2?"Press":near===-4?"Open":near===-5?"Enter":"View";if(near===-3&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("drive the Oldie 100")}else if(near===-2&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("mysterious red button")}else if(near===-4&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("open the trunk")}else if(near===-5&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("admin panel")}else if(near>=0&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append(ALBUMS[near].title)}else pe.hidden=true;
- $("eBtn").hidden=!(TOUCH&&(near>=0||near===-2||near===-3||near===-4||near===-5)&&!modal)}
+ const pe=$("prompt");if(TOUCH)$("eBtn").textContent=near===-3?"Drive":near===-2?"Press":near===-4?"Open":near===-5?"Enter":near===-6?"View":"View";if(near===-3&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("drive the Oldie 100")}else if(near===-2&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("mysterious red button")}else if(near===-4&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("open the trunk")}else if(near===-5&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("admin panel")}else if(near===-6&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("visitor count")}else if(near>=0&&!modal){pe.hidden=false;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append(ALBUMS[near].title)}else pe.hidden=true;
+ $("eBtn").hidden=!(TOUCH&&(near>=0||near===-2||near===-3||near===-4||near===-5||near===-6)&&!modal)}
 function camera(){const MD=driving?13:7,T=[P.x,P.y+(driving?1.3:1.55),P.z],dir=[Math.sin(cy)*Math.cos(cp),Math.sin(cp),Math.cos(cy)*Math.cos(cp)];let want=MD;
  for(let d=.3;d<=MD;d+=.15){const q=T.map((v,i)=>v+dir[i]*d);let hit=(inCella(q[0],q[2])&&q[1]>H-.7&&P.y<H)||(P.y>H&&inFoot(q[0],q[2])&&q[1]<ROOF_Y(q[0])+.2);
   for(const b of CAM)if(q[0]>b[0]-.2&&q[0]<b[1]+.2&&q[1]>b[2]-.2&&q[1]<b[3]+.2&&q[2]>b[4]-.2&&q[2]<b[5]+.2){hit=true;break}
@@ -1126,7 +1136,7 @@ if(TOUCH){$("joy").hidden=false;document.querySelector(".help").hidden=true;$("o
  jb.addEventListener("pointermove",mv);const end=e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;kn.style.transform=""};jb.addEventListener("pointerup",end);jb.addEventListener("pointercancel",end);
  let lid=null,lx=0,ly=0;cv.addEventListener("pointerdown",e=>{lid=e.pointerId;lx=e.clientX;ly=e.clientY});
  cv.addEventListener("pointermove",e=>{if(e.pointerId!==lid||modal)return;cy-=(e.clientX-lx)*.006;cp=Math.min(1.05,Math.max(-.15,cp+(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY});
- cv.addEventListener("pointerup",()=>lid=null);$("eBtn").onclick=()=>{if(near===-5&&!driving){openPad()}else if(near===-4&&!driving){openTrunk()}else if(driving||near===-3){carAct()}else if(near===-2){trig()}else if(near>=0){fromList=false;openAlbum(near)}}}
+ cv.addEventListener("pointerup",()=>lid=null);$("eBtn").onclick=()=>{if(near===-6&&!driving){show("cntV")}else if(near===-5&&!driving){openPad()}else if(near===-4&&!driving){openTrunk()}else if(driving||near===-3){carAct()}else if(near===-2){trig()}else if(near>=0){fromList=false;openAlbum(near)}}}
 }
 }
 </script>
