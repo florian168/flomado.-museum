@@ -74,7 +74,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-of
 .trunk.blur .tBlur{opacity:1}
 .trunk .tClose,.trunk .tHint{z-index:3}
 .tPile3{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.tPile3 .tc3{position:absolute;left:0;top:0;box-sizing:border-box;background:#dcd7cd;will-change:transform;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.tPile3 .tc3{position:absolute;left:0;top:0;box-sizing:border-box;background:#141414;will-change:transform;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 .tPile3 .tc3 img{position:absolute;inset:1.6%;width:96.8%;height:96.8%;object-fit:cover;filter:brightness(.92);display:block}
 .tPile .tc{position:absolute;inset:0;background:#f3efe6;padding:3.2%;box-shadow:0 14px 34px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;will-change:transform;cursor:grab}
 .tPile .tc img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
@@ -748,7 +748,7 @@ function bez(A,B,s,up){const P1=up?[A[0],Math.max(A[1]+1.1,ROOFTOP+.6),A[2]]:[A[
  return[0,1,2].map(i=>u*u*u*A[i]+3*u*u*s*P1[i]+3*u*s*s*P2[i]+s*s*s*B[i])}
 function trCard(D,id,A,B,k01,arc,up=true){const s=easeIO(k01);let p=arc?bez(A.p,B.p,s,up):v3(A.p,B.p,s);
  const Y=nrm(v3(A.Y,B.Y,s));let X=v3(A.X,B.X,s);const dd=dot(X,Y);X=nrm([X[0]-Y[0]*dd,X[1]-Y[1]*dd,X[2]-Y[2]*dd]);const Z=crs(X,Y),W=basis(X,Y,Z,p);
- D.push({g:G.box,m:C(W,M.s(.32,.008,.32)),c:hex("#e9e4da"),in:1});D.push({g:G.quad,m:C(W,M.t(0,.0045,0),M.rx(-Math.PI/2),M.s(.31,.31,1)),c:[.92,.92,.92],tex:trTex(id),unlit:1})}
+ D.push({g:G.box,m:C(W,M.s(.32,.008,.32)),c:hex("#141414"),in:1});D.push({g:G.quad,m:C(W,M.t(0,.0045,0),M.rx(-Math.PI/2),M.s(.31,.31,1)),c:[.92,.92,.92],tex:trTex(id),unlit:1})}
 function poseOff(T,dx,dy,rot,dz){const e=CAMV.e,f=nrm([CAMV.T[0]-e[0],CAMV.T[1]-e[1],CAMV.T[2]-e[2]]),r=nrm(crs(f,[0,1,0])),u=crs(r,f),Zv=crs(T.X,T.Y),c=Math.cos(rot),sn=Math.sin(rot);
  return{p:[0,1,2].map(i=>T.p[i]+r[i]*dx+u[i]*dy-f[i]*dz),X:nrm([0,1,2].map(i=>T.X[i]*c+Zv[i]*sn)),Y:T.Y}}
 function poseLerp(A,B,a){const Y=nrm(v3(A.Y,B.Y,a));let X=v3(A.X,B.X,a);const d=dot(X,Y);X=nrm([X[0]-Y[0]*d,X[1]-Y[1]*d,X[2]-Y[2]*d]);return{p:v3(A.p,B.p,a),X,Y}}
