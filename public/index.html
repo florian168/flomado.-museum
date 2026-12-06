@@ -1023,11 +1023,15 @@ function mpConnect(){const u=mpUrl();if(!u||MP.ws)return;let ws,ok=false;try{ws=
  ws.onerror=()=>{try{ws.close()}catch(_){}}}
 setInterval(()=>{const now=performance.now();for(const[id,p]of MP.peers)if(now-p.seen>45000)MP.peers.delete(id);/* Abmelden kommt vom Server (L), das hier ist nur die Notbremse */
  {const el=$("mpCount"),on=!!(MP.ws&&MP.ws.readyState===1&&MP.id);if(el.hidden&&MP.tried)el.hidden=false;const tx=on?"players in lobby "+Math.min(10,MP.peers.size+1)+"/10":window.__mpOff?"offline lobby":"no connection";if(el.textContent!==tx)el.textContent=tx}
- if(!MP.ws||MP.ws.readyState!==1||!MP.id)return;
+ mpSend(now)},100);
+function mpSend(now){const ws=MP.ws;if(!ws||ws.readyState!==1||!MP.id)return;if(now-(MP.sT||0)<95)return;MP.sT=now;
+ /* noch nicht raus? dann nichts nachschieben – später nur die neueste Position */
+ if(ws.bufferedAmount>0){if(!MP.stuck)MP.stuck=now;else if(now-MP.stuck>5000){MP.stuck=0;try{ws.close()}catch(_){}}return}MP.stuck=0;
  const fl=(JET?1:0)|(thrust?2:0)|(CAP.st===2?4:0)|(driving?8:0)|(inCella(P.x,P.z)&&P.y<H?16:0)|(HAT.on?32:0),me=MED.on?(now-MED.t0)/1000:-1;
  const a=[P.x,P.y,P.z,P.yaw,P.moving?1:0,P.ph%(Math.PI*2),FP,MED.k,fl,me,REACH].map(v=>Math.round(v*100)/100).join(",");
- if(a===MP.last&&now-MP.lastT<2000)return;MP.last=a;MP.lastT=now;try{MP.ws.send(a)}catch(_){}},100);
-function mpDraw(D,t){const now=performance.now();
+ if(a===MP.last&&now-MP.lastT<2000)return;MP.last=a;MP.lastT=now;try{ws.send(a)}catch(_){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){MP.last="";MP.sT=0;mpSend(performance.now())}});
+function mpDraw(D,t){const now=performance.now();mpSend(now);
  for(const p of MP.peers.values()){const b=p.b;if(!p.r)p.r=b.slice();const r=p.r,k=1-Math.exp(-Math.min(.1,(now-(p.lt||now))/1000)*12);p.lt=now;
   for(const i of[0,1,2,6,7,10])r[i]+=(b[i]-r[i])*k;
   let dy=b[3]-r[3];dy=Math.atan2(Math.sin(dy),Math.cos(dy));r[3]+=dy*k;
