@@ -33,7 +33,8 @@ canvas{position:fixed;top:0;left:0;width:100%;height:calc(100% + var(--gb));disp
 .brand{font:700 17px Cinzel,serif;letter-spacing:.04em;background:rgba(255,255,255,.85);border-radius:99px;padding:10px 16px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
 .hud button{pointer-events:auto}
 .hud .brand,.hud button{white-space:nowrap;flex-shrink:0}
-@media(max-width:600px){#song .tx,#music .tx{display:none}#song{padding-left:13px;padding-right:13px}}
+@media(max-width:600px){#song .tx,#music .tx{display:none}#song{padding-left:13px;padding-right:13px}
+.homeBtn{display:inline-flex;align-items:center;gap:8px}.homeBtn svg{flex-shrink:0;margin-top:-1px}}
 @media(max-width:600px){.hud{gap:8px}.hud .brand{font-size:13px;padding:8px 12px}.hud button{font-size:13px;padding:8px 12px;min-height:38px;gap:5px}#fs{font-size:0;gap:0;padding:8px 11px}#fs::before{content:"⛶";font-size:17px}}
 button,.btn{font:600 15px Inter,sans-serif;border:0;border-radius:99px;padding:11px 18px;min-height:44px;cursor:pointer;background:#141414;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 button.ghost{background:rgba(255,255,255,.85);color:#141414;box-shadow:0 2px 12px rgba(0,0,0,.08)}
@@ -146,7 +147,7 @@ body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.
 </head>
 <body class="pre">
 <canvas id="c" tabindex="0"></canvas>
-<div class="hud"><div class="brand">flomado. museum</div><div style="display:flex;gap:8px"><button class="ghost" id="song" aria-label="Change song"><span class="ic">⇄</span><span class="tx"> Change song</span></button><button class="ghost" id="music" aria-pressed="true"><span>♪<span class="tx"> Sounds</span> on</span></button><button class="ghost" id="openList">Albums · Z</button><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button></div></div>
+<div class="hud"><button class="ghost homeBtn" id="homeBtn" aria-label="Homepage"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M2.5 11.2 12 3l9.5 8.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.6V21h4.6v-5.6h3.8V21h4.6V10.6L12 5z" fill="currentColor"/></svg><span>Homepage</span></button><div style="display:flex;gap:8px"><button class="ghost" id="song" aria-label="Change song"><span class="ic">⇄</span><span class="tx"> Change song</span></button><button class="ghost" id="music" aria-pressed="true"><span>♪<span class="tx"> Sounds</span> on</span></button><button class="ghost" id="openList">Albums · Z</button><button class="ghost" id="fs" hidden aria-label="Fullscreen">⛶</button></div></div>
 <div class="launchClock" id="launchClock" hidden><small id="lcL">doors open at 17:07</small><span id="lcT">01:07:00</span></div>
 <div class="bday" id="bday" hidden></div>
 <div class="mpCount" id="mpCount" hidden>players in lobby 1/10</div>
@@ -356,11 +357,12 @@ function startMusic(){
  else OUT.connect(actx.destination);
  const fadeOut=()=>{IOSEL&&IOSEL.pause();if(IOS)try{actx.suspend()}catch(e){}try{const t=actx.currentTime;OUT.gain.cancelScheduledValues(0);OUT.gain.value=0;OUT.gain.setValueAtTime(0,t);master&&(master.gain.cancelScheduledValues(0),master.gain.value=0);setTimeout(()=>{if(document.hidden)try{actx.suspend()}catch(e){}},300)}catch(e){}};
  const fadeIn=()=>{if(!musicOn)return;try{actx.resume().then(()=>{IOSEL&&IOSEL.play().catch(()=>{});const t=actx.currentTime;OUT.gain.cancelScheduledValues(0);OUT.gain.setValueAtTime(0,t);OUT.gain.linearRampToValueAtTime(1,t+.5);master&&master.gain.setTargetAtTime(musicGain(),t,.4)})}catch(e){}};
- const unlock=()=>{if(!musicOn||document.hidden)return;try{if(actx.state!=="running")actx.resume();if(IOSEL&&IOSEL.paused)IOSEL.play().catch(()=>{});const t=actx.currentTime;if(OUT.gain.value<.5){OUT.gain.cancelScheduledValues(0);OUT.gain.setValueAtTime(OUT.gain.value,t);OUT.gain.linearRampToValueAtTime(1,t+.4)}master&&master.gain.setTargetAtTime(musicGain(),t,.4)}catch(e){}};
+ window.__aMute=fadeOut;window.__aUnmute=fadeIn;
+ const unlock=()=>{if(!musicOn||document.hidden||window.__homeOpen)return;try{if(actx.state!=="running")actx.resume();if(IOSEL&&IOSEL.paused)IOSEL.play().catch(()=>{});const t=actx.currentTime;if(OUT.gain.value<.5){OUT.gain.cancelScheduledValues(0);OUT.gain.setValueAtTime(OUT.gain.value,t);OUT.gain.linearRampToValueAtTime(1,t+.4)}master&&master.gain.setTargetAtTime(musicGain(),t,.4)}catch(e){}};
  for(const ev of["touchend","pointerup","keydown"])addEventListener(ev,unlock,{passive:true,capture:true});
  document.addEventListener("fullscreenchange",()=>setTimeout(unlock,50));document.addEventListener("webkitfullscreenchange",()=>setTimeout(unlock,50));
  try{actx.resume()}catch(e){}
- addEventListener("pagehide",fadeOut);addEventListener("beforeunload",fadeOut);document.addEventListener("freeze",fadeOut);addEventListener("blur",()=>{if(document.hidden)fadeOut()});document.addEventListener("visibilitychange",()=>document.hidden?fadeOut():fadeIn());
+ addEventListener("pagehide",fadeOut);addEventListener("beforeunload",fadeOut);document.addEventListener("freeze",fadeOut);addEventListener("blur",()=>{if(document.hidden)fadeOut()});document.addEventListener("visibilitychange",()=>document.hidden?fadeOut():(window.__homeOpen||fadeIn()));
  master=actx.createGain();master.gain.value=0;const lp=actx.createBiquadFilter();lp.frequency.value=5200;master.connect(OUT);lp.connect(OUT);
  if(MUSIC_URL)fetch(MUSIC_URL).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(buf=>{if(jIdx!==0)return;const n=actx.createBufferSource(),g=actx.createGain();n.buffer=buf;n.loop=true;const o=loopFix(n,buf,TD.jazz);n.connect(g);g.connect(master);n.start(0,o);jz={g,stop:()=>{try{n.stop()}catch(e){}}}}).catch(()=>{});
  const rv=actx.createConvolver(),L=actx.sampleRate*2.2,ir=actx.createBuffer(2,L,actx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
@@ -406,6 +408,10 @@ function startMusic(){
    if(cyc%3!==2){let bt=0;for(const[m,d]of MEL[k]){if(m)sax(m+(Math.random()<.12?2:0),t+(bt+.5)*B,d*B*.95,.05);bt+=d}}});cyc++};
  const tick=()=>{while(cStart<actx.currentTime+1.5){cycle(cStart);cStart+=32*B}};if(!MUSIC_URL){setInterval(tick,250);tick()}
  musicGain=()=>musicOn&&ambState===true&&!trunkOpen&&!window.__capDuck?(INTRO.on?.13:.4):0;master.gain.setTargetAtTime(musicGain(),actx.currentTime,.8)}
+$("homeBtn").onclick=()=>{if(!started||modal)return;window.__homeOpen=true;keys.clear();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}try{window.__aMute&&window.__aMute()}catch(e){}document.body.classList.add("pre");show("intro");setTimeout(()=>window.fitIntroH&&fitIntroH(),30)};
+$("startBtns").addEventListener("click",e=>{if(!window.__homeOpen)return;const b=e.target.closest("button");if(!b)return;e.stopPropagation();e.preventDefault();
+ const wantOff=b.id==="enterOff";if(wantOff!==!!window.__mpOff&&window.__mpSet)window.__mpSet(wantOff);
+ window.__homeOpen=false;document.body.classList.remove("pre");show(null);try{window.__aUnmute&&window.__aUnmute()}catch(e){}cv.focus();if(!TOUCH)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}},true);
 $("enter").onclick=()=>{document.body.classList.remove("pre");startMusic();started=true;show(null);cv.focus();try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 cv.addEventListener("click",()=>{if(!modal&&!document.pointerLockElement){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}});
 document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===cv});
@@ -1005,13 +1011,14 @@ function medDrawAt(D,el,PX,PY,PZ){const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),a=sm((el
 const MP={ws:null,id:null,peers:new Map(),fails:0,last:"",lastT:0,tried:false};
 function mpUrl(){try{const q=new URLSearchParams(location.search).get("mp");if(q)return q}catch(e){}
  return /(^|\.)pages\.dev$/.test(location.hostname)?(location.protocol==="https:"?"wss://":"ws://")+location.host+"/mp":null}
+window.__mpSet=off=>{window.__mpOff=off;if(off){const w=MP.ws;MP.ws=null;MP.id=null;MP.peers.clear();if(w)try{w.close()}catch(_){}}else{MP.fails=0;MP.tried=true;mpConnect()}};
 function mpConnect(){const u=mpUrl();if(!u||MP.ws)return;let ws,ok=false;try{ws=new WebSocket(u)}catch(e){return}MP.ws=ws;
  ws.onmessage=e=>{const d=String(e.data),c=d[0];
   if(c==="W"){ok=true;MP.fails=0;MP.id=d.split("|")[1];MP.last="";return}
   if(c==="L"){MP.peers.delete(d.slice(2));return}
   if(c==="S"){const i=d.indexOf("|",2),id=d.slice(2,i),a=d.slice(i+1).split(",").map(Number);if(a.length<11||!a.every(Number.isFinite))return;
    const now=performance.now();let p=MP.peers.get(id);if(!p){p={b:a,tb:now};MP.peers.set(id,p)}else{p.b=a;p.tb=now}p.seen=now}};
- ws.onclose=()=>{MP.ws=null;MP.id=null;MP.peers.clear();MP.fails=ok?0:MP.fails+1;if(MP.fails<4)setTimeout(mpConnect,ok?2500:4000*MP.fails)};
+ ws.onclose=()=>{if(MP.ws!==ws)return;MP.ws=null;MP.id=null;MP.peers.clear();MP.fails=ok?0:MP.fails+1;if(MP.fails<4&&!window.__mpOff)setTimeout(mpConnect,ok?2500:4000*MP.fails)};
  ws.onerror=()=>{try{ws.close()}catch(_){}}}
 setInterval(()=>{const now=performance.now();for(const[id,p]of MP.peers)if(now-p.seen>45000)MP.peers.delete(id);/* Abmelden kommt vom Server (L), das hier ist nur die Notbremse */
  {const el=$("mpCount"),on=!!(MP.ws&&MP.ws.readyState===1&&MP.id);if(el.hidden&&MP.tried)el.hidden=false;const tx=on?"players in lobby "+Math.min(10,MP.peers.size+1)+"/10":window.__mpOff?"offline lobby":"no connection";if(el.textContent!==tx)el.textContent=tx}
