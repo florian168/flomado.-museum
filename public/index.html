@@ -866,7 +866,7 @@ const BDJ={ab:fetch("audio/bday_jingle.mp3").then(r=>r.arrayBuffer()).catch(()=>
 function bdayJingle(){if(!actx||!AOUT||!musicOn)return;const play=b=>{const n=actx.createBufferSource(),v=actx.createGain();n.buffer=b;v.gain.value=1;n.connect(v);v.connect(AOUT);n.start();
   window.__capDuck=true;if(master)master.gain.setTargetAtTime(0,actx.currentTime,.22);clearTimeout(BDJ.tm);BDJ.tm=setTimeout(()=>{window.__capDuck=false;if(master)master.gain.setTargetAtTime(musicGain(),actx.currentTime,.9)},Math.max(500,(Math.min(b.duration,9.8)-.4)*1000))};
  if(BDJ.buf){play(BDJ.buf);return}BDJ.ab.then(ab=>ab&&new Promise((ok,no)=>actx.decodeAudioData(ab.slice(0),ok,no))).then(b=>{if(b){BDJ.buf=b;play(b)}}).catch(()=>{})}
-window.__hat=()=>{HAT.on=true;HAT.t0=performance.now();bdayMsg();try{bdayJingle()}catch(e){}};
+window.__hat=()=>{if(CAP.st===2)CAP.st=0;/* Hut ersetzt die Cap, die schwebt wieder auf dem Dach */HAT.on=true;HAT.t0=performance.now();bdayMsg();try{bdayJingle()}catch(e){}};
 function capFloatPos(t){return[0,ROOF_Y(0)+2.5+Math.sin(t*1.3)*.12,-20]}
 function capFloatYaw(t){return Math.sin(t*.55)*1.9}
 function capDraw(D,t,hd,ins){
@@ -882,7 +882,7 @@ function capDraw(D,t,hd,ins){
  if(CAP.st===1){const u=Math.min(1,(t-CAP.t0)/1.05),e=u<.5?2*u*u:1-(-2*u+2)**2/2,p1=[Wh[12],Wh[13],Wh[14]],p0=CAP.p0;
   const p=[p0[0]+(p1[0]-p0[0])*e,p0[1]+(p1[1]-p0[1])*e+Math.sin(Math.PI*u)*1.1,p0[2]+(p1[2]-p0[2])*e],sc=3+(1-3)*e,yw=CAP.y0+(P.yaw-CAP.y0)*e+Math.PI*4*e;
   CAP.model(D,C(M.t(...p),M.ry(yw),M.rx(-.12*e),M.s(sc,sc,sc),M.t(0,-.1*(1-e),0)));
-  if(u>=1){CAP.st=2;toast("Congrats, you found the secret cap.",4000)}return}
+  if(u>=1){CAP.st=2;HAT.on=false;/* Cap ersetzt den Geburtstagshut */toast("Congrats, you found the secret cap.",4000)}return}
  CAP.model(D,Wh)}
 function jetpack(D,ch,t,ins){const ex=ins?{in:1}:{},p=(g,m,c,o={})=>D.push({g,m:C(ch,m),c:typeof c==="string"?hex(c):c,...ex,...o});
  p(G.box,C(M.t(0,.34,-.17),M.s(.3,.36,.05)),"#2b2e33",{sh:.4});
@@ -1126,7 +1126,7 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?CAR.st:0),M.rx(CAR.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
   D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  if(ltT()>=LT.CLOSE&&ltE()<12){const k=ltDoor(),q=k<.5?2*k*k:1-(-2*k+2)**2/2,off=q*2.75;if(off<2.7)for(const sd of[-1,1]){const x0=sd<0?-2.6-off:0+off,x1=sd<0?0-off:2.6+off;D.push({g:G.box,m:B(x0,x1,FL,5.6,-.08,.08),c:hex("#050506"),unlit:1});D.push({g:G.box,m:B(sd<0?x1-.03:x0,sd<0?x1:x0+.03,FL+.1,5.5,-.1,.1),c:hex("#151517"),unlit:1})}}  mpDraw(D,t);  if(driving)capDraw(D,t,null,false);  trunkDraw(D);  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
- {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP,rc:REACH,md:MED.k}:{fp:FP,rc:REACH,md:MED.k});if(JET)jetpack(D,fg.ch,t,ins);if(HAT.on&&CAP.st===2)hatDraw(D,fg.hd);else capDraw(D,t,fg.hd,ins);if(HAT.on&&CAP.st!==2)hatDraw(D,fg.hd);medDraw(D,t)}
+ {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob,P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP,rc:REACH,md:MED.k}:{fp:FP,rc:REACH,md:MED.k});if(JET)jetpack(D,fg.ch,t,ins);capDraw(D,t,fg.hd,ins);if(HAT.on)hatDraw(D,fg.hd);medDraw(D,t)}
  {const fl0=floorAt(P.x,P.z,P.y),ha=Math.max(0,1-(P.y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(P.x,fl0+.03,P.z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1,a:ha})}return D}
 function drawO(o){gl.uniformMatrix4fv(U.uM,false,o.m);gl.uniformMatrix3fv(U.uN,false,o.nm||(o.nm=nmat(o.m)));gl.uniform3fv(U.uC,o.upx!==undefined&&ltT()>=LT.CLOSE&&ltE()<12?o.c.map(v=>v*(.015+.985*ltUpX(o.upx))):o.frz&&ltT()>=LT.CLOSE&&ltE()<12?o.c.map(v=>v*(.08+.92*ltFrz())):o.c);gl.uniform1f(U.uTex,o.tex?1:0);if(o.tex)gl.bindTexture(gl.TEXTURE_2D,o.tex);
  gl.uniform1f(U.uUnlit,o.unlit?1:0);gl.uniform1f(U.uA,o.a??1);gl.uniform1f(U.uIn,o.in?1:0);gl.uniform1f(U.uSh,o.sh||0);const g=o.g;
