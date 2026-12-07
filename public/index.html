@@ -613,7 +613,11 @@ for(let k=0;k<4;k++)add(G.quad,C(M.t(0,FL+5.125,CZ),M.ry(k*Math.PI/2),M.t(0,0,1.
  const base=()=>{try{const q=new URLSearchParams(location.search).get("mp");if(q)return q.replace(/^ws/,"http")+"/mp"}catch(e){}return /(^|\.)pages\.dev$/.test(location.hostname)?"/mp":null};
  const get=u=>fetch(u,{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&Number.isFinite(j.n))draw(j.n)}).catch(()=>{});
  window.__visit=()=>{const b=base();if(!b)return;let id="";try{id=localStorage.getItem("flomado_vid")||"";if(!/^[a-z0-9]{12,32}$/.test(id)){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random())+Date.now()).replace(/[^a-z0-9]/g,"").slice(0,24);localStorage.setItem("flomado_vid",id)}}catch(e){}
-  get(b+"?visit="+id);setInterval(()=>get(b+"?visit="+id),60000)/* jede Minute: zählt nach dem Reset auch wartende Spieler wieder, aber jedes Gerät nur einmal */}}
+  /* Besuch melden (Gerätetyp, online/offline, Dauer über regelmäßige Meldungen) – keine IP, kein Name */
+  const sid=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-6),
+   dev=(()=>{const t=matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform);if(!t)return"computer";return Math.min(screen.width,screen.height)>=600?"tablet":"phone"})(),
+   q=()=>b+"?visit="+id+"&s="+sid+"&d="+dev+"&m="+(window.__mpOff?"offline":"online");
+  get(q());setInterval(()=>{if(!document.hidden)get(q())},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)get(q())})}}
 // Countdown hängt an zwei Drähten von der Decke (beidseitig lesbar)
 
 const BL=SP.length/3;SP.push(0,H-1,-15.5);
