@@ -1190,7 +1190,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   .casUI{position:fixed;left:50%;bottom:calc(var(--sab) + 12px - var(--gb));transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px)}
   .casUI .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   .casUI button:disabled{opacity:.4;filter:grayscale(1);cursor:default}
-  .casUI .st{background:rgba(10,11,14,.82);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.02em;text-align:center;white-space:nowrap}.casUI .st.big{font-size:42px;font-weight:600;padding:10px 30px}
+  .casUI .st{background:rgba(10,11,14,.82);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.02em;text-align:center;white-space:nowrap}.casUI .st.big{font-size:28px;font-weight:600;padding:9px 24px}
   .casUI .chip{width:46px;height:46px;min-height:46px;padding:0;justify-content:center;border-radius:50%;font:700 13px Inter,sans-serif;color:#fff;border:3px dashed rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.35)}
   .casUI .chip.on{outline:3px solid #fff;outline-offset:2px}
   .rlB{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;background:#0f4a2e;padding:6px;border-radius:12px;border:2px solid #c9a14a;width:min(620px,94vw)}
@@ -1203,7 +1203,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   @keyframes rlIn{from{opacity:0;transform:translate(-50%,-50%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
   @media(max-height:460px){.rlRes{top:36%;gap:6px}.rlRes .num{width:80px;height:80px;font-size:38px;border-width:4px}.rlRes .txt{font-size:15px}}
   body.casModal .casUI,body.casModal .rlRes,body.casModal .leaveTxt,body.casModal .balTxt{display:none!important}
-  @media(max-height:460px){.rlB div{padding:3px 0;font-size:10px}.casUI{gap:5px}.casUI .chip{width:38px;height:38px;min-height:38px;font-size:11px}.casUI button{min-height:36px;padding:7px 13px;font-size:13px}.casUI .st{padding:6px 12px;font-size:12px}.casUI .st.big{font-size:30px;padding:8px 22px}}`;document.head.append(css);
+  @media(max-height:460px){.rlB div{padding:3px 0;font-size:10px}.casUI{gap:5px}.casUI .chip{width:38px;height:38px;min-height:38px;font-size:11px}.casUI button{min-height:36px;padding:7px 13px;font-size:13px}.casUI .st{padding:6px 12px;font-size:12px}.casUI .st.big{font-size:24px;padding:7px 18px}}`;document.head.append(css);
   const balEl=document.createElement("div");balEl.className="balTxt";document.body.append(balEl);
   const setBal=v=>{bal=Math.max(0,Math.round(v));balEl.textContent="balance: "+bal+" $";try{localStorage.setItem("flomado_bal",String(bal))}catch(e){}};setBal(bal);
   const ui=document.createElement("div");ui.className="casUI";ui.hidden=true;document.body.append(ui);
