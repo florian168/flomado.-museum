@@ -243,16 +243,107 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   for(const[dx,dz,c]of[[-.15,0,"#eee"],[.1,.08,"#111"],[.2,-.06,"#eee"]])o(G.cyl,C(M.t(T[0]+dx,FY+.47,T[2]+dz),M.s(.05,.12,.05)),c);
   const sx=X(9.35),sz=Z(13.55);o(G.cyl,C(M.t(sx,FY+.3,sz),M.s(.45,.6,.45)),"#3a1a0c");o(G.cyl,C(M.t(sx,FY+.8,sz),M.s(.06,.4,.06)),BRASS);o(G.cone,C(M.t(sx,FY+1.1,sz),M.s(.42,.3,.42)),"#ffe2b0",{unlit:1});LIGHTS.add([sx,FY+1.05,sz],[1,.8,.5],.9)}
  {const x=X(15.2),z=Z(12.3);o(G.cyl,segM([x,3.5,z],[x,CEIL,z],.015),BRASS);o(G.cyl,C(M.t(x,3.45,z),M.s(.55,.05,.55)),BRASS);for(let k=0;k<6;k++){const a=k*Math.PI/3;o(G.sph,C(M.t(x+Math.cos(a)*.26,3.52,z+Math.sin(a)*.26),M.s(.07,.1,.07)),"#ffe8b8",{unlit:1});LIGHTS.add([x+Math.cos(a)*.26,3.52,z+Math.sin(a)*.26],[1,.85,.55],.28)}}
+ // ===== flomado. clothing & co – kleiner Laden rechts vom Casino (Plan 5 × 6 m, Eingang zur Straße) =====
+ // Plan: p = von links (0…5), q = von hinten (0…6)  →  Welt x = 11,5 − p, z = 43,5 − q. Eigene Liste, eigene Lichter.
+ const SHOP=(()=>{const X0=6.5,X1=11.5,Z0=37.5,Z1=43.5,SF=.12,H=3.2,FH=5.05,EXT={ext:1};
+  const L=[],so=(g,m,c,ex={})=>L.push({g,m,c:col(c),...ex}),sb=(x0,x1,y0,y1,z0,z1,c,ex)=>so(G.box,B(x0,x1,y0,y1,z0,z1),c,ex);
+  const solid=(x0,x1,z0,z1,top)=>{COL0.push([x0,x1,z0,z1,top]);CAM0.push([x0,x1,0,top,z0,z1])};
+  const DARK="#1d1e21",WHITE="#efeee9",OAK="#b98f5e",BLK="#141414";
+  const LOGO=tex("shop/logo.png"),SIGN=tex("shop/sign.png");
+  const oakT=cvT(512,512,(x,w,h)=>{const r=R(33);for(let i=0;i<8;i++){const g=r()*22|0;x.fillStyle=`rgb(${196+g},${158+g},${112+g})`;x.fillRect(i*64,0,64,h);x.fillStyle="rgba(70,40,10,.35)";x.fillRect(i*64,0,1.5,h);const cut=r()*h;x.fillRect(i*64,cut,64,1.5)}woodLines(x,w,h,r,.12)});
+  const secT=(a,b)=>cvT(512,128,(x,w,h)=>{x.fillStyle="#f7f6f2";x.fillRect(0,0,w,h);x.fillStyle="#111";x.font="800 58px Inter, Arial, sans-serif";x.textBaseline="middle";x.fillText(a,28,h/2+2);x.font="600 46px Inter, Arial, sans-serif";x.textAlign="right";x.fillStyle="#e2600d";x.fillText(b,w-28,h/2+2)});
+  /* Waren (Farben für Modelle; Figur-Farben im Spiel) */
+  const WARE=[["T-shirt","black",20,0,"#141416",10.42,39.3],["T-shirt","white",20,0,"#f2f2ee",10.42,40.3],["T-shirt","orange",20,0,"#f26a12",10.42,41.3],
+   ["jeans","bright blue",55,1,"#4f86d6",7.58,40.0],["jeans","dark blue",55,1,"#1c2a52",7.58,41.0],["jeans","black",55,1,"#151518",7.58,42.0],
+   ["sneakers","white",130,2,"#f4f4f0",9.0,42.55],["sneakers","black",130,2,"#101012",7.75,42.55]].map(([type,cn,p,slot,c,x,z])=>({type,cn,p,slot,hc:c,x,z}));
+  // --- Boden, Sockel, Weg ---
+  sb(X0-.05,X1+.05,0,SF-.02,Z0-.05,Z1+.05,"#2a2b2e",EXT);solid(X0,X1,Z0,Z1,SF);
+  so(boxW(X0+.15,X1-.15,SF-.02,SF,Z0+.15,Z1-.15,1.3,1.3),M.I(),[1,1,1],{tex:oakT});
+  sb(8.75,10.25,0,.02,29.4,Z0-.05,"#6f6a63",EXT);sb(9.1,9.9,SF,SF+.012,Z0+.2,Z0+.75,"#2b2b2b");/* Weg zur Tür, Fußmatte */
+  // --- Wände: außen dunkel (Außenlicht), innen weiß ---
+  const wallZ=(x0,x1,z0,z1,y0,y1,inner)=>{sb(x0,x1,y0,y1,z0,z1,DARK,EXT);if(inner)sb(...inner,WHITE)};
+  wallZ(X0,X1,Z1-.15,Z1,0,H+.35,[X0+.15,X1-.15,SF,H,Z1-.16,Z1-.15]);solid(X0,X1,Z1-.15,Z1,3.6);
+  wallZ(X1-.15,X1,Z0,Z1,0,H+.35,[X1-.16,X1-.15,SF,H,Z0+.15,Z1-.15]);solid(X1-.15,X1,Z0,Z1,3.6);
+  wallZ(X0,X0+.15,Z0,Z1,0,H+.35,[X0+.15,X0+.16,SF,H,Z0+.15,Z1-.15]);solid(X0,X0+.15,Z0,Z1,3.6);
+  wallZ(10.0,X1,Z0,Z0+.15,0,H+.35,[10.05,X1-.15,SF,H,Z0+.15,Z0+.16]);solid(10.0,X1,Z0,Z0+.15,3.6);
+  sb(9.0,10.0,2.45,H+.35,Z0,Z0+.15,DARK,EXT);sb(9.0,10.0,2.45,H,Z0+.15,Z0+.16,WHITE);for(const x of[9.0,10.0])sb(x-.05,x+.05,SF,2.45,Z0-.01,Z0+.16,BLK,EXT);
+  sb(X0,9.0,0,.35,Z0,Z0+.15,DARK,EXT);sb(X0,9.0,2.75,H+.35,Z0,Z0+.15,DARK,EXT);sb(X0+.15,8.95,2.75,H,Z0+.15,Z0+.16,WHITE);solid(X0,9.05,Z0,Z0+.15,3.6);
+  for(const x of[X0+.04,7.75,8.95])sb(x-.04,x+.04,.35,2.75,Z0-.01,Z0+.16,BLK,EXT);sb(X0,9.0,.33,.37,Z0-.02,Z0+.16,BLK,EXT);sb(X0,9.0,2.73,2.77,Z0-.02,Z0+.16,BLK,EXT);
+  sb(X0+.08,8.92,.37,2.73,Z0+.06,Z0+.08,[.72,.84,.92],{tr:1,a:.14,unlit:1,...EXT});
+  /* offene Glastür (Angel links in der Öffnung, nach innen aufgeschwungen) */
+  {const hx=9.97,z0=Z0+.16,z1=Z0+.98;sb(hx-.03,hx+.03,SF,SF+.1,z0,z1,BLK);sb(hx-.03,hx+.03,2.32,2.42,z0,z1,BLK);sb(hx-.03,hx+.03,SF,2.42,z1-.07,z1,BLK);sb(hx-.03,hx+.03,SF,2.42,z0,z0+.05,BLK);
+   so(G.cyl,segM([hx-.07,.8,z1-.16],[hx-.07,1.5,z1-.16],.012),"#c9c9c9");sb(hx-.01,hx+.01,SF+.1,2.32,z0+.05,z1-.07,[.72,.84,.92],{tr:1,a:.16,unlit:1});solid(hx-.06,hx+.06,z0,z1,2.42)}
+  // --- Fassade mit großem leuchtendem Schriftzug ---
+  sb(X0-.1,X1+.1,2.75,FH,Z0-.14,Z0,"#0e0f11",EXT);sb(X0-.1,X1+.1,FH-.06,FH,Z0-.2,Z0+.02,BLK,EXT);
+  so(G.quad,C(M.t(9.0,3.92,Z0-.146),M.ry(Math.PI),M.s(4.4,2.2,1)),[1,1,1],{tex:SIGN,unlit:1,tr:1,...EXT});
+  LIGHTS0.add([9.0,3.95,Z0-.5],[.85,.9,1],1.25);
+  // --- Dach / Decke, Schienenstrahler ---
+  sb(X0-.05,X1+.05,H,H+.35,Z0,Z1,"#2a2b2e",EXT);sb(X0+.15,X1-.15,H-.012,H,Z0+.15,Z1-.15,"#f4f3ef");
+  for(const zr of[39.0,41.6]){sb(7.0,11.0,H-.05,H-.02,zr-.02,zr+.02,BLK);for(const x of[7.5,8.5,9.5,10.5]){so(G.cyl,C(M.t(x,H-.16,zr),M.rx(.4),M.s(.08,.18,.08)),BLK);so(G.cyl,C(M.t(x,H-.25,zr+.04),M.rx(.4),M.s(.06,.01,.06)),"#fff1d0",{unlit:1})}}
+  // --- Lager (hinten links) mit geschlossener Tür ---
+  sb(10.0,10.12,SF,H,42.0,Z1-.15,WHITE);solid(10.0,10.12,42.0,Z1,H);
+  sb(10.0,10.35,SF,H,41.95,42.07,WHITE);sb(11.15,X1-.15,SF,H,41.95,42.07,WHITE);sb(10.35,11.15,2.25,H,41.95,42.07,WHITE);solid(10.0,X1,41.95,42.07,H);
+  sb(10.37,11.13,SF,2.23,41.98,42.05,"#f7f6f2");for(const[y0,y1]of[[1.3,2.1],[SF+.15,1.15]])sb(10.47,11.03,y0,y1,41.968,41.98,"#e7e5df");
+  so(G.sph,C(M.t(11.02,1.1,41.955),M.s(.05,.05,.05)),"#b9b4aa");
+  so(G.quad,C(M.t(10.75,1.98,41.962),M.ry(Math.PI),M.s(.42,.1,1)),[1,1,1],{tex:cvT(256,64,(x,w,h)=>{x.fillStyle="#fff";x.fillRect(0,0,w,h);x.fillStyle="#222";x.font="700 30px Inter, Arial";x.textAlign="center";x.textBaseline="middle";x.fillText("STOCKROOM",w/2,h/2+1)})});
+  // --- T-Shirts (linke Wand) ---
+  const tee=(x,z,c,face,front)=>{const s=face;sb(x-.012,x+.012,1.2,1.82,z-.24,z+.24,c);for(const q of[-1,1])so(G.box,C(M.t(x,1.7,z+q*.31),M.rx(-q*.55),M.s(.024,.16,.2)),c);
+   sb(x-.004,x+.004,1.8,1.835,z-.22,z+.22,"#5a3a22");so(G.cyl,segM([x,1.835,z],[x,1.93,z],.005),"#999");
+   if(front)so(G.quad,C(M.t(x+s*.0135,1.63,z),M.ry(s*Math.PI/2),M.s(.3,.075,1)),c==="#f2f2ee"?[.05,.05,.06]:[1,1,1],{tex:LOGO,tr:1})};
+  sb(10.95,11.35,.88,.92,38.8,41.8,OAK);for(const z of[38.9,41.7])sb(11.25,11.35,.6,.88,z-.02,z+.02,BLK);
+  WARE.slice(0,3).forEach(w=>{so(G.cyl,segM([11.35,1.93,w.z],[10.88,1.93,w.z],.012),BLK);[11.24,11.12,11.0].forEach((x,i)=>tee(x,w.z,w.hc,-1,i===2));
+   for(let k=0;k<5;k++)sb(11.0,11.3,.92+k*.055,.92+k*.055+.05,w.z-.17,w.z+.17,w.hc)});
+  so(G.quad,C(M.t(11.34,2.45,40.3),M.ry(-Math.PI/2),M.s(1.3,.325,1)),[1,1,1],{tex:secT("T-SHIRTS","20 $")});solid(10.9,X1,38.85,41.8,2.0);
+  // --- Jeans (rechte Wand) ---
+  const jeans=(x,z,c)=>{sb(x-.014,x+.014,1.72,1.88,z-.2,z+.2,c);sb(x-.014,x+.014,.9,1.72,z-.2,z-.015,c);sb(x-.014,x+.014,.9,1.72,z+.015,z+.2,c);
+   sb(x-.016,x+.016,1.86,1.89,z-.2,z+.2,"#2a2a2a");so(G.cyl,segM([x,1.89,z],[x,1.98,z],.005),"#999")};
+  sb(6.65,7.05,.34,.38,39.6,42.4,OAK);for(const z of[39.7,42.3])sb(6.65,6.75,.12,.34,z-.02,z+.02,BLK);
+  WARE.slice(3,6).forEach(w=>{so(G.cyl,segM([6.65,1.98,w.z],[7.12,1.98,w.z],.012),BLK);[6.76,6.88,7.0].forEach(x=>jeans(x,w.z,w.hc));
+   for(let k=0;k<4;k++)sb(6.7,7.0,.38+k*.06,.38+k*.06+.055,w.z-.18,w.z+.18,w.hc)});
+  so(G.quad,C(M.t(6.66,2.45,41.0),M.ry(Math.PI/2),M.s(1.3,.325,1)),[1,1,1],{tex:secT("JEANS","55 $")});solid(X0,7.12,39.55,42.45,2.0);
+  // --- Sneaker-Regal (Rückwand) ---
+  const shoe=(x,y,z,c,sole)=>{sb(x-.045,x+.045,y,y+.035,z-.15,z+.13,sole);sb(x-.043,x+.043,y+.035,y+.1,z-.08,z+.12,c);sb(x-.043,x+.043,y+.1,y+.15,z+.03,z+.12,c);
+   so(G.sph,C(M.t(x,y+.05,z-.09),M.s(.086,.08,.13)),c);sb(x-.046,x+.046,y+.05,y+.065,z-.05,z+.08,c==="#f4f4f0"?"#cfcfcf":"#e8e8e8")};
+  for(const y of[.75,1.2,1.65]){sb(7.0,9.7,y-.03,y,43.0,Z1-.15,OAK);for(const x of[7.05,9.65])sb(x-.02,x+.02,y-.12,y-.03,43.25,Z1-.15,BLK);
+   for(const[cx,w]of[[9.05,WARE[6]],[7.65,WARE[7]]])for(const o of[-.42,0,.42])for(const s of[-1,1])shoe(cx+o+s*.055,y,43.17,w.hc,w.slot===2&&w.cn==="white"?"#f7f7f3":"#0b0b0c")}
+  so(G.quad,C(M.t(8.35,2.3,Z1-.16),M.ry(Math.PI),M.s(1.4,.35,1)),[1,1,1],{tex:secT("SNEAKERS","130 $")});solid(6.95,9.75,43.0,Z1,2.0);
+  // --- Spiegel, Pflanzen ---
+  so(G.cyl,C(M.t(9.985,1.3,42.75),M.rz(Math.PI/2),M.s(1.3,.03,.62)),"#b08a3e");so(G.cyl,C(M.t(9.968,1.3,42.75),M.rz(Math.PI/2),M.s(1.2,.012,.53)),[.78,.83,.88]);
+  const plant=(x,z,s)=>{so(G.cyl,C(M.t(x,SF+.18*s,z),M.s(.3*s,.36*s,.3*s)),"#e6e2da");const r=R(Math.round(x*10+z));for(let i=0;i<9;i++){const a=r()*6.28,d=r()*.13*s;so(SPL,C(M.t(x+Math.cos(a)*d,SF+(.45+r()*.45)*s,z+Math.sin(a)*d),M.s(.2*s,.16*s,.2*s)),i%2?"#2f5a2a":"#3d7034")}COL0.push([x-.17,x+.17,z-.17,z+.17,1.2])};
+  plant(10.25,41.7,1);plant(6.88,38.62,.9);
+  // --- Sitzecke vorne links ---
+  sb(10.2,11.3,SF,SF+.012,37.72,38.82,"#c8b48c");
+  {const m=C(M.t(10.85,SF,38.25),M.ry(-1.05)),p=(mm,c)=>so(G.box,C(m,mm),c);p(C(M.t(0,.42,0),M.s(.62,.13,.6)),"#ece6da");p(C(M.t(0,.75,-.27),M.rx(-.12),M.s(.62,.55,.1)),"#ece6da");
+   for(const s of[-1,1]){p(C(M.t(s*.33,.58,0),M.s(.06,.06,.58)),"#8a6a45");for(const q of[-1,1])p(C(M.t(s*.27,.18,q*.24),M.s(.04,.36,.04)),"#8a6a45")}}
+  so(G.cyl,C(M.t(10.42,SF+.5,38.62),M.s(.36,.03,.36)),OAK);so(G.cyl,C(M.t(10.42,SF+.25,38.62),M.s(.04,.5,.04)),BLK);
+  so(G.cyl,C(M.t(10.42,SF+.6,38.62),M.s(.1,.14,.1)),"#e6e2da");so(SPL,C(M.t(10.42,SF+.74,38.62),M.s(.2,.14,.2)),"#3d7034");COL0.push([10.2,11.35,37.7,38.85,.95]);
+  // --- Mitteltisch mit gefalteter Ware ---
+  sb(8.6,9.8,.86,.9,40.2,41.2,OAK);sb(8.7,9.7,.38,.42,40.3,41.1,OAK);for(const x of[8.66,9.74])for(const z of[40.26,41.14])sb(x-.025,x+.025,SF,.86,z-.025,z+.025,BLK);
+  [["#f2f2ee",8.78],["#141416",9.08],["#f26a12",9.38],["#1c2a52",9.64]].forEach(([c,x])=>{for(let k=0;k<4;k++)sb(x-.11,x+.11,.9+k*.05,.9+k*.05+.046,40.55,40.85,c)});
+  [["#4f86d6",8.85],["#151518",9.2]].forEach(([c,x])=>{for(let k=0;k<3;k++)sb(x-.14,x+.14,.42+k*.06,.42+k*.06+.055,40.5,40.9,c)});shoe(9.5,.42,40.7,"#f4f4f0","#f7f7f3");shoe(9.61,.42,40.7,"#f4f4f0","#f7f7f3");
+  solid(8.6,9.8,40.2,41.2,.95);
+  // --- Kasse ---
+  sb(7.95,8.55,SF,1.0,38.55,39.65,OAK);sb(7.92,8.58,1.0,1.04,38.52,39.68,"#1a1a1a");
+  sb(8.3,8.36,1.04,1.12,38.95,39.1,BLK);sb(8.24,8.28,1.12,1.42,38.8,39.25,BLK);so(G.quad,C(M.t(8.235,1.27,39.025),M.ry(-Math.PI/2),M.s(.41,.26,1)),"#9cc1f0",{unlit:1});
+  sb(8.05,8.2,1.04,1.07,39.3,39.45,"#2a2a2a");sb(8.3,8.5,1.04,1.32,39.35,39.55,"#c89a62");so(G.quad,C(M.t(8.505,1.2,39.45),M.ry(Math.PI/2),M.s(.17,.045,1)),[.1,.1,.1],{tex:LOGO,tr:1});
+  solid(7.92,8.58,38.52,39.68,1.05);COL0.push([7.12,7.62,38.85,39.4,2]);
+  // --- Schaufenster mit 3 Puppen ---
+  sb(X0+.15,8.95,SF,SF+.15,Z0+.16,38.35,"#f4f3ef");COL0.push([X0,9.0,Z0,38.35,SF+.15]);for(const x of[8.45,7.7,6.95])COL0.push([x-.22,x+.22,37.75,38.2,2]);
+  CARBOX0.push([X0-.3,X1+.3,Z0-.3,Z1+.3]);
+  return{L,WARE,LOGO,SF,shopIn:(x,z)=>x>X0&&x<X1&&z>Z0&&z<Z1,inside:(x,z)=>x>X0+.15&&x<X1-.15&&z>Z0+.15&&z<Z1-.15,
+   LTS:[[7.5,2.85,39.0,.5],[9.0,2.85,39.0,.5],[10.5,2.85,39.0,.45],[7.5,2.85,41.6,.5],[9.0,2.85,41.6,.5],[10.5,2.85,41.0,.45],[7.8,2.6,38.0,.75],[10.7,2.7,42.7,.2],[8.35,2.6,42.9,.45],[11.0,2.4,38.3,.3]]}})();
  // Lichter (xyz + Stärke): 0…9 innen, 10…15 außen. Kein Licht mehr in der Raummitte.
  const LT=[[X(5.6),2.9,Z(1.65),1.4],[X(10.1),2.8,Z(1.45),1.2],[X(14.55),2.9,Z(1.0),1.3],[X(3.3),2.5,Z(8),1.0],[X(3.3),2.5,Z(11.2),1.0],[X(9.35),1.5,Z(13.55),.8],[X(15.4),2.8,Z(7.6),.7],[X(15.2),3.3,Z(12.3),.9],[0,-50,0,0],[X(.6),2.4,Z(9.6),.9],
   [DC,3.55,33.1,1.6],[28.55,2.75,33.5,.55],[26.15,2.75,33.5,.55],[23.85,2.75,33.5,.55],[21.5,2.75,33.5,.55],[19.05,2.75,33.5,.55]];
  const LTF=new Float32Array(LT.map(q=>[q[0],q[1],q[2]+DZ,q[3]]).flat());
+ const SHOP_TK=[5.0,4.5,3.5];/* Figuren im Laden: gegen das blaue Nachtlicht der Hauptszene ausgleichen */
+ const LTS=new Float32Array(SHOP.LTS.concat([[9.0,3.9,37.5-.7,1.3]],LT.slice(11,16).map(q=>[q[0],q[1],q[2]+DZ,q[3]])).flat());
  const TXI=new Map(),bakeList=list=>{const out=[],groups=new Map();for(const q of list){if(q.tex&&!TXI.has(q.tex))TXI.set(q.tex,TXI.size);const k=(q.tex?"t"+TXI.get(q.tex):"")+"|"+[...q.c].map(v=>v.toFixed(3)).join()+"|"+(q.unlit?1:0)+(q.tr?1:0)+(q.ext?1:0)+"|"+(q.a??1);(groups.get(k)||groups.set(k,[]).get(k)).push(q)}
   for(const L of groups.values()){let P=[],N=[],U=[],Ix=[];const flush=()=>{if(Ix.length){const g=mk(P,N,U,Ix);delete g.raw;out.push({g,m:I,nm:new Float32Array([1,0,0,0,1,0,0,0,1]),c:L[0].c,tex:L[0].tex,unlit:L[0].unlit,tr:L[0].tr,a:L[0].a,ext:L[0].ext})}P=[];N=[];U=[];Ix=[]};
    for(const q of L){const r=q.g.raw,m=q.m,nm=nmat(m),vc=r.P.length/3;if(P.length/3+vc>65000)flush();const b0=P.length/3;
     for(let i=0;i<vc;i++){const x=r.P[i*3],y=r.P[i*3+1],z=r.P[i*3+2];P.push(m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]);const a=r.N[i*3],b=r.N[i*3+1],c=r.N[i*3+2];N.push(nm[0]*a+nm[3]*b+nm[6]*c,nm[1]*a+nm[4]*b+nm[7]*c,nm[2]*a+nm[5]*b+nm[8]*c);U.push(r.Uv[i*2],r.Uv[i*2+1])}
     for(const ix of r.I)Ix.push(ix+b0)}flush()}return out};
- const DR=bakeList(CL.concat(CLT)),RB=bakeList(ROT);
+ const DR=bakeList(CL.concat(CLT)),RB=bakeList(ROT),DRS=bakeList(SHOP.L);
  const FS2=`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -276,7 +367,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
  // --- Sitzen: Ego-Perspektive aus dem Kopf, frei umsehen (begrenzt), Kamera leicht vor dem Gesicht ---
  const ST={i:-1,k:0,t0:0,e0:null,T0:null};
  const inside=(x,z)=>x>XL+.15&&x<XR-.15&&z>34.3+DZ&&z<48.2+DZ;
- const api={tables:TABLES,seats:SEATS,inFoot:(x,z)=>x>XL&&x<XR&&z>34+DZ&&z<48.5+DZ,
+ const api={tables:TABLES,seats:SEATS,shopIn:(x,z)=>SHOP.shopIn(x,z),tintAt:(x,z,y)=>SHOP.shopIn(x,z)&&y<3?SHOP_TK:null,inFoot:(x,z)=>x>XL&&x<XR&&z>34+DZ&&z<48.5+DZ,
   roofY:(x,z)=>E0+(1-Math.max(Math.abs(x-AX)/HX,Math.abs(z-DZ-AZ)/HZ))*(AY-E0),
   seated:()=>ST.i>=0,sitK:()=>ST.k,drop:()=>ST.i>=0||ST.k>0?(.9-SEATS[Math.max(0,ST.i)].h)*ST.k:0,
   label:()=>near===-7&&api.cand>=0?"sit down · "+SEATS[api.cand].lab:"",cand:-1,
@@ -291,7 +382,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    const free=([x,z])=>inside(x,z)&&!COL0.some(b=>b.length>4&&b[4]>FY+.3&&x>b[0]-.42&&x<b[1]+.42&&z>b[2]-.42&&z<b[3]+.42);
    const pt=cand.find(free)||cand.find(([x,z])=>inside(x,z))||[s.x,s.z];P.x=pt[0];P.z=pt[1];P.y=FY;collide();
    if(!inside(P.x,P.z)){P.x=s.x;P.z=s.z}/* nie außerhalb des Casinos landen */cy=s.yaw+Math.PI;cp=.12;camD=3},
-  key(){if(ST.i>=0){api.stand();return true}if(near===-7&&api.cand>=0){api.sit();return true}return false},
+  key(){if(ST.i<0&&GAME.shopKey())return true;if(ST.i>=0){api.stand();return true}if(near===-7&&api.cand>=0){api.sit();return true}return false},
   seatStep(dt){P.moving=false;FP=0;const pe=$("prompt");pe.hidden=!!modal||GAME.ui();pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("stand up");$("eBtn").hidden=!(TOUCH&&!modal);if(TOUCH){$("eBtn").textContent="Stand";$("flyBtn").hidden=true}ambSet(false)},
   boardCam(s){/* Blick auf das ganze Wettfeld: Abstand so gewählt, dass alle 4 Ecken ins Bild passen */
    const c=[RLT.x,FY+.887,RLT.z-.3],hx=s.x-c[0],hz=(s.z-c[2])*.3,hl=Math.hypot(hx,hz)||1,el=1.0,dir=[hx/hl*Math.cos(el),Math.sin(el),hz/hl*Math.cos(el)];
@@ -311,14 +402,14 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   cam0(){if(ST.i<0)return null;const s=SEATS[ST.i],base=s.yaw+Math.PI;let d=Math.atan2(Math.sin(cy-base),Math.cos(cy-base));d=Math.max(-1.75,Math.min(1.75,d));cy=base+d;
    const e=api.eyeOf(s),L=[-Math.sin(cy)*Math.cos(cp),-Math.sin(cp),-Math.cos(cy)*Math.cos(cp)],T=[e[0]+L[0],e[1]+L[1],e[2]+L[2]],k=ease((performance.now()-ST.t0)/600);
    if(!ST.e0||k>=1)return{e,T};return{e:e.map((v,i)=>ST.e0[i]+(v-ST.e0[i])*k),T:T.map((v,i)=>ST.T0[i]+(v-ST.T0[i])*k)}},
-  ceil:(q)=>inside(q[0],q[2])&&P.y<WH&&q[1]>CEIL-.25,
+  ceil:(q)=>inside(q[0],q[2])&&P.y<WH&&q[1]>CEIL-.25||SHOP.shopIn(q[0],q[2])&&SHOP.shopIn(P.x,P.z)&&P.y<3&&q[1]>2.95,
   draw(vpm,eye,t){if(p3===null)prep();if(!p3)return;const dx=eye[0]-21,dz=eye[2]-41.25-DZ;if(dx*dx+dz*dz>200*200)return;
    gl.useProgram(p3);gl.uniformMatrix4fv(U3.uVP,false,vpm);gl.uniform3fv(U3.uEye,eye);
    const k=ease(DOOR.k),dyn=[];for(const[hx,sg]of[[DX1,1],[DX0,-1]]){const W=C(M.t(hx,FY,34.02+DZ),M.ry(sg*k*1.45)),hw=(DX1-DX0)/2;dyn.push([glass,C(W,M.t(-sg*(hw-.02),1.37,0),M.s(hw-.08,2.66,.035))]);
     for(const y of[.05,2.69])dyn.push([handle,C(W,M.t(-sg*(hw-.02),y,0),M.s(hw-.04,.09,.055))]);for(const ex of[.04,hw-.03])dyn.push([handle,C(W,M.t(-sg*ex,1.37,0),M.s(.05,2.72,.055))]);dyn.push([handle,C(W,M.t(-sg*(hw-.17),1.25,-.06),M.s(.03,.8,.03))]);dyn.push([handle,C(W,M.t(-sg*(hw-.17),1.25,.06),M.s(.03,.8,.03))])}
    const WR=C(M.t(RW.x,RW.y,RW.z),M.ry(GAME.rotor()));for(const q of RB)dyn.push([q,M.mul(WR,q.m)]);for(const q of GAME.dyn(t))dyn.push(q);
-   gl.disable(gl.BLEND);for(const q of DR)if(!q.tr)draw1(q,q.m);for(const[q,m]of dyn)if(!q.tr)draw1(q,m);
-   gl.enable(gl.BLEND);gl.depthMask(false);for(const q of DR)if(q.tr)draw1(q,q.m);for(const[q,m]of dyn)if(q.tr)draw1(q,m);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(pr)}};
+   gl.disable(gl.BLEND);for(const q of DR)if(!q.tr)draw1(q,q.m);gl.uniform4fv(U3.uL,LTS);for(const q of DRS)if(!q.tr)draw1(q,q.m);gl.uniform4fv(U3.uL,LTF);for(const[q,m]of dyn)if(!q.tr)draw1(q,m);
+   gl.enable(gl.BLEND);gl.depthMask(false);for(const q of DR)if(q.tr)draw1(q,q.m);gl.uniform4fv(U3.uL,LTS);for(const q of DRS)if(q.tr)draw1(q,q.m);gl.uniform4fv(U3.uL,LTF);for(const[q,m]of dyn)if(q.tr)draw1(q,m);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(pr)}};
 
  // ===== Spiele (Demo): Guthaben, Bar, Blackjack, Roulette, Personal =====
  // Alles läuft im Browser. Roulette ist für alle gleich (Runde + Ergebnis aus der gemeinsamen Serverzeit),
@@ -334,7 +425,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   .casUI{position:fixed;left:50%;bottom:calc(var(--sab) + 12px - var(--gb));transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px)}
   .casUI .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   .casUI button:disabled{opacity:.4;filter:grayscale(1);cursor:default}
-  .casUI .st{background:rgba(10,11,14,.82);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.02em;text-align:center;white-space:nowrap}.casUI .st.big{font-size:28px;font-weight:600;padding:9px 24px}
+  .casUI .st{background:rgba(10,11,14,.82);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.02em;text-align:center;white-space:nowrap}.shopBar .row{flex-wrap:nowrap;align-items:center}.casUI .buyB{background:#fff!important;color:#111!important;font-weight:700}.casUI .st.big{font-size:28px;font-weight:600;padding:9px 24px}
   .casUI .chip{width:46px;height:46px;min-height:46px;padding:0;justify-content:center;border-radius:50%;font:700 13px Inter,sans-serif;color:#fff;border:3px dashed rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.35)}
   .casUI .chip.on{outline:3px solid #fff;outline-offset:2px}
   .rlB{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;background:#0f4a2e;padding:6px;border-radius:12px;border:2px solid #c9a14a;width:min(620px,94vw)}
@@ -507,11 +598,11 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    /* Blackjack-Dealer: Kartenstapel immer in der rechten Hand, teilt mit der linken aus */
    const dp=Math.max(pulse(BJ.pulse,.55),pulse(peerPulse,.55)),fd=staff(D,BJT.x,BJT.z+.55,Math.PI,t,.62+Math.sin(t*1.3)*.03,.06,.18+.82*dp,0);dealerR=hpos(fd.fas[0]);dealerL=hpos(fd.fas[1]);
    /* Croupier dreht den Kessel nur mit der rechten Hand */
-   const{u}=rState(),sp=Math.max(u>TB-1.2&&u<TB+.6?Math.sin((u-TB+1.2)/1.8*Math.PI):0,u>33.4&&u<34.6?Math.sin((u-33.4)/1.2*Math.PI)*.6:0);staff(D,RLT.x,RW.z+.95,Math.PI,t,.12+.88*sp,.05,.1+Math.sin(t*.9)*.03,1.7);
+   const{u}=rState(),sp=Math.max(u>TB-1.2&&u<TB+.6?Math.sin((u-TB+1.2)/1.8*Math.PI):0,u>TL+.4&&u<TL+1.6?Math.sin((u-TL-.4)/1.2*Math.PI)*.6:0);staff(D,RLT.x,RW.z+.95,Math.PI,t,.12+.88*sp,.05,.1+Math.sin(t*.9)*.03,1.7);
    /* Barkeeper lehnt am Tresen und wischt ab und zu mit rechts */
    const wipe=Math.max(0,Math.sin(t*.21+1))**4;staff(D,BART.x-4.65,BART.z,-Math.PI/2,t,.55+wipe*.18*Math.sin(t*5),.16,.55,3.1);
    /* Empfang schaut auf den Monitor und tippt */
-   const typ=Math.max(0,Math.sin(t*.3+2))**3;staff(D,X(15.25),Z(7.4)+DZ,Math.PI,t,.32+typ*.05*Math.sin(t*13),.18,.32+typ*.05*Math.sin(t*11+1),4.4)};
+   const typ=Math.max(0,Math.sin(t*.3+2))**3;staff(D,X(15.25),Z(7.4)+DZ,Math.PI,t,.32+typ*.05*Math.sin(t*13),.18,.32+typ*.05*Math.sin(t*11+1),4.4);shopNpc(D,t)};
   // ====================== Zeichnen (Karten, Chips, Gläser, Kugel) ======================
   let meHand=null,peerGlass=[];
   const dyn=t=>{const out=[],T=now();
@@ -537,7 +628,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   // ====================== Mehrspieler ======================
   const mpFields=()=>{const s=CUR(),si=s?SEATS.indexOf(s):-1,dt=DK.type?Math.min(46,Math.round((now()-DK.t0)*10)):0,rb=[...RL.bets].slice(0,4).map(([sp,a])=>sp*1000+a);while(rb.length<4)rb.push(0);
    const bjp=!BJ.seat?0:BJ.phase==="bet"?1:BJ.phase==="done"?3:2,dvis=BJ.dealer.map((c,i)=>i===1&&!BJ.holeUp?52:c);
-   return[si,DK.type?DK.type*100+dt:0,bjp,bjp>1?BJ.bets.reduce((a,b)=>a+b,0):0,bjp>1?pack(BJ.hands[0]||[]):0,bjp>1?pack(BJ.hands[1]||[]):0,bjp>1?pack(dvis):0,...rb]};
+   return[si,DK.type?DK.type*100+dt:0,bjp,bjp>1?BJ.bets.reduce((a,b)=>a+b,0):0,bjp>1?pack(BJ.hands[0]||[]):0,bjp>1?pack(BJ.hands[1]||[]):0,bjp>1?pack(dvis):0,...rb,wearCode()]};
   const peerPose=b=>{const si=b[11];if(!(si>=0)||!SEATS[si])return null;const code=b[12]|0,type=Math.floor(code/100),tt=(code%100)/10;return{st:1,drop:.9-SEATS[si].h,dr:type&&SEATS[si].tid==="bar"?drinkArm(tt):0}};
   const peer=(b,fg,tb)=>{const si=b[11];if(!(si>=0)||!SEATS[si])return;const s=SEATS[si],code=b[12]|0,type=Math.floor(code/100),tt=(code%100)/10+(performance.now()-tb)/1000;
    if(type&&s.tid==="bar"&&tt<=DL){const f=fg.fas[0],hand=[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]];peerGlass.push({s,t:tt,hand,type})}
@@ -547,7 +638,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    if(s.tid==="roulette"){const dx=s.look[0]-s.x,dz=s.look[2]-s.z,l=Math.hypot(dx,dz);fronts(peerItems,s.x+dx/l*.52,FY+.88,s.z+dz/l*.52,Math.atan2(dz,dx));
     for(let k=0;k<4;k++){const c=b[18+k]|0;if(c>0){const sp=Math.floor(c/1000),a=c%1000;if(posC(sp)){const p=spotW(sp);chipStack(peerItems,p[0]+.012,p[1],p[2]+.012,a)}}}}};
   // ====================== Ablauf ======================
-  const step=dt=>{const T=now();while(BJ.q.length&&BJ.q[0].at<=T)BJ.q.shift().fn();
+  const step=dt=>{shopStep();const T=now();while(BJ.q.length&&BJ.q[0].at<=T)BJ.q.shift().fn();
    const{n,u}=rState();if(RL.locked&&RL.lockN!==n&&u<TB){RL.locked=false;if(RL.seat&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
    if(RL.round!==n){if(RL.round>=0&&RL.paid!==RL.round&&RL.bets.size){/* verpasste Auszahlung (Tab im Hintergrund) */const r=rnd(RL.round);let w=0;for(const[sp,a]of RL.bets)w+=a*wins(sp,r);setBal(bal+w)}RL.bets.clear();RL.msg="";RL.round=n}
    if(u>=TL&&RL.paid!==n){RL.paid=n;const r=rnd(n);if(RL.bets.size){let w=0;for(const[sp,a]of RL.bets)w+=a*wins(sp,r);setBal(bal+w);const net=w-rTotal();RL.msg=w?"you win "+w+" $":"no win"}else RL.msg=""}
@@ -563,7 +654,29 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const onStand=s=>{if(BJ.seat===s){if(BJ.phase!=="bet"&&BJ.phase!=="idle"&&BJ.phase!=="done")left();BJ.seat=null;BJ.phase="idle";BJ.vis=[];BJ.q=[];BJ.hands=[];BJ.dealer=[]}
    if(RL.seat===s){if(RL.bets.size&&RL.paid!==rState().n){RL.bets.clear();left()}RL.seat=null;RL.locked=false}DK.type=0;build("")};
   const rBoard=()=>!!RL.seat&&!RL.locked&&rState().u<TB;
-  return{step,dyn,npc,rotor,rBoard,mpFields,peerPose,peer,onSit,onStand,ui:()=>!!mode,setHand:f=>{meHand=f?[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]]:null},drinkArmMe:()=>DK.type?drinkArm(now()-DK.t0):0,
+
+  // ====================== Laden: kaufen & sofort anziehen ======================
+  /* Figur-Farben je Ware (heller als die Modelle, weil die Spielfigur anders beleuchtet wird) */
+  const WC=[[.07,.07,.08],[1.08,1.08,1.05],[1.2,.45,.09],[.32,.58,1.0],[.1,.15,.34],[.065,.065,.075],[1.08,1.08,1.05],[.05,.05,.055]];
+  const WR={own:new Set(),wear:[-1,-1,-1]};try{const j=JSON.parse(localStorage.getItem("flomado_wardrobe")||"{}");(j.own||[]).forEach(i=>WR.own.add(i));if(Array.isArray(j.wear)&&j.wear.length===3)WR.wear=j.wear}catch(e){}
+  const wrSave=()=>{try{localStorage.setItem("flomado_wardrobe",JSON.stringify({own:[...WR.own],wear:WR.wear}))}catch(e){}};
+  const SBAR=el("div","casUI shopBar");SBAR.style.display="none";const srow=el("div","row"),sst=el("div","st"),sbtn=btn("buy",()=>shopAct());sbtn.classList.add("buyB");srow.append(sst,sbtn);SBAR.append(srow);document.body.append(SBAR);
+  let shopCand=-1;
+  const shopAct=()=>{const i=shopCand;if(i<0)return false;const w=SHOP.WARE[i];
+   if(!WR.own.has(i)){if(bal<w.p){toast("not enough balance",2500);return true}setBal(bal-w.p);WR.own.add(i);WR.wear[w.slot]=i}
+   else WR.wear[w.slot]=WR.wear[w.slot]===i?-1:i;wrSave();return true};
+  const shopStep=()=>{shopCand=-1;if(!CUR()&&!driving&&SHOP.inside(P.x,P.z)&&P.y<1.2){let best=.95;SHOP.WARE.forEach((w,i)=>{const d=Math.hypot(P.x-w.x,P.z-w.z);if(d<best){best=d;shopCand=i}})}
+   const show=shopCand>=0&&!modal;SBAR.style.display=show?"":"none";if(!show)return;const w=SHOP.WARE[shopCand],own=WR.own.has(shopCand),worn=WR.wear[w.slot]===shopCand,K=TOUCH?"":" (E)";
+   const t=w.type+" · "+w.cn+" · "+w.p+" $"+(own?" · owned":"");if(sst.textContent!==t)sst.textContent=t;const bt=(own?(worn?"take off":"wear"):"buy")+K;if(sbtn.textContent!==bt)sbtn.textContent=bt};
+  const suitOf=(wear,ins)=>{if(wear.every(v=>v<0))return undefined;const k=ins?1.36:1;return wear.map(i=>i>=0?WC[i].map(v=>v*k):null)};
+  const logoOn=(D,fg,shirt,ins)=>{if(!(shirt>=0&&shirt<=2))return;const tk=api.tintAt(fg.ch[12],fg.ch[14],fg.ch[13]-1.2)||[1,1,1];D.push({g:G.quad,m:C(fg.ch,M.t(0,.41,.152),M.s(.22,.055,1)),c:shirt===1?[.05,.05,.06]:tk,tex:SHOP.LOGO,tr:1,...(ins?{in:1}:{})})};
+  const wearCode=()=>(WR.wear[0]+1)*100+(WR.wear[1]>=0?WR.wear[1]-2:0)*10+(WR.wear[2]>=0?WR.wear[2]-5:0);
+  const decode=c=>{c=Math.round(c||0);const a=Math.floor(c/100)%10,b=Math.floor(c/10)%10,d=c%10;return[a?a-1:-1,b?b+2:-1,d?d+5:-1]};
+  /* Schaufensterpuppen + Verkäufer */
+  const MANQ=[[8.45,[1,3,6]],[7.7,[2,5,7]],[6.95,[0,4,6]]];
+  const shopNpc=(D,t)=>{for(const[x,wr]of MANQ){const fg=figure(D,C(M.t(x,SHOP.SF+.15,37.97),M.ry(Math.PI)),[.95,.94,.92],0,0,0,{rc:.05,suit:suitOf(wr,false)});logoOn(D,fg,wr[0],false)}
+   const sway=Math.sin(t*.37)*.08+Math.sin(t*.13)*.05,fg=figure(D,C(M.t(7.37,SHOP.SF,39.1+Math.sin(t*.5)*.02),M.ry(Math.PI/2+sway),M.t(0,1,0),M.rx(Math.sin(t*.8)*.015),M.t(0,-1,0)),[1.1,1.1,1.1],0,0,t,{rc:.3+Math.max(0,Math.sin(t*.3))**3*.05*Math.sin(t*12),suit:suitOf([0,5,6],false)});logoOn(D,fg,0,false)};
+  return{step,dyn,npc,rotor,rBoard,mpFields,peerPose,peer,onSit,onStand,ui:()=>!!mode,shopKey:()=>shopAct(),outfit:ins=>suitOf(WR.wear,ins),logoMe:(D,fg,ins)=>logoOn(D,fg,WR.wear[0],ins),peerOutfit:(b,ins)=>suitOf(decode(b[22]),ins),peerLogo:(D,fg,b,ins)=>logoOn(D,fg,decode(b[22])[0],ins),setHand:f=>{meHand=f?[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]]:null},drinkArmMe:()=>DK.type?drinkArm(now()-DK.t0):0,
    resetPeers:()=>{peerBJ=null}}})();
  api.game=GAME;api.ui=()=>GAME.ui();api.npc=(D,t)=>GAME.npc(D,t);
  CARBOX.push([XL-.5,XR+.5,33.3,49.1]);
