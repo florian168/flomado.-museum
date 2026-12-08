@@ -1252,7 +1252,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const settle=()=>{let back=0;const dv=cval(BJ.dealer),dn=BJ.dealer.length===2&&dv===21,res=[];
    BJ.hands.forEach((h,i)=>{const pv=cval(h),b=BJ.bets[i],nat=BJ.hands.length===1&&h.length===2&&pv===21;
     if(pv>21)res.push("bust");else if(nat&&!dn){back+=b*2.5;res.push("blackjack!")}else if(dn&&!nat)res.push("dealer blackjack");else if(dv>21||pv>dv){back+=b*2;res.push("win")}else if(pv===dv){back+=b;res.push("push")}else res.push("lose")});
-   setBal(bal+back);const net=back-BJ.bets.reduce((a,b)=>a+b,0);BJ.msg=res.join(" · ")+(net>0?" · +"+net+" $":net<0?" · "+net+" $":"");BJ.phase="done";BJ.doneT=now();
+   setBal(bal+back);const net=back-BJ.bets.reduce((a,b)=>a+b,0);BJ.msg=res.join(" · ")+(net>0?" +"+net+" $":net<0?" "+net+" $":"");BJ.phase="done";BJ.doneT=now();
    sched(3.6,()=>{BJ.vis=[];BJ.hands=[];BJ.dealer=[];if(BJ.seat)BJ.phase="bet";else BJ.phase="idle"})};
   // ====================== ROULETTE ======================
   const RLEN=46,TB=30,TL=39,ORDR=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
