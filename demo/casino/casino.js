@@ -92,7 +92,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   for(let k=0;k<=5;k++)bx(PX0+k*SW-.06,PX0+k*SW+.06,.025,.033,PZ0+.6,PZ1-.1,"#e6e3da",EXT);
   for(let k=0;k<5;k++){const cx=PX0+k*SW+SW/2;bx(cx-.8,cx+.8,0,.12,PZ1-.6,PZ1-.4,"#a19c92",EXT)}
   bx(PX0-.4,PX0+5*SW+.4,0,.1,PZ1,PZ1+.18,"#b9b4aa",EXT);
-  bx(12.2,16.9,0,.02,PZ0,34,"#6f6a63",EXT);bx(16.9,XR,0,.02,PZ1+.18,34,"#6f6a63",EXT);
+  bx(12.2,16.9,0,.014,PZ0-.25,34,"#6f6a63",EXT);/* beginnt unter dem Gehweg, knapp tiefer (kein Flimmern) */bx(16.9,XR,0,.02,PZ1+.18,34,"#6f6a63",EXT);
  }
  const wallP=(x0,x1,z0,z1,y0,y1,ext,tx)=>{o(boxW(x0,x1,y0,y1,z0,z1,1.25,1.4),I,[1,1,1],{tex:tx||panelT,...(ext?EXT:{})})};
  const DX0=13.25,DX1=15.05,DH=FY+2.75,DC=(DX0+DX1)/2;
@@ -116,7 +116,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
  {const wx=X(12.95);bx(wx-.52,wx+.52,2.78,3.22,33.9,33.985,DWOOD,EXT);o(G.quad,C(M.t(wx,3.0,33.895),M.ry(Math.PI),M.s(.9,.3,1)),[1,1,1],{tex:winT(0),unlit:1,...EXT})}
  for(const x of[28.55,26.15,23.85,21.5,19.05]){bx(x-.04,x+.04,2.45,2.55,33.78,33.98,"#111",EXT);bx(x-.11,x+.11,2.55,2.95,33.62,33.84,"#141210",EXT);bx(x-.08,x+.08,2.6,2.9,33.64,33.82,"#ffd98c",{unlit:1,...EXT});LIGHTS.add([x,2.75,33.73],[1,.8,.5],1.1)}
  for(let x=18.4;x<=28.9;x+=.6)o(SPL,C(M.t(x,.3,33.62),M.s(.62,.58,.5)),Math.round(x*10)%12<6?"#14261a":"#18301f",EXT);
- for(const[x,z]of[[16.25,33.3],[11.95,33.45]]){o(G.cyl,C(M.t(x,.28,z),M.s(.6,.56,.6)),"#8b867d",EXT);o(G.cone,C(M.t(x,1.35,z),M.s(.75,1.6,.75)),"#15291b",EXT)}
+ for(const[x,z]of[[16.25,33.3]]){o(G.cyl,C(M.t(x,.28,z),M.s(.6,.56,.6)),"#8b867d",EXT);o(G.cone,C(M.t(x,1.35,z),M.s(.75,1.6,.75)),"#15291b",EXT)}
  const SX0=DC-1.45,SX1=DC+1.45;for(const[z0,z1,y]of[[33.1,34,.45],[32.7,33.1,.3],[32.3,32.7,.15]]){bx(SX0,SX1,0,y,z0,z1,"#9d978c",EXT);COL.push([SX0,SX1,z0,z1,y])}
  for(const x of[SX0+.05,SX1-.05]){for(const z of[32.35,33.95])o(G.cyl,C(M.t(x,z<33?.6:.95,z),M.s(.05,z<33?.9:1,.05)),BRASS,EXT);o(G.cyl,segM([x,1.05,32.35],[x,1.45,33.95],.028),BRASS,EXT)}
  {const y0=3.75;bx(DC-1.5,DC+1.5,y0,y0+.06,32.35,33.97,BRASS,EXT);bx(DC-1.45,DC+1.45,y0-.02,y0,32.4,33.97,"#ffe3b0",{unlit:1,...EXT});
@@ -243,6 +243,12 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   for(const[dx,dz,c]of[[-.15,0,"#eee"],[.1,.08,"#111"],[.2,-.06,"#eee"]])o(G.cyl,C(M.t(T[0]+dx,FY+.47,T[2]+dz),M.s(.05,.12,.05)),c);
   const sx=X(9.35),sz=Z(13.55);o(G.cyl,C(M.t(sx,FY+.3,sz),M.s(.45,.6,.45)),"#3a1a0c");o(G.cyl,C(M.t(sx,FY+.8,sz),M.s(.06,.4,.06)),BRASS);o(G.cone,C(M.t(sx,FY+1.1,sz),M.s(.42,.3,.42)),"#ffe2b0",{unlit:1});LIGHTS.add([sx,FY+1.05,sz],[1,.8,.5],.9)}
  {const x=X(15.2),z=Z(12.3);o(G.cyl,segM([x,3.5,z],[x,CEIL,z],.015),BRASS);o(G.cyl,C(M.t(x,3.45,z),M.s(.55,.05,.55)),BRASS);for(let k=0;k<6;k++){const a=k*Math.PI/3;o(G.sph,C(M.t(x+Math.cos(a)*.26,3.52,z+Math.sin(a)*.26),M.s(.07,.1,.07)),"#ffe8b8",{unlit:1});LIGHTS.add([x+Math.cos(a)*.26,3.52,z+Math.sin(a)*.26],[1,.85,.55],.28)}}
+ /* Sneaker aus Kapsel + Details. m: Kapsel-Matrix (Achse y = nach vorn), dn=+1: lokale z zeigt nach unten */
+ const sneak=(push,m,up,sole,acc,dn)=>{const q=(g,mm,c)=>push(g,M.mul(m,mm),c);push(G.foot,m,up);
+  q(G.box,C(M.t(0,-.005,.056*dn),M.s(.142,.3,.032)),sole);q(G.box,C(M.t(0,.135,.04*dn),M.rx(-.5*dn),M.s(.13,.04,.03)),sole);
+  for(let i=0;i<4;i++)q(G.box,C(M.t(0,.07-i*.035,-.062*dn),M.s(.05,.012,.012)),acc);q(G.box,C(M.t(0,.01,-.058*dn),M.s(.06,.13,.008)),up);
+  for(const s of[-1,1])q(G.box,C(M.t(s*.064,-.01,.012*dn),M.rx(.35*dn),M.s(.006,.15,.022)),acc);
+  q(G.box,C(M.t(0,-.128,-.045*dn),M.rx(.3*dn),M.s(.04,.025,.06)),acc);q(G.box,C(M.t(0,-.1,-.07*dn),M.s(.1,.07,.02)),sole)};
  // ===== flomado. clothing & co – Laden rechts vom Casino (8,5 × 7 m, Eingang zur Straße) =====
  const SHOP=(()=>{const X0=3.0,X1=11.5,Z0=37.5,Z1=44.5,SF=.12,H=3.2,FH=5.2,EXT={ext:1},SGX=7.25;
   const L=[],so=(g,m,c,ex={})=>L.push({g,m,c:col(c),...ex}),sb=(x0,x1,y0,y1,z0,z1,c,ex)=>so(G.box,B(x0,x1,y0,y1,z0,z1),c,ex);
@@ -259,7 +265,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   // --- Boden, Sockel, Weg ---
   sb(X0-.05,X1+.05,0,SF-.02,Z0-.05,Z1+.05,"#2a2b2e",EXT);solid(X0,X1,Z0,Z1,SF);
   so(boxW(X0+.15,X1-.15,SF-.02,SF,Z0+.15,Z1-.15,1.3,1.3),M.I(),[1,1,1],{tex:oakT});
-  sb(8.75,10.25,0,.02,29.4,Z0-.05,"#6f6a63",EXT);sb(9.1,9.9,SF,SF+.012,Z0+.2,Z0+.75,"#2b2b2b");
+  sb(8.75,10.25,0,.014,30.3,Z0-.05,"#6f6a63",EXT);sb(9.1,9.9,SF,SF+.012,Z0+.2,Z0+.75,"#2b2b2b");
   // --- Wände: außen dunkel, innen weiß ---
   const wallZ=(x0,x1,z0,z1,y0,y1,inner)=>{sb(x0,x1,y0,y1,z0,z1,DARK,EXT);if(inner)sb(...inner,WHITE)};
   wallZ(X0,X1,Z1-.15,Z1,0,H+.35,[X0+.15,X1-.15,SF,H,Z1-.16,Z1-.15]);solid(X0,X1,Z1-.15,Z1,3.6);
@@ -300,8 +306,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
    for(let k=0;k<4;k++)sb(3.2,3.5,.38+k*.06,.38+k*.06+.055,w.z-.18,w.z+.18,w.hc)});
   tag(X0+.19,2.45,41.2,Math.PI/2,1.3,.325,secT("JEANS","55 $"));solid(X0,3.63,39.45,42.95,2.0);
   // --- Sneaker-Regal (Rückwand) ---
-  const shoe=(x,y,z,c,sole)=>{sb(x-.045,x+.045,y,y+.035,z-.15,z+.13,sole);sb(x-.043,x+.043,y+.035,y+.1,z-.08,z+.12,c);sb(x-.043,x+.043,y+.1,y+.15,z+.03,z+.12,c);
-   so(G.sph,C(M.t(x,y+.05,z-.09),M.s(.086,.08,.13)),c);sb(x-.046,x+.046,y+.05,y+.065,z-.05,z+.08,c==="#f4f4f0"?"#cfcfcf":"#e8e8e8")};
+  const shoe=(x,y,z,c,sole)=>sneak((g,m,cc)=>so(g,m,cc),C(M.t(x,y+.072,z-.01),M.rx(-Math.PI/2)),c,sole,c==="#f4f4f0"?"#c9c9c9":"#f2f2f2",-1);
   for(const y of[.75,1.2,1.65]){sb(5.0,9.6,y-.03,y,44.0,Z1-.16,OAK);for(const x of[5.05,7.3,9.55])sb(x-.02,x+.02,y-.12,y-.03,44.25,Z1-.16,BLK);
    for(const w of[WARE[6],WARE[7]])for(const o of[-.9,-.45,0,.45,.9])for(const s of[-1,1])shoe(w.x+o+s*.055,y,44.17,w.hc,w.cn==="white"?"#f7f7f3":"#0b0b0c")}
   tag(7.3,2.3,Z1-.19,Math.PI,1.4,.35,secT("SNEAKERS","130 $"));solid(4.95,9.65,44.0,Z1,2.0);
@@ -367,7 +372,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
  // --- Sitzen: Ego-Perspektive aus dem Kopf, frei umsehen (begrenzt), Kamera leicht vor dem Gesicht ---
  const ST={i:-1,k:0,t0:0,e0:null,T0:null};
  const inside=(x,z)=>x>XL+.15&&x<XR-.15&&z>34.3+DZ&&z<48.2+DZ;
- const api={tables:TABLES,seats:SEATS,shopIn:(x,z)=>SHOP.shopIn(x,z),tintAt:(x,z,y)=>SHOP.shopIn(x,z)&&y<3?SHOP_TK:null,inFoot:(x,z)=>x>XL&&x<XR&&z>34+DZ&&z<48.5+DZ,
+ const api={tables:TABLES,seats:SEATS,shoe:(D,m,k,TK,ex)=>{const t=c=>TK?[c[0]*TK[0],c[1]*TK[1],c[2]*TK[2]]:c;sneak((g,mm,c)=>{if(g!==G.foot)D.push({g,m:mm,c:t(c),...ex})},m,k.up,k.sole,k.acc,1)},shopIn:(x,z)=>SHOP.shopIn(x,z),tintAt:(x,z,y)=>SHOP.shopIn(x,z)&&y<3?SHOP_TK:null,inFoot:(x,z)=>x>XL&&x<XR&&z>34+DZ&&z<48.5+DZ,
   roofY:(x,z)=>E0+(1-Math.max(Math.abs(x-AX)/HX,Math.abs(z-DZ-AZ)/HZ))*(AY-E0),
   seated:()=>ST.i>=0,sitK:()=>ST.k,drop:()=>ST.i>=0||ST.k>0?(.9-SEATS[Math.max(0,ST.i)].h)*ST.k:0,
   label:()=>near===-7&&api.cand>=0?"sit down · "+SEATS[api.cand].lab:"",cand:-1,
@@ -668,7 +673,8 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const shopStep=()=>{shopCand=-1;if(!CUR()&&!driving&&SHOP.inside(P.x,P.z)&&P.y<1.2){let best=.95;SHOP.WARE.forEach((w,i)=>{const d=Math.hypot(P.x-w.x,P.z-w.z);if(d<best){best=d;shopCand=i}})}
    const show=shopCand>=0&&!modal;SBAR.style.display=show?"":"none";if(!show)return;const w=SHOP.WARE[shopCand],own=WR.own.has(shopCand),worn=WR.wear[w.slot]===shopCand,K=TOUCH?"":" (E)";
    const t=w.type+" · "+w.cn+" · "+w.p+" $"+(own?" · owned":"");if(sst.textContent!==t)sst.textContent=t;const bt=(own?(worn?"take off":"wear"):"buy")+K;if(sbtn.textContent!==bt)sbtn.textContent=bt};
-  const suitOf=(wear,ins)=>{if(wear.every(v=>v<0))return undefined;const k=ins?1.36:1;return wear.map(i=>i>=0?WC[i].map(v=>v*k):null)};
+  const suitOf=(wear,ins)=>{if(wear.every(v=>v<0))return undefined;const k=ins?1.36:1,o=wear.map(i=>i>=0?WC[i].map(v=>v*k):null);o.push(wear[1]>=0);
+   if(wear[2]>=0){const w=wear[2]===6;o.push({up:o[2],sole:(w?[.95,.95,.92]:[1.05,1.05,1.02]).map(v=>v*k),acc:(w?[.6,.6,.6]:[1.05,1.05,1.02]).map(v=>v*k)})}return o};/* 4. Wert: Jeans → weiter über den Beinen */
   const LOGOG=(()=>{const P=[],N=[],U=[],Ix=[],S=14,hw=.115,hh=.03;for(let i=0;i<=S;i++){const s=i/S*2-1,x=s*hw,q=Math.sqrt(Math.max(0,1-(x/.2)**2)),z=.144*q+.004,nx=x/.04,nz=z/.0207,nl=Math.hypot(nx,nz);
     for(const j of[0,1]){P.push(x,(j?1:-1)*hh,z);N.push(nx/nl,0,nz/nl);U.push((s+1)/2,j)}}for(let i=0;i<S;i++){const a=i*2;Ix.push(a,a+2,a+1,a+1,a+2,a+3)}return mk(P,N,U,Ix)})();
   const logoOn=(D,fg,shirt,ins)=>{if(!(shirt>=0&&shirt<=2))return;const tk=api.tintAt(fg.ch[12],fg.ch[14],fg.ch[13]-1.2)||[1,1,1];D.push({g:LOGOG,m:C(fg.ch,M.t(0,.41,0)),c:shirt===1?[.05,.05,.06]:tk,tex:SHOP.LOGO,tr:1,...(ins?{in:1}:{})})};
