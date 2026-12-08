@@ -173,7 +173,11 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
  // 02 Blackjack
  {const u=5.6,v=1.9,cx=X(u),cz=Z(v),m=C(M.t(cx,FY,cz));o(arcSlab(0,1.32,Math.PI,2*Math.PI,0,.78,24),m,MAH);o(arcSlab(0,1.3,Math.PI,2*Math.PI,.78,.86,24),m,[1,1,1],{tex:feltBJ});
   o(arcSlab(1.26,1.46,Math.PI,2*Math.PI,.8,.92,24),m,"#2a120a");bx(cx-1.46,cx+1.46,FY,FY+.9,cz+.001,cz+.12,MAH);bx(cx-.42,cx+.42,FY+.86,FY+.9,cz-.17,cz-.03,"#1a1a1a");
-  for(let k=0;k<12;k++)o(G.cyl,C(M.t(cx-.38+k*.07,FY+.915,cz-.1),M.s(.05,.03,.05)),["#c81e1e","#1e4ec8","#111","#e9e9e9"][k%4]);bx(cx+.86,cx+1.1,FY+.86,FY+.98,cz-.2,cz-.04,"#3a1a0e");
+  {const CC=["#c81e1e","#c81e1e","#1e4ec8","#1e4ec8","#1f8a3a","#1f8a3a","#e07a10","#e07a10","#6e0f4f","#6e0f4f"],cw=.08;/* Chip-Rack des Dealers: 10 Rinnen, je Wert 2 Reihen liegender Chips */
+   for(let k=0;k<10;k++){const x=cx+.36-k*cw;/* vom Spieler aus links 5 … rechts 100 */o(G.cyl,C(M.t(x,FY+.895,cz-.1),M.rx(Math.PI/2),M.s(.052,.125,.052)),CC[k]);
+    for(let r=0;r<6;r++)o(G.cyl,C(M.t(x,FY+.895,cz-.155+r*.022),M.rx(Math.PI/2),M.s(.0535,.0035,.0535)),"#eee8da");
+    if(k)bx(x+cw/2-.006,x+cw/2+.006,FY+.86,FY+.912,cz-.17,cz-.03,"#141414")}}
+  bx(cx+.86,cx+1.1,FY+.86,FY+.98,cz-.2,cz-.04,"#3a1a0e");
   COL.push([cx-1.0,cx+1.0,cz-1.3,cz+.15,FY+.92]);COL.push([cx-1.45,cx+1.45,cz-.55,cz+.15,FY+.92]);TABLES.push({id:"blackjack",x:cx,z:cz+DZ});BJT.x=cx;BJT.z=cz+DZ;COL.push([cx-.4,cx+.4,cz+.25,cz+.85,FY+1.9]);/* Dealer */
   bx(cx-.5,cx+.5,3.0,3.1,cz-.32,cz-.18,BRASS);o(G.cyl,segM([cx-.4,3.1,cz-.25],[cx-.4,CEIL,cz-.25],.01),"#111");o(G.cyl,segM([cx+.4,3.1,cz-.25],[cx+.4,CEIL,cz-.25],.01),"#111");bx(cx-.48,cx+.48,2.985,2.995,cz-.3,cz-.2,"#fff1c8",{unlit:1});
   for(const q of[-.3,0,.3])LIGHTS.add([cx+q,2.96,cz-.25],[1,.85,.55],.5);
@@ -186,7 +190,8 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   o(arcSlab(.4,.5,0,Math.PI*2,0,.2,40),W,"#3b2414");o(arcSlab(.48,.515,0,Math.PI*2,.195,.215,40),W,BRASS);
   o(coneRing(.33,.115,.405,.19,40),W,"#4a2c16");o(arcSlab(.3,.335,0,Math.PI*2,.07,.115,40),W,"#2a1a0e");
   for(let k=0;k<8;k++){const a=k/8*Math.PI*2+.2;o(G.box,C(W,M.t(Math.cos(a)*.37,.16,Math.sin(a)*.37),M.ry(-a),M.rz(.5),M.s(.035,.012,.02)),BRASS)}
-  for(let k=0;k<5;k++)o(G.cyl,C(M.t(cx-.5,FY+.92,cz+.1+k*.06),M.rx(Math.PI/2),M.s(.05,.05,.05)),["#c81e1e","#1e4ec8","#e9e9e9","#111","#2ea84a"][k]);
+  {const CC=["#c81e1e","#1e4ec8","#1f8a3a","#e07a10","#6e0f4f"];/* Croupier-Chips: flache Stapel an den Ecken neben dem Kessel */
+   [[-.53,1.08,0,6],[-.53,1.15,1,4],[-.47,1.2,2,5],[.53,1.08,3,5],[.53,1.15,4,7],[.47,1.2,0,3]].forEach(([dx,dz,c,n])=>{for(let h=0;h<n;h++)o(G.cyl,C(M.t(cx+dx+(h%2)*.0015,FY+.889+.0035+h*.0075,cz+dz),M.s(.044,.007,.044)),CC[c])})}
   COL.push([cx-.75,cx+.75,cz-1.4,cz+1.4,FY+.9]);TABLES.push({id:"roulette",x:cx,z:cz+DZ});RLT.x=cx;RLT.z=cz+DZ;COL.push([cx-.35,cx+.35,cz+1.5,cz+2.0,FY+1.9]);/* Croupier */
   o(G.cone,C(M.t(wx,2.95,wz),M.s(.6,.3,.6)),BRASS);o(G.cyl,segM([wx,3.1,wz],[wx,CEIL,wz],.01),"#111");LIGHTS.add([wx,2.8,wz],[1,.85,.55],.7);
   const st=(x,z,L,i)=>{const y=lookYaw(x,z,L);stool(x,z,y,.68,"#5b4a2a",1);seat("stool",x,z,y,.68,L,"roulette seat "+i,"roulette")};
@@ -350,7 +355,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const res=document.createElement("div");res.className="rlRes";res.hidden=true;res.innerHTML='<div class="num"></div><div class="txt"></div>';document.body.append(res);
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
   const btn=(txt,fn,cls)=>{const b=el("button",cls||"ghost",txt);b.tabIndex=-1;b.onmousedown=e=>e.preventDefault();b.onclick=e=>{e.stopPropagation();fn();b.blur()};return b};
-  const CHIPS=[[5,"#c81e1e"],[10,"#1e4ec8"],[25,"#1f8a3a"],[50,"#e07a10"],[100,"#151515"]];
+  const CHIPS=[[5,"#c81e1e"],[10,"#1e4ec8"],[25,"#1f8a3a"],[50,"#e07a10"],[100,"#6e0f4f"]];
   const chipCol=Object.fromEntries(CHIPS.map(([v,c])=>[v,hex(c)]));
   let mode="",sig="";const UI={};
   // --- Karten (Atlas: 52 Karten + Rückseite) ---
