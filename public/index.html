@@ -714,7 +714,7 @@ const CAR={x:0,z:-58,h:Math.PI/2,vx:0,vz:0,yr:0,roll:0,rv:0,spin:0,st:0};
 function driveStep(dt,thr,steer){const f=[Math.sin(CAR.h),Math.cos(CAR.h)],r=[-Math.cos(CAR.h),Math.sin(CAR.h)];let vf=CAR.vx*f[0]+CAR.vz*f[1],vl=CAR.vx*r[0]+CAR.vz*r[1];
  const sp=Math.hypot(CAR.vx,CAR.vz);
  if(thr>0)vf+=thr*(vf<0?22:13)*dt;else if(thr<0)vf+=thr*(vf>.5?20:7)*dt;
- vf*=Math.exp(-(driving?(thr?0.25:0.9):3.5)*dt);vf=Math.max(-7,Math.min(24,vf));
+ vf*=Math.exp(-(driving?(thr?0.25:0.9):3.5)*dt);vf=Math.max(-7,Math.min(100/8.3,vf));/* Oldie 100: max. 100 km/h */
  const grip=thr>0&&Math.abs(steer)>.2&&sp>6?0.55:1.7;vl*=Math.exp(-grip*dt);
  const sf=Math.min(1,sp/6),dir=vf>=-.3?1:-1,target=-steer*2.3*sf*dir*(thr>0&&sp>8?1.35:1);
  CAR.yr+=(target-CAR.yr)*Math.min(1,dt*6);CAR.h+=CAR.yr*dt;
@@ -808,9 +808,9 @@ G.hx=cylT(.5,.5,6,true);G.lg=cylT(.34,.5,6,true);G.lr=cylT(.5,.08,6,true);
   o(G.cyl,0,.55,.46);o(G.cyl,.55,.68,.34);o(G.cyl,.68,1.1,.24);o(G.cyl,1.1,3.15,.12);o(G.sph,1.15,1.35,.24);o(G.cyl,2.35,2.45,.2);o(G.sph,2.42,2.62,.2);
   o(G.sph,3.05,3.35,.27);o(G.cyl,3.3,3.45,.1);
   for(let k=0;k<4;k++){const a=rot+k*Math.PI/2;/* verschnörkelte Arme unter der Laterne */
-   add(G.box,C(M.t(x+Math.sin(a)*.13,3.38,z+Math.cos(a)*.13),M.ry(a),M.rx(-.75),M.s(.035,.26,.035)),IRON);add(G.sph,C(M.t(x+Math.sin(a)*.22,3.47,z+Math.cos(a)*.22),M.s(.07,.07,.07)),IRON)}
-  o(G.lg,3.45,3.58,.36);o(G.lg,3.58,4.28,.5,"#ffd98c",{unlit:1});o(G.hx,4.28,4.34,.58);o(G.lr,4.34,4.66,.6);o(G.sph,4.62,4.78,.14);o(G.cone,4.74,4.98,.09);
-  for(let k=0;k<6;k++){const a=rot+k*Math.PI/3+Math.PI/6;add(G.box,C(M.t(x+Math.sin(a)*.215,3.93,z+Math.cos(a)*.215),M.ry(a),M.rx(-.12),M.s(.03,.72,.03)),IRON)}/* Rahmen der Scheiben */
+   add(G.box,C(M.t(x+Math.sin(a)*.13,3.38,z+Math.cos(a)*.13),M.ry(a),M.rx(.75),M.s(.035,.26,.035)),IRON);add(G.sph,C(M.t(x+Math.sin(a)*.22,3.47,z+Math.cos(a)*.22),M.s(.07,.07,.07)),IRON)}
+  o(G.lg,3.42,3.58,.46);o(G.lg,3.58,4.28,.5,"#ffd98c",{unlit:1});o(G.hx,4.28,4.34,.58);o(G.lr,4.34,4.66,.6);o(G.sph,4.62,4.78,.14);o(G.cone,4.74,4.98,.09);
+  for(let k=0;k<6;k++){const a=rot+k*Math.PI/3+Math.PI/6;add(G.box,C(M.t(x+Math.sin(a)*.215,3.93,z+Math.cos(a)*.215),M.ry(a),M.rx(.115),M.s(.03,.72,.03)),IRON)}/* Rahmen der Scheiben */
   add(G.cyl,C(M.t(x,3.72,z),M.s(.07,.22,.07)),"#fff3c8",{unlit:1});/* Glühstrumpf */
   add(G.quad,C(M.t(x,.06,z),M.rx(-Math.PI/2),M.s(8,8,1)),[1,.74,.42],{tex:blob,tr:1,unlit:1});/* Lichtkegel am Boden */
   LIGHTS.add([x,3.92,z],[1,.78,.46],2.4);LIGHTS.add([x,3.75,z],[1,.95,.8],.5);
