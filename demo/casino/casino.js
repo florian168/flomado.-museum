@@ -478,14 +478,14 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
     UI.chips=el("div","row");CHIPS.forEach(([v,c])=>{const b=btn(String(v),()=>{RL.chip=v},"ghost chip");b.style.background=c;b.dataset.v=v;UI.chips.append(b)});UI.chips.append(btn("Clear",rClear));UI.lock=btn("✓",rLock,"ghost chip");UI.lock.style.background="#1f8a3a";UI.lock.style.borderStyle="solid";UI.lock.style.fontSize="22px";UI.lock.title="lock in your bet";UI.chips.append(UI.lock);if(!TOUCH)UI.chips.append(exitB());B.hidden=!TOUCH;ui.append(B,UI.chips)}};
   const refresh=()=>{const s=CUR(),m=s?(s.tid==="bar"?"bar":s.tid==="blackjack"?"bj":s.tid==="roulette"?"rl":""):"";if(m!==mode)build(m);if(!m)return;
    if(m==="bar"){const busy=!!DK.type;UI.st.textContent=busy?["","enjoy your beer","enjoy your wine","cheers!"][DK.type]:"what can I get you?";for(const b of UI.row.children){if(!b.dataset.k)continue;const p=DRINKS[b.dataset.k][1];b.disabled=busy||bal<p}}
-   if(m==="bj"){const P=BJ.phase,betting=P==="bet",play=P==="player";UI.chips.hidden=!betting;UI.act.hidden=betting;UI.deal.disabled=BJ.bet<5||bal<Math.min(BJ.bet,100);
+   if(m==="bj"){const P=BJ.phase,betting=P==="bet",play=P==="player";UI.chips.hidden=!betting;UI.act.hidden=betting;UI.deal.disabled=BJ.bet<5||bal<Math.min(BJ.bet,100);UI.deal.style.background=UI.deal.disabled?"#8a8a8a":"#1f8a3a";
     UI.hit.disabled=UI.stand.disabled=!play;UI.dbl.disabled=!canDouble();UI.split.disabled=!canSplit();
     const dv=BJ.dealer.length?(BJ.holeUp?cval(BJ.dealer):cval(BJ.dealer.slice(0,1))):0;
     UI.st.textContent=betting?(BJ.msg==="not enough balance"?BJ.msg:"bet "+Math.min(BJ.bet,100)+"/100$"):P==="done"?BJ.msg:BJ.hands.map((h,i)=>(BJ.hands.length>1?(i===BJ.cur&&P==="player"?"▸ ":"")+"hand "+(i+1)+": ":"your hand: ")+cval(h)).join(" · ")+(dv?" · dealer "+(BJ.holeUp?"":"shows ")+dv:"")}
    if(m==="rl"){const{n,u}=rState(),tot=rTotal(),r=rnd(n);UI.st.textContent=u<TB?(RL.msg||Math.ceil(TB-u)+"s · bet "+tot+"/100$"):u<TL?"no more bets":r+" "+(r===0?"GREEN":REDS.includes(r)?"RED":"BLACK")+(RL.msg?" · "+RL.msg:"");
     for(const b of UI.chips.children)if(b.dataset.v)b.classList.toggle("on",+b.dataset.v===RL.chip);
     if(RL.locked&&u<TB)UI.st.textContent="bet locked · "+tot+" $ · spin in "+Math.ceil(TB-u)+" s";
-    UI.lock.disabled=RL.locked||u>=TB;for(const b of UI.chips.children)if(b!==UI.lock&&b.textContent!=="Exit (E)")b.disabled=RL.locked||u>=TB;UI.board.hidden=!TOUCH||RL.locked;
+    UI.lock.disabled=RL.locked||u>=TB||tot<=0;UI.lock.style.background=UI.lock.disabled?"#8a8a8a":"#1f8a3a";for(const b of UI.chips.children)if(b!==UI.lock&&b.textContent!=="Exit (E)")b.disabled=RL.locked||u>=TB;UI.board.hidden=!TOUCH||RL.locked;
     if(TOUCH){const B=UI.board,br=B.getBoundingClientRect(),k=[...RL.bets].join()+"|"+Math.round(br.width)+"x"+Math.round(br.height);if(k!==UI.mkSig){UI.mkSig=k;B.querySelectorAll(".mk").forEach(e=>e.remove());
      const a=UI.cells[3].getBoundingClientRect(),b=UI.cells[34].getBoundingClientRect();for(const[code,amt]of RL.bets){let x,y;const t=Math.floor(code/100);
       if(t===9||code===0){const c=UI.cells[code===0?0:code%100].getBoundingClientRect();x=c.left+c.width/2;y=c.top+c.height/2}
@@ -553,7 +553,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
     if(res.hidden||res.dataset.n!==String(n)){res.dataset.n=n;res.firstChild.textContent=r;res.firstChild.style.background=col==="red"?"#b3161c":col==="green"?"#1c7a3e":"#111";res.lastChild.textContent="number "+r+" "+col+" wins"+(RL.msg&&RL.seat?" · "+RL.msg:"");res.hidden=false}}else res.hidden=true}
    refresh()};
   const onSit=s=>{try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
-   if(s.tid==="blackjack"){BJ.seat=s;BJ.phase="bet";BJ.vis=[];BJ.hands=[];BJ.dealer=[];BJ.q=[];BJ.msg="";if(!BJ.bet)BJ.bet=10;sched(1.1,()=>{if(BJ.seat===s&&BJ.phase==="bet"&&bal>=5)deal()})}/* der Dealer teilt dem Neuen direkt aus */
+   if(s.tid==="blackjack"){BJ.seat=s;BJ.phase="bet";BJ.vis=[];BJ.hands=[];BJ.dealer=[];BJ.q=[];BJ.msg="";if(!BJ.bet)BJ.bet=10;}/* kein Auto-Deal: der Spieler setzt und bestätigt mit ✓ */
    if(s.tid==="roulette")RL.seat=s};
   /* Aufstehen während einer laufenden Runde: Einsatz verfällt */
   const note=document.createElement("div");note.className="leaveTxt";note.hidden=true;document.body.append(note);let noteT=0;
