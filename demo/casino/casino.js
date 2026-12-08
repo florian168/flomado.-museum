@@ -399,7 +399,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    setBal(bal+back);const net=back-BJ.bets.reduce((a,b)=>a+b,0);BJ.msg=res.join(" · ")+(net>0?" · +"+net+" $":net<0?" · "+net+" $":"");BJ.phase="done";BJ.doneT=now();
    sched(3.6,()=>{BJ.vis=[];BJ.hands=[];BJ.dealer=[];if(BJ.seat)BJ.phase="bet";else BJ.phase="idle"})};
   // ====================== ROULETTE ======================
-  const RLEN=40,TB=24,TL=33,ORDR=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+  const RLEN=46,TB=30,TL=39,ORDR=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
   const RL={seat:null,chip:10,bets:new Map(),round:-1,paid:-1,msg:"",hover:-1,locked:false,lockN:-1};
   const tS=()=>ltT()/1000,rnd=n=>{let h=Math.imul((n|0)^0x9e3779b9,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return(h>>>0)%37};
   const ET=10*(1-Math.exp(-(RLEN-TB)/4));
@@ -505,7 +505,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    /* Blackjack-Dealer: Kartenstapel immer in der rechten Hand, teilt mit der linken aus */
    const dp=Math.max(pulse(BJ.pulse,.55),pulse(peerPulse,.55)),fd=staff(D,BJT.x,BJT.z+.55,Math.PI,t,.62+Math.sin(t*1.3)*.03,.06,.18+.82*dp,0);dealerR=hpos(fd.fas[0]);dealerL=hpos(fd.fas[1]);
    /* Croupier dreht den Kessel nur mit der rechten Hand */
-   const{u}=rState(),sp=Math.max(u>22.8&&u<24.6?Math.sin((u-22.8)/1.8*Math.PI):0,u>33.4&&u<34.6?Math.sin((u-33.4)/1.2*Math.PI)*.6:0);staff(D,RLT.x,RW.z+.95,Math.PI,t,.12+.88*sp,.05,.1+Math.sin(t*.9)*.03,1.7);
+   const{u}=rState(),sp=Math.max(u>TB-1.2&&u<TB+.6?Math.sin((u-TB+1.2)/1.8*Math.PI):0,u>33.4&&u<34.6?Math.sin((u-33.4)/1.2*Math.PI)*.6:0);staff(D,RLT.x,RW.z+.95,Math.PI,t,.12+.88*sp,.05,.1+Math.sin(t*.9)*.03,1.7);
    /* Barkeeper lehnt am Tresen und wischt ab und zu mit rechts */
    const wipe=Math.max(0,Math.sin(t*.21+1))**4;staff(D,BART.x-4.65,BART.z,-Math.PI/2,t,.55+wipe*.18*Math.sin(t*5),.16,.55,3.1);
    /* Empfang schaut auf den Monitor und tippt */
