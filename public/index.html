@@ -430,7 +430,7 @@ $("startBtns").addEventListener("click",e=>{if(!window.__homeOpen)return;const b
 $("enter").onclick=()=>{document.body.classList.remove("pre");startMusic();started=true;show(null);cv.focus();try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 cv.addEventListener("click",()=>{if(!modal&&!document.pointerLockElement){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}});
 document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===cv});
-const keys=new Set();let cy=0,cp=.04,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(pointer:coarse)").matches;
+const keys=new Set();let cy=.92,cp=.06,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(pointer:coarse)").matches;
 addEventListener("keydown",e=>{if(INTRO.on){if(e.key===" ")e.preventDefault();return}const k=e.key.toLowerCase();
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
  if(k==="z"&&started){if(!modal)show("listV");return}/* Z nur öffnen, schließen mit E */
@@ -727,7 +727,8 @@ function driveStep(dt,thr,steer){const f=[Math.sin(CAR.h),Math.cos(CAR.h)],r=[-M
  const R2=Math.hypot(CAR.x,CAR.z);if(R2>WORLD_R){CAR.x*=WORLD_R/R2;CAR.z*=WORLD_R/R2;CAR.vx*=.5;CAR.vz*=.5}
  /* Laternen & Weihnachtsbaum: Auto prallt ab */
  for(const[px,pz,pr]of POSTS){const dx=px-CAR.x,dz=pz-CAR.z;if(dx*dx+dz*dz>25)continue;const sf=Math.sin(CAR.h),cf=Math.cos(CAR.h),fw=dx*sf+dz*cf,lt=-dx*cf+dz*sf,ef=2.6+pr-Math.abs(fw),el=1.05+pr-Math.abs(lt);
-  if(ef>0&&el>0){let nx,nz,pen;if(el<ef){const q=Math.sign(lt)||1;nx=cf*q;nz=-sf*q;pen=el}else{const q=Math.sign(fw)||1;nx=-sf*q;nz=-cf*q;pen=ef}CAR.x+=nx*pen;CAR.z+=nz*pen;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.5*vn*nx;CAR.vz-=1.5*vn*nz}}}}
+  if(ef>0&&el>0){let nx,nz,pen;if(el<ef){const q=Math.sign(lt)||1;nx=cf*q;nz=-sf*q;pen=el}else{const q=Math.sign(fw)||1;nx=-sf*q;nz=-cf*q;pen=ef}CAR.x+=nx*pen;CAR.z+=nz*pen;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.5*vn*nx;CAR.vz-=1.5*vn*nz}}}
+ for(const[x0,x1,z0,z1]of CARBOX){const cx=Math.max(x0,Math.min(CAR.x,x1)),cz=Math.max(z0,Math.min(CAR.z,z1)),dx=CAR.x-cx,dz=CAR.z-cz,d=Math.hypot(dx,dz);if(d<2.3){let nx=0,nz=-1;if(d>1e-4){nx=dx/d;nz=dz/d}CAR.x=cx+nx*2.3;CAR.z=cz+nz*2.3;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.35*vn*nx;CAR.vz-=1.35*vn*nz}}}}
 // Lichtkegel von oben auf den Milchglas-Block
 G.beam=cylT(.5,.12,28,false);G.upb=cylT(.16,1,20,false);
 
@@ -816,7 +817,7 @@ G.hx=cylT(.5,.5,6,true);G.lg=cylT(.34,.5,6,true);G.lr=cylT(.5,.08,6,true);
   COL.push([x-.28,x+.28,z-.28,z+.28,5]);POSTS.push([x,z,.3])};
  for(let x=9;x<=135;x+=18)for(const sx of[-1,1]){lamp(sx*x,19.1,0);lamp(sx*x,28.9,Math.PI)}}
 // --- Weihnachtsbaum links vor dem Eingang: dunkle Silhouette, Fokus auf die Lichter ---
-{const TX=-7.6,TZ=9.6,r=R(1224),TI=[...Array(10)].map((_,i)=>[.5+i*.62,2.25*(1-i/10.5)+.12]),TH=1.75;
+{const TX=-11.6,TZ=9.6,r=R(1224),TI=[...Array(10)].map((_,i)=>[.5+i*.62,2.25*(1-i/10.5)+.12]),TH=1.75;
  add(G.cyl,C(M.t(TX,.45,TZ),M.s(.5,.9,.5)),"#1c140e");add(G.box,B(TX-.75,TX+.75,0,.42,TZ-.75,TZ+.75),"#1a120c");
  TI.forEach(([y,rr],i)=>add(G.cone,C(M.t(TX,y+TH/2,TZ),M.ry(i*.7),M.rz((r()-.5)*.06),M.s(rr*2,TH,rr*2)),i%2?"#0a120d":"#0d1610"));
  const env=y=>{let m=0;for(const[y0,rr]of TI){const u=(y-y0)/TH;if(u>=0&&u<=1)m=Math.max(m,rr*(1-u*.92))}return m};
@@ -847,6 +848,85 @@ const MOON=(()=>{const tx=cvT(512,512,(x)=>{x.translate(256,256);const g=x.creat
   const r=R(5);for(let k=0;k<14;k++){const px=8+r()*78,py=(r()-.5)*160;if(px*px+py*py>86*86)continue;x.fillStyle="rgba(170,165,150,"+(.18+r()*.2)+")";x.beginPath();x.arc(px,py,4+r()*13,0,7);x.fill()}x.restore()});
  const d=[-.36,.31,-.88],l=Math.hypot(...d),D2=d.map(v=>v/l),yaw=Math.atan2(-D2[0],-D2[2]),pit=Math.asin(D2[1]);
  return{draw(eye){drawO({g:G.quad,m:C(M.t(eye[0]+D2[0]*250,eye[1]+D2[1]*250,eye[2]+D2[2]*250),M.ry(yaw),M.rx(pit),M.rz(-.5),M.s(34,34,1)),c:[1,1,1],tex:tx,unlit:1,in:1,tr:1})}}})();
+// ===== Baustelle gegenüber (Platzhalter für ein späteres Gebäude): neutraler Block + Bauschild =====
+const CARBOX=[];
+{const X0=14.75,X1=29.25,Z0=34,Z1=48.5,BH=5;
+ // Rohbau: Bodenplatte, Stützen mit Bewehrung, halbfertige Mauern, halbe Decke, Gerüst, Bauzaun, Kran (keine Gestaltung erkennbar)
+ const blockT=cvT(256,256,(x,w,h)=>{const r=R(77);x.fillStyle="#6e6b66";x.fillRect(0,0,w,h);for(let j=0;j<8;j++)for(let i=-1;i<5;i++){const g=150+r()*25|0;x.fillStyle=`rgb(${g},${g-3},${g-8})`;x.fillRect(i*64+(j%2)*32+2,j*32+2,60,28)}});
+ const meshT=cvT(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle="rgba(190,195,198,.85)";x.lineWidth=2;for(let i=0;i<=w;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let j=0;j<=h;j+=32){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke()}});
+ const latT=cvT(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle="#e0b000";x.lineWidth=9;x.strokeRect(0,0,w,h);x.lineWidth=6;x.beginPath();x.moveTo(0,0);x.lineTo(w,h);x.moveTo(w,0);x.lineTo(0,h);x.stroke()});
+ const CON="#8f8b84",PIPE="#9ea3a6",WOOD="#7a5a36",FY=.45,WH=4.6;
+ const blk=(x0,x1,y0,y1,z0,z1)=>{add(G.box,B(x0,x1,y0,y1,z0,z1),[.4,.39,.37],{tex:blockT,unlit:1});COL.push([x0,x1,z0,z1,y1])};
+ add(G.box,B(X0,X1,0,FY,Z0,Z1),[.2,.195,.19],{unlit:1});COL.push([X0,X1,Z0,Z1,FY]);
+ /* Stützen + herausstehende Bewehrung */
+ const GX=[X0+.2,X0+3.8,X0+7.25,X1-3.8,X1-.2],GZ=[Z0+.2,Z0+3.8,Z0+7.25,Z1-3.8,Z1-.2];
+ GX.forEach((x,i)=>GZ.forEach((z,j)=>{const top=(i+j)%3===1&&j<2?2.9:WH;add(G.box,B(x-.2,x+.2,FY,top,z-.2,z+.2),[.3,.295,.285],{unlit:1});COL.push([x-.2,x+.2,z-.2,z+.2,top]);
+  if(top<WH||j<2)for(const[a,b]of[[-.1,-.1],[.1,-.1],[-.1,.1],[.1,.1]])add(G.cyl,segM([x+a,top,z+b],[x+a*1.6,top+.75,z+b*1.4],.012),"#4a2e22")}));
+ /* hintere Hälfte schon mit Decke (+ Abstützungen) */
+ add(G.box,B(X0,X1,WH,WH+.25,Z0+7.05,Z1),[.27,.265,.255],{unlit:1});COL.push([X0,X1,Z0+7.05,Z1,WH+.25]);
+ for(let x=X0+1.8;x<X1-1;x+=2.6)add(G.cyl,C(M.t(x,(FY+WH)/2,Z0+8.6),M.s(.08,WH-FY,.08)),"#c9a04a");
+ for(let x=X0+.5;x<X1;x+=1.1)add(G.cyl,segM([x,WH+.25,Z1-.3],[x+.05,WH+.95,Z1-.3],.012),"#4a2e22");
+ /* Mauern: hinten fertig, Seiten gestuft (wird noch gemauert), vorne nur die ersten Schichten */
+ blk(X0+.4,X1-.4,FY,WH,Z1-.4,Z1-.15);
+ [[WH,0,4.2],[3.6,4.2,7.0],[2.6,7.0,9.2],[1.4,9.2,11.6],[.95,11.6,14.1]].forEach(([y1,a,b])=>blk(X1-.4,X1-.15,FY,y1,Z0+a,Z0+b));
+ [[2.2,0,3.4],[1.6,3.4,7.0],[3.2,7.0,10.6],[WH,10.6,14.1]].forEach(([y1,a,b])=>blk(X0+.15,X0+.4,FY,y1,Z0+a+.4,Z0+b));
+ [[1.05,3.2,6.8],[.75,6.8,9.6],[1.3,9.6,13.9]].forEach(([y1,a,b])=>blk(X0+a,X0+b,FY,y1,Z0+.15,Z0+.4));
+ /* Gerüst vorne und rechts: Rohre, Riegel, Bohlen, Diagonalen, grünes Netz */
+ const scaf=(ax,az,bx,bz,ox,oz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.round(L/2.1),ux=(bx-ax)/L,uz=(bz-az)/L;
+  for(let i=0;i<=n;i++){const t=i*L/n,x=ax+ux*t,z=az+uz*t;for(const k of[0,1]){const px=x+ox*k*.75,pz=z+oz*k*.75;add(G.cyl,C(M.t(px,3.3,pz),M.s(.05,6.6,.05)),PIPE);add(G.box,B(px-.12,px+.12,0,.04,pz-.12,pz+.12),"#555")}
+   for(const y of[2.1,4.2,6.3])add(G.cyl,segM([x,y,z],[x+ox*.75,y,z+oz*.75],.022),PIPE)}
+  for(const k of[0,1])for(const y of[2.1,4.2,6.3,1.05,3.15,5.25])add(G.cyl,segM([ax+ox*k*.75,y,az+oz*k*.75],[bx+ox*k*.75,y,bz+oz*k*.75],.022),PIPE);
+  for(const y of[2.1,4.2,6.3]){const p=[ax+ox*.375,bx+ox*.375].sort((a,b)=>a-b),q=[az+oz*.375,bz+oz*.375].sort((a,b)=>a-b);add(G.box,B(p[0]-.36*Math.abs(oz),p[1]+.36*Math.abs(oz),y+.02,y+.07,q[0]-.36*Math.abs(ox),q[1]+.36*Math.abs(ox)),[.3,.21,.12],{unlit:1})}
+  for(let i=0;i<n;i+=2){const t0=i*L/n,t1=(i+1)*L/n;add(G.cyl,segM([ax+ux*t0+ox*.75,.1,az+uz*t0+oz*.75],[ax+ux*t1+ox*.75,4.2,az+uz*t1+oz*.75],.02),PIPE)}
+  const mx=(ax+bx)/2+ox*.78,mz=(az+bz)/2+oz*.78;add(G.quad,C(M.t(mx,4.95,mz),M.ry(Math.atan2(ox,oz)),M.s(L,3.3,1)),[.045,.12,.065],{tr:1,a:.55,unlit:1});add(G.quad,C(M.t(mx,4.95,mz),M.ry(Math.atan2(ox,oz)+Math.PI),M.s(L,3.3,1)),[.045,.12,.065],{tr:1,a:.55,unlit:1})};
+ scaf(X0,Z0-.3,X1,Z0-.3,0,-1);scaf(X0-.3,Z0,X0-.3,Z1,-1,0);
+ /* Bauzaun ringsum (nicht begehbar), vorne mit Netzfeldern */
+ {const FX0=X0-1.6,FX1=X1+3.6,FZ0=Z0-1.9,FZ1=Z1+1.2,run=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/3.45);for(let i=0;i<n;i++){const x0=ax+(bx-ax)*i/n,z0=az+(bz-az)*i/n,x1=ax+(bx-ax)*(i+1)/n,z1=az+(bz-az)*(i+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2,ry=Math.atan2(z1-z0,x1-x0),l=Math.hypot(x1-x0,z1-z0);
+   for(const ro of[0,Math.PI])add(G.quad,C(M.t(mx,1.05,mz),M.ry(-ry+ro),M.s(l-.06,1.9,1)),[1,1,1],{tex:meshT,tr:1});add(G.cyl,segM([x0,.1,z0],[x0,2.0,z0],.025),PIPE);add(G.cyl,segM([x0,2.0,z0],[x1,2.0,z1],.02),PIPE);add(G.cyl,segM([x0,.12,z0],[x1,.12,z1],.02),PIPE);
+   add(G.box,C(M.t(x0,.08,z0),M.ry(-ry),M.s(.7,.16,.2)),"#7d7a74")}
+  COL.push([Math.min(ax,bx)-.08,Math.max(ax,bx)+.08,Math.min(az,bz)-.08,Math.max(az,bz)+.08,2.05])};
+  run(FX0,FZ0,FX1,FZ0);run(FX1,FZ0,FX1,FZ1);run(FX1,FZ1,FX0,FZ1);run(FX0,FZ1,FX0,FZ0);CARBOX.push([FX0-.2,FX1+.2,FZ0-.2,FZ1+.2])
+  /* Material: Paletten mit Steinen, Zementsäcke, Mischer */
+  for(const[px,pz]of[[X1+1.2,Z0+1.5],[X1+1.2,Z0+3.2]]){add(G.box,B(px-.6,px+.6,0,.14,pz-.5,pz+.5),WOOD);add(G.box,B(px-.55,px+.55,.14,.95,pz-.45,pz+.45),[.4,.39,.37],{tex:blockT,unlit:1})}
+  add(G.box,B(X1+.7,X1+1.7,0,.12,Z0+5,Z0+6),WOOD);for(let k=0;k<6;k++)add(G.box,C(M.t(X1+1.2+(k%2-.5)*.4,.2+Math.floor(k/2)*.13,Z0+5.5),M.ry(k*.2),M.s(.4,.12,.65)),"#c9bfa8");
+  {const mx=X1+1.6,mz=Z0+9;add(G.box,B(mx-.4,mx+.4,.3,.7,mz-.55,mz+.55),"#e8560e");add(G.sph,C(M.t(mx,1.05,mz),M.rx(.6),M.s(.9,1.2,.9)),"#ef6a18");add(G.cyl,C(M.t(mx,1.55,mz+.42),M.rx(.6),M.s(.5,.25,.5)),"#d24c0c");for(const s of[-1,1])add(G.cyl,C(M.t(mx+s*.42,.3,mz-.3),M.rz(Math.PI/2),M.s(.5,.1,.5)),"#151515")}
+  /* Turmdrehkran hinten rechts, rotes Warnlicht oben */
+  {const cx=X1+2.1,cz=Z1-1.2,MH=22;add(G.box,B(cx-1.3,cx+1.3,0,.6,cz-1.3,cz+1.3),"#7d7a74");add(G.box,B(cx-.45,cx+.45,.6,MH,cz-.45,cz+.45),[.7,.7,.7],{tex:latT,tr:1,unlit:1});
+   add(G.box,B(cx-.55,cx+.55,MH,MH+1.0,cz-.55,cz+.55),"#e0b000");add(G.box,B(cx-.1,cx+.75,MH-.2,MH+.85,cz+.5,cz+1.4),"#d9d4c4");
+   add(G.box,B(cx-24,cx+.4,MH+1,MH+1.9,cz-.4,cz+.4),[.7,.7,.7],{tex:latT,tr:1,unlit:1});add(G.box,B(cx+.4,cx+8,MH+1,MH+1.7,cz-.45,cz+.45),[.7,.7,.7],{tex:latT,tr:1,unlit:1});add(G.box,B(cx+6,cx+8,MH-.2,MH+1.1,cz-.8,cz+.8),"#6f6c66");
+   add(G.box,B(cx-.3,cx+.3,MH+1.9,MH+5,cz-.3,cz+.3),[.7,.7,.7],{tex:latT,tr:1,unlit:1});add(G.cyl,segM([cx,MH+5,cz],[cx-23.5,MH+1.9,cz],.03),"#333");add(G.cyl,segM([cx,MH+5,cz],[cx+7.8,MH+1.7,cz],.03),"#333");
+   add(G.box,B(cx-12.3,cx-11.7,MH+.7,MH+1,cz-.3,cz+.3),"#333");add(G.cyl,segM([cx-12,MH+.8,cz],[cx-12,9,cz],.012),"#222");add(G.box,B(cx-12.25,cx-11.75,8.6,9,cz-.12,cz+.12),"#e0b000");
+   COL.push([cx-.5,cx+.5,cz-.5,cz+.5,MH+1]);LIGHTS.add([cx,MH+5.2,cz],[1,.1,.05],1.6,0,2.2);LIGHTS.add([cx-23.8,MH+2.1,cz],[1,.1,.05],1.2,1.5,2.2)}
+  /* Baustrahler */
+  {const lx=X1+2.4,lz=Z0-1.2;add(G.cyl,C(M.t(lx,2.2,lz),M.s(.08,4.4,.08)),"#333");add(G.box,C(M.t(lx-.1,4.4,lz),M.rz(.5),M.s(.5,.35,.2)),"#222");add(G.box,C(M.t(lx-.2,4.35,lz),M.rz(.5),M.s(.42,.05,.16)),[1,.97,.9],{unlit:1});LIGHTS.add([lx-.25,4.3,lz],[1,.95,.85],1.6);add(G.quad,C(M.t(lx-4,.05,lz+3),M.rx(-Math.PI/2),M.s(11,9,1)),[.9,.9,.85],{tex:blob,tr:1,unlit:1,a:.5})}}
+
+ // Bauschild (gelb, retroreflektierend, leicht verwittert) auf zwei verzinkten Pfosten
+ const SX=22,SZ=31.25,signT=cvT(1024,512,(x,w,h)=>{const r=R(404);x.fillStyle="#f2c200";x.fillRect(0,0,w,h);
+   for(let i=0;i<2600;i++){x.fillStyle=`rgba(${r()<.5?255:120},${r()<.5?230:90},0,${r()*.06})`;x.fillRect(r()*w,r()*h,1+r()*3,1+r()*3)}/* Reflexfolien-Struktur */
+   const g=x.createLinearGradient(0,h*.55,0,h);g.addColorStop(0,"rgba(80,60,20,0)");g.addColorStop(1,"rgba(80,60,20,.28)");x.fillStyle=g;x.fillRect(0,0,w,h);/* Schmutz unten */
+   for(let i=0;i<40;i++){x.strokeStyle=`rgba(255,255,255,${.05+r()*.12})`;x.lineWidth=.6+r();x.beginPath();const px=r()*w,py=r()*h;x.moveTo(px,py);x.lineTo(px+(r()-.5)*60,py+(r()-.5)*14);x.stroke()}/* Kratzer */
+   x.strokeStyle="#111";x.lineWidth=18;x.strokeRect(22,22,w-44,h-44);
+   // Warndreieck "Arbeitsstelle" mit Arbeiter-Piktogramm
+   x.save();x.translate(225,262);x.fillStyle="#fff";x.strokeStyle="#c8102e";x.lineWidth=26;x.lineJoin="round";x.beginPath();x.moveTo(0,-160);x.lineTo(160,120);x.lineTo(-160,120);x.closePath();x.fill();x.stroke();
+   x.fillStyle="#111";x.strokeStyle="#111";x.lineCap="round";x.beginPath();x.arc(-8,-38,15,0,7);x.fill();x.lineWidth=17;x.beginPath();x.moveTo(-14,-18);x.lineTo(-32,38);x.stroke();
+   x.lineWidth=13;x.beginPath();x.moveTo(-32,38);x.lineTo(-58,90);x.moveTo(-32,38);x.lineTo(-4,62);x.lineTo(-10,92);x.stroke();x.beginPath();x.moveTo(-16,-8);x.lineTo(16,18);x.moveTo(-18,0);x.lineTo(10,34);x.stroke();
+   x.lineWidth=7;x.beginPath();x.moveTo(-6,-20);x.lineTo(56,62);x.stroke();x.beginPath();x.moveTo(44,60);x.lineTo(72,58);x.lineTo(74,82);x.closePath();x.fill();
+   x.beginPath();x.moveTo(40,98);x.quadraticCurveTo(88,40,128,98);x.closePath();x.fill();x.restore();
+   x.fillStyle="#111";x.textAlign="center";x.textBaseline="middle";x.font="900 110px Arial, Helvetica, sans-serif";x.fillText("UNDER",680,185);x.font="900 82px Arial, Helvetica, sans-serif";x.fillText("CONSTRUCTION",680,320,540);
+   x.fillStyle="rgba(17,17,17,.75)";for(const[px,py]of[[48,48],[w-48,48],[48,h-48],[w-48,h-48]]){x.beginPath();x.arc(px,py,9,0,7);x.fill()}});/* Nieten */
+ const SW=3.2,SH=1.6,SY=1.45;
+ add(G.box,B(SX-SW/2-.04,SX+SW/2+.04,SY-.04,SY+SH+.04,SZ+.02,SZ+.07),"#9aa0a4");/* Alu-Trägerplatte */
+ add(G.quad,C(M.t(SX,SY+SH/2,SZ+.015),M.ry(Math.PI),M.s(SW,SH,1)),[.62,.58,.5],{tex:signT,unlit:1});
+ for(const dx of[-1.05,1.05]){add(G.cyl,C(M.t(SX+dx,(SY+SH+.25)/2,SZ+.12),M.s(.09,SY+SH+.25,.09)),"#a7abad");add(G.cyl,C(M.t(SX+dx,SY+SH+.27,SZ+.12),M.s(.1,.04,.1)),"#6d7173");
+  for(const y of[SY+.25,SY+SH-.25])add(G.box,B(SX+dx-.07,SX+dx+.07,y-.04,y+.04,SZ+.06,SZ+.16),"#7c8083");/* Rohrschellen */
+  add(G.box,B(SX+dx-.22,SX+dx+.22,0,.12,SZ-.1,SZ+.34),"#5f5c58");/* Fußplatte/Betonsockel */
+  COL.push([SX+dx-.2,SX+dx+.2,SZ-.05,SZ+.3,SY+SH])}POSTS.push([SX-1.05,SZ+.12,.15],[SX+1.05,SZ+.12,.15]);
+ // rot-weiße Absperrschranke mit Warnleuchte, zwei Leitkegel
+ const strT=cvT(256,32,(x,w,h)=>{for(let i=-1;i<10;i++){x.fillStyle=i%2?"#f4f4f0":"#c8102e";x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32+32,0);x.lineTo(i*32+16,h);x.lineTo(i*32-16,h);x.fill()}});
+ const BXa=17.6,BXb=26.4,BZ=30.7;add(G.box,B(BXa,BXb,.78,.98,BZ-.025,BZ+.025),[.7,.7,.7],{tex:strT});
+ for(const bx of[BXa+.3,BXb-.3]){add(G.box,B(bx-.04,bx+.04,0,1.0,BZ-.04,BZ+.04),"#d8d8d4");add(G.box,B(bx-.08,bx+.08,0,.08,BZ-.35,BZ+.35),"#2a2a2a")}
+ add(G.box,B(BXb-.42,BXb-.18,.98,1.12,BZ-.05,BZ+.05),"#222");add(G.cyl,C(M.t(BXb-.3,1.2,BZ),M.rx(Math.PI/2),M.s(.17,.07,.17)),[1,.55,.08],{unlit:1});LIGHTS.add([BXb-.3,1.2,BZ-.05],[1,.5,.06],1.1,0,5.5);
+ for(const cx of[16.4,27.8]){add(G.box,B(cx-.2,cx+.2,0,.04,BZ-.2,BZ+.2),"#1a1a1a");add(G.cone,C(M.t(cx,.37,BZ),M.s(.32,.68,.32)),"#e8560e");for(const y of[.38,.55])add(G.cyl,C(M.t(cx,y,BZ),M.s(.33-y*.33,.06,.33-y*.33)),"#e9e9e6")}}
 function figure(D,R0,col,mv,ph,t,ex={}){const fp=ex.fp||0,rc=ex.rc||0,md=ex.md||0;if("fp"in ex||"rc"in ex||"md"in ex){ex={...ex};delete ex.fp;delete ex.rc;delete ex.md}const part=(g,m)=>D.push({g,m,c:col,...ex});
  const pel=C(R0,M.t(0,.98,0),M.ry(Math.sin(ph)*.12*mv));part(G.hip,C(pel,M.s(1,1,.8)));
  for(const s of[-1,1]){const sw=Math.sin(ph+(s>0?0:Math.PI))*mv,hipA=-sw*.5*(1-fp)+fp*(.32+s*.06+Math.sin(t*2.3+s)*.04),knee=(mv*Math.max(0,Math.sin(ph+(s>0?0:Math.PI)+1.4))*.95+.05)*(1-fp)+fp*(.55+s*.08);
@@ -904,7 +984,7 @@ const OBJ={
   const r=R(11);for(let k=0;k<12;k++){const f=k/12*Math.PI*2+t*.4,rad=.3+r()*.18;o(G.box,[Math.cos(f)*rad,.08+r()*.5+Math.sin(t+k)*.03,Math.sin(f)*rad],[.05+r()*.08,.05+r()*.09,.015],["#ff4400","#111","#f5f5f5"][k%3],C(M.ry(t+k),M.rx(t*.7+k)))}}};
 
 // Figur & Steuerung
-const P={x:0,z:50,y:0,yaw:Math.PI,ph:0};let camD=7;
+const P={x:17.4,z:20.25,y:0,yaw:-2.22,ph:0};let camD=7;
 const gh=(x,z)=>{const a=Math.abs(x);if(a<=19&&z<=3&&z>=-43)return FL;if(a<=19.75&&z<=3.75&&z>=-43.75)return .6;if(a<=20.5&&z<=4.5&&z>=-44.5)return .3;return 0};
 const inCella=(x,z)=>Math.abs(x)<15.5&&z<-.5&&z>-39.5;
 function collide(){const r=.4;for(const cb of COL){const[x0,x1,z0,z1]=cb;if(P.y>(cb.length>4?cb[4]:2.2)-.3)continue;const cx=Math.max(x0,Math.min(P.x,x1)),cz=Math.max(z0,Math.min(P.z,z1)),dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz);
@@ -1108,7 +1188,7 @@ function medDrawAt(D,el,PX,PY,PZ){const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),a=sm((el
 const MP={ws:null,id:null,peers:new Map(),fails:0,last:"",lastT:0,tried:false};
 function mpUrl(){try{const q=new URLSearchParams(location.search).get("mp");if(q)return q}catch(e){}
  return /(^|\.)pages\.dev$/.test(location.hostname)?(location.protocol==="https:"?"wss://":"ws://")+location.host+"/mp":null}
-window.__respawn=()=>{try{if(driving)carAct()}catch(e){}P.x=0;P.z=50;P.y=0;P.yaw=Math.PI;P.moving=false;cy=0;cp=.04;vy=0;if(MED.on){MED.on=false;MED.k=0}};
+window.__respawn=()=>{try{if(driving)carAct()}catch(e){}P.x=17.4;P.z=20.25;P.y=0;P.yaw=-2.22;P.moving=false;cy=.92;cp=.06;vy=0;if(MED.on){MED.on=false;MED.k=0}};
 window.__mpSet=off=>{window.__mpOff=off;if(off){const w=MP.ws;MP.ws=null;MP.id=null;MP.peers.clear();if(w)try{w.close()}catch(_){}}else{MP.fails=0;MP.tried=true;mpConnect()}};
 function mpConnect(){const u=mpUrl();if(!u||MP.ws)return;let ws,ok=false;try{ws=new WebSocket(u)}catch(e){return}MP.ws=ws;
  ws.onmessage=e=>{const d=String(e.data),c=d[0];
