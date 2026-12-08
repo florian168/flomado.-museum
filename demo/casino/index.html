@@ -1313,7 +1313,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
     UI.st.textContent=betting?(BJ.msg||"place your bet · max 100 $ · bet "+Math.min(BJ.bet,100)+" $"):P==="done"?BJ.msg:BJ.hands.map((h,i)=>(BJ.hands.length>1?(i===BJ.cur&&P==="player"?"▸ ":"")+"hand "+(i+1)+": ":"your hand: ")+cval(h)).join(" · ")+(dv?" · dealer "+(BJ.holeUp?"":"shows ")+dv:"")}
    if(m==="rl"){const{n,u}=rState(),tot=rTotal(),r=rnd(n);UI.st.textContent=u<TB?(RL.msg||"place your bets · "+Math.ceil(TB-u)+" s · bet "+tot+" / 100 $"):u<TL?"no more bets":r+" "+(r===0?"GREEN":REDS.includes(r)?"RED":"BLACK")+(RL.msg?" · "+RL.msg:"");
     for(const b of UI.chips.children)if(b.dataset.v)b.classList.toggle("on",+b.dataset.v===RL.chip);
-    if(!TOUCH&&u<TB&&!RL.msg)UI.st.textContent="click the table to bet · lines = split, corner, street · "+Math.ceil(TB-u)+" s · bet "+tot+" / 100 $";
+    if(!TOUCH&&u<TB&&!RL.msg)UI.st.textContent="click the table to bet · "+Math.ceil(TB-u)+" s · bet "+tot+" / 100 $";
     if(TOUCH){const B=UI.board,br=B.getBoundingClientRect(),k=[...RL.bets].join()+"|"+Math.round(br.width)+"x"+Math.round(br.height);if(k!==UI.mkSig){UI.mkSig=k;B.querySelectorAll(".mk").forEach(e=>e.remove());
      const a=UI.cells[3].getBoundingClientRect(),b=UI.cells[34].getBoundingClientRect();for(const[code,amt]of RL.bets){let x,y;const t=Math.floor(code/100);
       if(t===9||code===0){const c=UI.cells[code===0?0:code%100].getBoundingClientRect();x=c.left+c.width/2;y=c.top+c.height/2}
