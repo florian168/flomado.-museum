@@ -279,7 +279,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    ST.k+=((ST.i>=0?1:0)-ST.k)*Math.min(1,dt*7);GAME.step(dt)},
   near(){api.cand=-1;if(!inside(P.x,P.z)||P.y>FY+.5)return;let best=9;SEATS.forEach((s,i)=>{const d=Math.hypot(P.x-s.x,P.z-s.z)-(s.kind==="sofa"?.45:0);if(d<1.05&&d<best){best=d;api.cand=i}});if(api.cand>=0)near=-7},
   eyeOf(s){const f=[Math.sin(s.yaw),Math.cos(s.yaw)],rl=s.tid==="roulette";return[s.x+f[0]*(rl?.3:.24),FY+s.h+(rl?1.28:1.0),s.z+f[1]*(rl?.3:.24)]},
-  sit(){const s=SEATS[api.cand];if(!s)return;ST.i=api.cand;ST.t0=performance.now();ST.e0=CAMV?CAMV.e.slice():null;ST.T0=CAMV?CAMV.T.slice():null;P.x=s.x;P.z=s.z;P.y=FY;P.yaw=s.yaw;P.moving=false;vy=0;FP=0;keys.clear();
+  sit(){const s=SEATS[api.cand];if(!s)return;ST.i=api.cand;ST.t0=performance.now();ST.bv=undefined;ST.b0=0;ST.be=null;ST.e0=CAMV?CAMV.e.slice():null;ST.T0=CAMV?CAMV.T.slice():null;P.x=s.x;P.z=s.z;P.y=FY;P.yaw=s.yaw;P.moving=false;vy=0;FP=0;keys.clear();
    const e=api.eyeOf(s),d=[s.look[0]-e[0],s.look[1]-e[1],s.look[2]-e[2]],l=Math.hypot(...d);cy=Math.atan2(-d[0],-d[2]);cp=Math.asin(Math.max(-1,Math.min(1,-d[1]/l)));window.__cpmin=-.75;GAME.onSit(s)},
   stand(){const s=SEATS[ST.i];GAME.onStand(s);ST.i=-1;window.__cpmin=undefined;const f=[Math.sin(s.yaw),Math.cos(s.yaw)],r=[f[1],-f[0]];
    const cand=(s.kind==="sofa"?[[f,.95],[f,1.3],[r,1.1],[r,-1.1]]:[[f,-.85],[f,-1.2],[r,.85],[r,-.85],[f,1.1]]).map(([d,k])=>[s.x+d[0]*k,s.z+d[1]*k]);
@@ -288,7 +288,22 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    if(!inside(P.x,P.z)){P.x=s.x;P.z=s.z}/* nie außerhalb des Casinos landen */cy=s.yaw+Math.PI;cp=.12;camD=3},
   key(){if(ST.i>=0){api.stand();return true}if(near===-7&&api.cand>=0){api.sit();return true}return false},
   seatStep(dt){P.moving=false;FP=0;const pe=$("prompt");pe.hidden=!!modal||GAME.ui();pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("stand up");$("eBtn").hidden=!(TOUCH&&!modal);if(TOUCH){$("eBtn").textContent="Stand";$("flyBtn").hidden=true}ambSet(false)},
-  cam(){if(ST.i<0)return null;const s=SEATS[ST.i],base=s.yaw+Math.PI;let d=Math.atan2(Math.sin(cy-base),Math.cos(cy-base));d=Math.max(-1.75,Math.min(1.75,d));cy=base+d;
+  boardCam(s){/* Blick auf das ganze Wettfeld: Abstand so gewählt, dass alle 4 Ecken ins Bild passen */
+   const c=[RLT.x,FY+.887,RLT.z-.3],hx=s.x-c[0],hz=(s.z-c[2])*.3,hl=Math.hypot(hx,hz)||1,el=1.0,dir=[hx/hl*Math.cos(el),Math.sin(el),hz/hl*Math.cos(el)];
+   const asp=Math.max(.3,cv.clientWidth/Math.max(1,cv.clientHeight)),ty=Math.tan(.475),tx=ty*asp,K=[[-.62,-.98],[.62,-.98],[-.62,.98],[.62,.98]].map(([a,b])=>[c[0]+a,c[1]+.02,c[2]+b]);
+   const T=[c[0]-dir[0]*.12/Math.cos(el)*Math.cos(el),c[1],c[2]-dir[2]*.12];/* Ziel leicht zum Spieler hin, damit das Feld über der Knopfleiste sitzt */
+   const fits=d=>{const e=[c[0]+dir[0]*d,c[1]+dir[1]*d,c[2]+dir[2]*d],f=[T[0]-e[0],T[1]-e[1],T[2]-e[2]],fl=Math.hypot(...f);f[0]/=fl;f[1]/=fl;f[2]/=fl;
+    let r=[-f[2],0,f[0]];const rl=Math.hypot(...r)||1;r=r.map(v=>v/rl);const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
+    return K.every(p=>{const v=[p[0]-e[0],p[1]-e[1],p[2]-e[2]],z=v[0]*f[0]+v[1]*f[1]+v[2]*f[2];if(z<.35)return false;const x=(v[0]*r[0]+v[1]*r[1]+v[2]*r[2])/z,y=(v[0]*u[0]+v[1]*u[1]+v[2]*u[2])/z;return Math.abs(x)<tx*.92&&y<ty*.86&&y>-ty*.62})};
+   let lo=.6,hi=7;for(let k=0;k<18;k++){const m=(lo+hi)/2;if(fits(m))hi=m;else lo=m}
+   return{e:[c[0]+dir[0]*hi,Math.min(CEIL-.3,c[1]+dir[1]*hi),c[2]+dir[2]*hi],T}},
+  cam(){const r=api.cam0();if(!r)return r;const s=SEATS[ST.i],bv=s.tid==="roulette"&&GAME.rBoard(),now=performance.now();
+   if(bv!==ST.bv){if(ST.bv!==undefined||bv){ST.b0=now;ST.be=CAMV?CAMV.e.slice():r.e;ST.bT=CAMV?CAMV.T.slice():r.T}
+    if(!bv&&CAMV){/* zurück zum freien Blick: Blickrichtung übernehmen */const d=[CAMV.T[0]-CAMV.e[0],CAMV.T[1]-CAMV.e[1],CAMV.T[2]-CAMV.e[2]],l=Math.hypot(...d);cy=Math.atan2(-d[0],-d[2]);cp=Math.max(-.15,Math.min(1.05,Math.asin(-d[1]/l)));ST.b0=now}
+    ST.bv=bv}
+   const tgt=bv?api.boardCam(s):(ST.i>=0?api.cam0():r),k=ST.b0?ease((now-ST.b0)/(bv?1100:700)):1;if(k>=1||!ST.be)return tgt;
+   return{e:tgt.e.map((v,i)=>ST.be[i]+(v-ST.be[i])*k),T:tgt.T.map((v,i)=>ST.bT[i]+(v-ST.bT[i])*k)}},
+  cam0(){if(ST.i<0)return null;const s=SEATS[ST.i],base=s.yaw+Math.PI;let d=Math.atan2(Math.sin(cy-base),Math.cos(cy-base));d=Math.max(-1.75,Math.min(1.75,d));cy=base+d;
    const e=api.eyeOf(s),L=[-Math.sin(cy)*Math.cos(cp),-Math.sin(cp),-Math.cos(cy)*Math.cos(cp)],T=[e[0]+L[0],e[1]+L[1],e[2]+L[2]],k=ease((performance.now()-ST.t0)/600);
    if(!ST.e0||k>=1)return{e,T};return{e:e.map((v,i)=>ST.e0[i]+(v-ST.e0[i])*k),T:T.map((v,i)=>ST.T0[i]+(v-ST.T0[i])*k)}},
   ceil:(q)=>inside(q[0],q[2])&&P.y<WH&&q[1]>CEIL-.25,
@@ -538,7 +553,8 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const left=()=>{note.textContent="you left the table early, the dealer takes the bet";note.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>note.hidden=true,3500)};
   const onStand=s=>{if(BJ.seat===s){if(BJ.phase!=="bet"&&BJ.phase!=="idle"&&BJ.phase!=="done")left();BJ.seat=null;BJ.phase="idle";BJ.vis=[];BJ.q=[];BJ.hands=[];BJ.dealer=[]}
    if(RL.seat===s){if(RL.bets.size&&RL.paid!==rState().n){RL.bets.clear();left()}RL.seat=null;RL.locked=false}DK.type=0;build("")};
-  return{step,dyn,npc,rotor,mpFields,peerPose,peer,onSit,onStand,ui:()=>!!mode,setHand:f=>{meHand=f?[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]]:null},drinkArmMe:()=>DK.type?drinkArm(now()-DK.t0):0,
+  const rBoard=()=>!!RL.seat&&!RL.locked&&rState().u<TB;
+  return{step,dyn,npc,rotor,rBoard,mpFields,peerPose,peer,onSit,onStand,ui:()=>!!mode,setHand:f=>{meHand=f?[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]]:null},drinkArmMe:()=>DK.type?drinkArm(now()-DK.t0):0,
    resetPeers:()=>{peerBJ=null}}})();
  api.game=GAME;api.ui=()=>GAME.ui();api.npc=(D,t)=>GAME.npc(D,t);
  CARBOX.push([XL-.5,XR+.5,33.3,49.1]);
