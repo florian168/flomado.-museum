@@ -1,6 +1,7 @@
 s=open('/home/claude/flomado.-museum/public/index.html').read()
 def R(a,b,n=1):
     global s;assert s.count(a)==n,(s.count(a),a[:80]);s=s.replace(a,b)
+la=s.index('// ===== Laden-Baustelle');lb=s.index('// ===== /Laden-Baustelle =====')+len('// ===== /Laden-Baustelle =====');s=s[:la]+s[lb:]  # Demo hat den fertigen Laden
 a=s.index('// ===== Baustelle gegenüber');end_mark='for(const y of[.38,.55])add(G.cyl,C(M.t(cx,y,BZ),M.s(.33-y*.33,.06,.33-y*.33)),"#e9e9e6")}}'
 b=s.index(end_mark)+len(end_mark)
 s=s[:a]+'const CARBOX=[];'+open('casino.js').read().strip('\n')+s[b:]
