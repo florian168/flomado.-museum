@@ -931,7 +931,9 @@ const CARBOX=[];
  for(const bx of[BXa+.3,BXb-.3]){add(G.box,B(bx-.04,bx+.04,0,1.0,BZ-.04,BZ+.04),"#d8d8d4");add(G.box,B(bx-.08,bx+.08,0,.08,BZ-.35,BZ+.35),"#2a2a2a")}
  add(G.box,B(BXb-.42,BXb-.18,.98,1.12,BZ-.05,BZ+.05),"#222");add(G.cyl,C(M.t(BXb-.3,1.2,BZ),M.rx(Math.PI/2),M.s(.17,.07,.17)),[1,.55,.08],{unlit:1});LIGHTS.add([BXb-.3,1.2,BZ-.05],[1,.5,.06],1.1,0,5.5);
  for(const cx of[16.4,27.8]){add(G.box,B(cx-.2,cx+.2,0,.04,BZ-.2,BZ+.2),"#1a1a1a");add(G.cone,C(M.t(cx,.37,BZ),M.s(.32,.68,.32)),"#e8560e");for(const y of[.38,.55])add(G.cyl,C(M.t(cx,y,BZ),M.s(.33-y*.33,.06,.33-y*.33)),"#e9e9e6")}}
-// ===== Laden-Baustelle (rechts neben der großen Baustelle, ohne Hinweis auf den Laden) =====
+// ===== Laden-Baustelle (zwei Rohbauten rechts neben der großen Baustelle, ohne Hinweis auf die Läden) =====
+/* zwei gleiche Rohbauten nebeneinander (DX = Versatz nach links von der Straße aus rechts) */
+{const _A=add,_C=COL,_K=CARBOX;for(const DX of[0,-9]){const add=(g,m,c,o)=>_A(g,DX?M.mul(M.t(DX,0,0),m):m,c,o),COL={push:b=>{b[0]+=DX;b[1]+=DX;_C.push(b)}},CARBOX={push:b=>{b[0]+=DX;b[1]+=DX;_K.push(b)}};
 {const X0=3.0,X1=11.5,Z0=37.5,Z1=44.5,FY=.12,WH=3.2,PIPE="#9ea3a6",WOOD="#7a5a36",CX=7.25,CZ=41.0;
  const blockT=cvT(256,256,(x,w,h)=>{const r=R(78);x.fillStyle="#6e6b66";x.fillRect(0,0,w,h);for(let j=0;j<8;j++)for(let i=-1;i<5;i++){const g=150+r()*25|0;x.fillStyle=`rgb(${g},${g-3},${g-8})`;x.fillRect(i*64+(j%2)*32+2,j*32+2,60,28)}});
  const meshT=cvT(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle="rgba(190,195,198,.85)";x.lineWidth=2;for(let i=0;i<=w;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let j=0;j<=h;j+=32){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke()}});
@@ -960,13 +962,14 @@ const CARBOX=[];
   for(let x=X0;x<X1-.1;x+=4.25)add(G.cyl,segM([x,.1,zb],[x+2.125,3.4,zb],.02),PIPE);
   add(G.quad,C(M.t(CX,3.6,zb-.04),M.ry(Math.PI),M.s(X1-X0,2.6,1)),[.045,.12,.065],{tr:1,a:.55,unlit:1});COL.push([X0-.1,X1+.1,zb-.15,za+.15,5])}
  /* Bauzaun ringsum */
- {const FX0=X0-.9,FX1=X1+.6,FZ0=Z0-2.0,FZ1=Z1+.7,run=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/3.45);for(let i=0;i<n;i++){const x0=ax+(bx-ax)*i/n,z0=az+(bz-az)*i/n,x1=ax+(bx-ax)*(i+1)/n,z1=az+(bz-az)*(i+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2,ry=Math.atan2(z1-z0,x1-x0),l=Math.hypot(x1-x0,z1-z0);
+ {const FX0=X0-(DX?.9:.2),FX1=X1+(DX?.2:.6),/* zwischen den beiden Baustellen 10 cm Abstand, keine doppelten Zaunflächen */FZ0=Z0-2.0,FZ1=Z1+.7,run=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/3.45);for(let i=0;i<n;i++){const x0=ax+(bx-ax)*i/n,z0=az+(bz-az)*i/n,x1=ax+(bx-ax)*(i+1)/n,z1=az+(bz-az)*(i+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2,ry=Math.atan2(z1-z0,x1-x0),l=Math.hypot(x1-x0,z1-z0);
    add(G.quad,C(M.t(mx,1.05,mz),M.ry(-ry),M.s(l-.06,1.9,1)),[1,1,1],{tex:meshT,tr:1});add(G.cyl,segM([x0,.1,z0],[x0,2.0,z0],.025),PIPE);add(G.cyl,segM([x0,2.0,z0],[x1,2.0,z1],.02),PIPE);add(G.cyl,segM([x0,.12,z0],[x1,.12,z1],.02),PIPE);
    add(G.box,C(M.t(x0,.08,z0),M.ry(-ry),M.s(.7,.16,.2)),"#7d7a74")}COL.push([Math.min(ax,bx)-.08,Math.max(ax,bx)+.08,Math.min(az,bz)-.08,Math.max(az,bz)+.08,2.05])};
   run(FX0,FZ0,FX1,FZ0);run(FX1,FZ0,FX1,FZ1);run(FX1,FZ1,FX0,FZ1);run(FX0,FZ1,FX0,FZ0);CARBOX.push([FX0-.2,FX1+.2,FZ0-.2,FZ1+.2]);
   /* Steine auf Palette, Sandhaufen */
   add(G.box,B(10.0,11.0,0,.14,FZ0+.5,FZ0+1.3),WOOD);add(G.box,B(10.05,10.95,.145,.85,FZ0+.55,FZ0+1.25),[.4,.39,.37],{tex:blockT,unlit:1});
   add(G.cone,C(M.t(4.2,.35,FZ0+.9),M.s(1.4,.7,1.1)),"#b9a27a")}}
+}}
 // ===== /Laden-Baustelle =====
 function figure(D,R0,col,mv,ph,t,ex={}){const fp=ex.fp||0,rc=ex.rc||0,md=ex.md||0;if("fp"in ex||"rc"in ex||"md"in ex){ex={...ex};delete ex.fp;delete ex.rc;delete ex.md}const part=(g,m)=>D.push({g,m,c:col,...ex});
  const pel=C(R0,M.t(0,.98,0),M.ry(Math.sin(ph)*.12*mv));part(G.hip,C(pel,M.s(1,1,.8)));
