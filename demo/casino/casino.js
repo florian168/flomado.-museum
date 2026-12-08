@@ -320,6 +320,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   .rlB{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;background:#0f4a2e;padding:6px;border-radius:12px;border:2px solid #c9a14a;width:min(620px,94vw)}
   .rlB div{color:#fff;font:600 12px Inter,sans-serif;text-align:center;padding:6px 0;border-radius:4px;cursor:pointer;position:relative;user-select:none;-webkit-user-select:none;border:1px solid rgba(233,226,201,.35)}
   .rlB{position:relative}.rlB .mk{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;border-radius:50%;background:#fff;color:#111;font:700 10px Inter,sans-serif;display:flex;align-items:center;justify-content:center;border:3px dashed #c81e1e;pointer-events:none;padding:0 2px;cursor:default;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .leaveTxt{position:fixed;left:50%;bottom:calc(var(--sab) + 110px - var(--gb));transform:translateX(-50%);z-index:6;color:#fff;font:500 14px Inter,sans-serif;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
   .rlRes{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;animation:rlIn .45s ease}
   .rlRes .num{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 56px Inter,sans-serif;border:5px solid #c9a14a;box-shadow:0 10px 40px rgba(0,0,0,.55),inset 0 0 0 6px rgba(255,255,255,.12)}
   .rlRes .txt{color:#fff;font:700 20px Inter,sans-serif;letter-spacing:.02em;text-shadow:0 2px 6px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.7);text-align:center;white-space:nowrap}
@@ -526,7 +527,11 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const onSit=s=>{try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
    if(s.tid==="blackjack"){BJ.seat=s;BJ.phase="bet";BJ.vis=[];BJ.hands=[];BJ.dealer=[];BJ.q=[];BJ.msg="";if(!BJ.bet)BJ.bet=10;sched(1.1,()=>{if(BJ.seat===s&&BJ.phase==="bet"&&bal>=5)deal()})}/* der Dealer teilt dem Neuen direkt aus */
    if(s.tid==="roulette")RL.seat=s};
-  const onStand=s=>{if(BJ.seat===s){if(BJ.phase!=="bet"&&BJ.phase!=="idle"&&BJ.phase!=="done")toast("hand forfeited",2500);BJ.seat=null;BJ.phase="idle";BJ.vis=[];BJ.q=[];BJ.hands=[];BJ.dealer=[]}if(RL.seat===s)RL.seat=null;DK.type=0;build("")};
+  /* Aufstehen während einer laufenden Runde: Einsatz verfällt */
+  const note=document.createElement("div");note.className="leaveTxt";note.hidden=true;document.body.append(note);let noteT=0;
+  const left=()=>{note.textContent="you left the table early, the dealer takes the bet";note.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>note.hidden=true,3500)};
+  const onStand=s=>{if(BJ.seat===s){if(BJ.phase!=="bet"&&BJ.phase!=="idle"&&BJ.phase!=="done")left();BJ.seat=null;BJ.phase="idle";BJ.vis=[];BJ.q=[];BJ.hands=[];BJ.dealer=[]}
+   if(RL.seat===s){if(RL.bets.size&&RL.paid!==rState().n){RL.bets.clear();left()}RL.seat=null}DK.type=0;build("")};
   return{step,dyn,npc,rotor,mpFields,peerPose,peer,onSit,onStand,ui:()=>!!mode,setHand:f=>{meHand=f?[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]]:null},drinkArmMe:()=>DK.type?drinkArm(now()-DK.t0):0,
    resetPeers:()=>{peerBJ=null}}})();
  api.game=GAME;api.ui=()=>GAME.ui();api.npc=(D,t)=>GAME.npc(D,t);
