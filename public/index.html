@@ -137,6 +137,9 @@ canvas{touch-action:none}
 .tacho{position:fixed;inset:auto calc(var(--sar) + 18px) calc(14px + var(--sab) - var(--gb)) auto;width:220px;height:220px;pointer-events:none;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
 @media(max-height:520px),(max-width:600px){.tacho{width:150px;height:150px}}
 body.pre .hud,body.pre .help,body.pre .joy,body.pre .ebtn,body.pre .prompt,body.pre .tacho{visibility:hidden}
+/* im Auto: Exit-Knopf immer über dem Tacho, nie dahinter */
+body.drv .ebtn:not(.fly){bottom:calc(250px + var(--sab) - var(--gb));z-index:5}
+@media(max-height:520px),(max-width:600px){body.drv .ebtn:not(.fly){bottom:calc(178px + var(--sab) - var(--gb))}}
 @media(pointer:coarse){.prompt{background:none!important;padding:0;border-radius:0;font-weight:600;letter-spacing:.02em;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.7)}}
 [hidden]{display:none!important}
 @media(max-width:600px){.album{grid-template-columns:1fr}.help{display:none}}
@@ -226,16 +229,24 @@ $("list").innerHTML=ALBUMS.map((a,i)=>`<a href="#" data-i="${i}"><img src="${cov
 [...$("list").children].forEach((el,i)=>{el.querySelector("span").textContent=ALBUMS[i].title;el.querySelector("small").textContent=ALBUMS[i].meta;el.onclick=e=>{e.preventDefault();fromList=true;openAlbum(i)}});
 // ===== Admin-Panel & Jetpack =====
 // 14-Segment-Schrift (rote Retro-Anzeige wie der Countdown) für das Admin-Panel
-const S14={A:"abcefgG",D:"abcdil",M:"bcefhj",I:"il",N:"bcefhm",E:"adefg",R:"abefgGm",O:"abcdef",C:"adef",S:"acdfgG",G:"acdefG",T:"ail",K:"efgjm"},
+const S14={L:"def",A:"abcefgG",D:"abcdil",M:"bcefhj",I:"il",N:"bcefhm",E:"adefg",R:"abefgGm",O:"abcdef",C:"adef",S:"acdfgG",G:"acdefG",T:"ail",K:"efgjm"},
  S14P={a:[0,0,1,0],b:[1,0,1,1],c:[1,1,1,2],d:[0,2,1,2],e:[0,1,0,2],f:[0,0,0,1],g:[0,1,.5,1],G:[.5,1,1,1],h:[0,0,.5,1],i:[.5,0,.5,1],j:[1,0,.5,1],k:[.5,1,0,2],l:[.5,1,.5,2],m:[.5,1,1,2]};
 function seg14(x,text,cx,cy,cw,chh){const n=text.length,gap=cw*.42,w=n*cw+(n-1)*gap;let x0=cx-w/2;const th=Math.max(3,cw*.13);x.lineCap="round";x.lineWidth=th;
  for(const q of text){const on=S14[q]||"";for(const k in S14P){const[u0,v0,u1,v1]=S14P[k],X0=x0+u0*cw,Y0=cy-chh/2+v0*chh/2,X1=x0+u1*cw,Y1=cy-chh/2+v1*chh/2,L=Math.hypot(X1-X0,Y1-Y0),sh=Math.min(L*.18,th*.9),dx=(X1-X0)/L*sh,dy=(Y1-Y0)/L*sh,lit=on.includes(k);
    if(q==="•")continue;x.strokeStyle=lit?"#ff2d1a":"#1a0403";x.shadowColor="#ff2d1a";x.shadowBlur=lit?14:0;x.beginPath();x.moveTo(X0+dx,Y0+dy);x.lineTo(X1-dx,Y1-dy);x.stroke()}
   if(q==="•"){x.fillStyle="#ff2d1a";x.shadowColor="#ff2d1a";x.shadowBlur=14;x.beginPath();x.arc(x0+cw/2,cy,cw*.2,0,Math.PI*2);x.fill()}
   x0+=cw+gap}x.shadowBlur=0}
-// Code wird nur als Prüfsumme gespeichert (steht nicht im Klartext im Code).
-const ADMIN_H=1275503683,BDAY_H=3910823384;
-const fnv=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
+// Codes: weder Klartext noch schneller Hash. Die Belohnung liegt AES-GCM-verschlüsselt im Code; der Schlüssel entsteht nur
+// aus dem richtigen Code (PBKDF2-SHA-256, 310000 Runden). Jeder Versuch kostet so spürbar Rechenzeit, und ohne passenden Code
+// lässt sich nicht einmal sehen, welche Belohnung drinsteckt. Neue Codes: Skript in den Notizen (Schlüssel nie ins Repo).
+const VAULT={it:310000,s:"xbQ3/a6r2sznRkhOmTtfUQ==",v:["znIa1dzGKzXcgbLw.H1mrAjZKHK1MJiwEf+KzqmJwlw==", "fFnqgF0BtLlkp1NW.ELIixdHvfbTZnEwcHZAo2LyKWsw="]};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function vaultOpen(code){try{const sc=crypto.subtle,km=await sc.importKey("raw",new TextEncoder().encode("flomado.admin|"+code),"PBKDF2",false,["deriveKey"]),
+  k=await sc.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:ub(VAULT.s),iterations:VAULT.it},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  for(const e of VAULT.v){const[iv,ct]=e.split(".");try{return new TextDecoder().decode(await sc.decrypt({name:"AES-GCM",iv:ub(iv)},k,ub(ct)))}catch(_){}}}catch(_){}return null}
+// Fehlversuche: ab dem 3. eine wachsende Sperre (5 s, 10 s, 20 s … max. 10 min), bleibt auch nach Neuladen bestehen
+const PADL={n:0,until:0};try{const j=JSON.parse(localStorage.getItem("flomado_pad")||"{}");PADL.n=j.n|0;PADL.until=+j.until||0}catch(_){}
+const padSave=()=>{try{localStorage.setItem("flomado_pad",JSON.stringify(PADL))}catch(_){}};
 let JET=false,vy=0,flyHold=false,thrust=false,padIn="",padBusy=false,FP=0,AIRMV=0;/* Jetpack gilt nur bis zum Neuladen */
 let toastT=0;function toast(msg,ms){const e=$("toast");e.textContent=msg;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,ms||4200)}
 function padDraw(text){const c=$("pScr"),x=c.getContext("2d");x.fillStyle="#0b0404";x.fillRect(0,0,c.width,c.height);const n=Math.max(5,text.length),cw=Math.min(64,c.width*.8/(n*1.42));seg14(x,text,c.width/2,c.height/2,cw,cw*1.7)}
@@ -249,9 +260,13 @@ function chime(){if(!actx||!AOUT||!musicOn)return;const play=b=>{const n=actx.cr
  if(CAPJ.buf){play(CAPJ.buf);return}CAPJ.ab.then(ab=>ab&&new Promise((ok,no)=>actx.decodeAudioData(ab.slice(0),ok,no))).then(b=>{if(b){CAPJ.buf=b;play(b)}}).catch(()=>{})}
 const BEEP={key:[[1320,.07]],del:[[740,.09]],ok:[[1100,.06,.05],[1100,.06,.05],[1100,.06,.12]],good:[[1046,.09,.03],[1318,.09,.03],[1760,.18]],bad:[[440,.16,.06],[330,.34]]};
 function padKey(k){if(padBusy)return;if(k==="del"){padIn=padIn.slice(0,-1);beep(BEEP.del)}else if(k==="ok"){padCheck();return}else if(padIn.length<8){padIn+=k;beep(BEEP.key)}padDraw(padIn?"•".repeat(padIn.length):"ADMIN")}
-function padCheck(){if(!padIn){beep(BEEP.del);return}padBusy=true;const hh=fnv("flomado.admin:"+padIn),bd=hh===BDAY_H,ok=hh===ADMIN_H||bd;padIn="";beep(BEEP.ok);padDraw("• • •");setTimeout(()=>{beep(ok?BEEP.good:BEEP.bad);padDraw(ok?"GRANTED":"DENIED");
+function padCheck(){if(!padIn){beep(BEEP.del);return}const wait=Math.ceil((PADL.until-Date.now())/1000);
+ if(wait>0){padIn="";beep(BEEP.bad);padDraw("LOCKED");toast("too many attempts · try again in "+wait+" s",3000);padBusy=true;setTimeout(()=>{padBusy=false;padDraw("ADMIN")},1400);return}
+ padBusy=true;const code=padIn,t0=performance.now();padIn="";beep(BEEP.ok);padDraw("• • •");
+ vaultOpen(code).then(pay=>{const bd=pay==="bday",ok=pay==="jet"||bd;if(ok){PADL.n=0;PADL.until=0}else{PADL.n++;if(PADL.n>=3)PADL.until=Date.now()+Math.min(600,5*2**(PADL.n-3))*1000}padSave();
+ setTimeout(()=>{beep(ok?BEEP.good:BEEP.bad);padDraw(ok?"GRANTED":"DENIED");
  if(!ok){const d=document.querySelector(".pDev");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");setTimeout(()=>{padBusy=false;padDraw("ADMIN")},1300);return}
- setTimeout(()=>{padBusy=false;if(bd){close();window.__hat&&window.__hat();return}JET=true;close();toast(TOUCH?"jetpack equipped · hold FLY to fly":"jetpack equipped · hold SPACE to fly",10000)},1100)},560)}
+ setTimeout(()=>{padBusy=false;if(bd){close();window.__hat&&window.__hat();return}JET=true;close();toast(TOUCH?"jetpack equipped · hold FLY to fly":"jetpack equipped · hold SPACE to fly",10000)},1100)},Math.max(0,560-(performance.now()-t0)))})}
 function openPad(){padIn="";padBusy=false;padDraw("ADMIN");show("padV")}
 {const K=$("pKeys");for(const k of["1","2","3","4","5","6","7","8","9","del","0","ok"]){const b=document.createElement("button");if(!k){b.className="sp";b.tabIndex=-1}else{b.textContent=k==="del"?"⌫":k==="ok"?"⏎":k;b.setAttribute("aria-label",k==="del"?"delete":k==="ok"?"enter":k);b.tabIndex=-1;b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{padKey(k);b.blur()}}K.append(b)}}
 $("pClose").onclick=()=>close();$("cntClose").onclick=()=>close();
@@ -426,7 +441,7 @@ addEventListener("keydown",e=>{if(INTRO.on){if(e.key===" ")e.preventDefault();re
  if(k==="f"&&started&&!modal&&!TOUCH&&!e.repeat){medStart();return}
  if(!modal){keys.add(k);if(k.startsWith("arrow")||k===" ")e.preventDefault()}});
 addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
-addEventListener("blur",()=>keys.clear());
+addEventListener("blur",()=>keys.clear());document.addEventListener("visibilitychange",()=>keys.clear());
 let drag=false;cv.addEventListener("mousedown",()=>drag=true);addEventListener("mouseup",()=>drag=false);
 addEventListener("mousemove",e=>{if(modal)return;if(locked||drag){cy-=e.movementX*.0026;cp=Math.min(1.05,Math.max(-.15,cp+e.movementY*.0022))}});
 
@@ -709,7 +724,10 @@ function driveStep(dt,thr,steer){const f=[Math.sin(CAR.h),Math.cos(CAR.h)],r=[-M
  const rt=Math.max(-.11,Math.min(.11,CAR.yr*sp*.011));CAR.rv+=((rt-CAR.roll)*70-CAR.rv*5.5)*dt;CAR.roll+=CAR.rv*dt;
  const rad=2.3,[x0,x1,z0,z1]=[-20.5,20.5,-44.5,4.5],cx=Math.max(x0,Math.min(CAR.x,x1)),cz=Math.max(z0,Math.min(CAR.z,z1)),dx=CAR.x-cx,dz=CAR.z-cz,d=Math.hypot(dx,dz);
  if(d<rad){let nx,nz;if(d>1e-4){nx=dx/d;nz=dz/d}else{nx=0;nz=-1}CAR.x=cx+nx*rad;CAR.z=cz+nz*rad;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.35*vn*nx;CAR.vz-=1.35*vn*nz}}
- const R2=Math.hypot(CAR.x,CAR.z);if(R2>140){CAR.x*=140/R2;CAR.z*=140/R2;CAR.vx*=.5;CAR.vz*=.5}}
+ const R2=Math.hypot(CAR.x,CAR.z);if(R2>WORLD_R){CAR.x*=WORLD_R/R2;CAR.z*=WORLD_R/R2;CAR.vx*=.5;CAR.vz*=.5}
+ /* Laternen & Weihnachtsbaum: Auto prallt ab */
+ for(const[px,pz,pr]of POSTS){const dx=px-CAR.x,dz=pz-CAR.z;if(dx*dx+dz*dz>25)continue;const sf=Math.sin(CAR.h),cf=Math.cos(CAR.h),fw=dx*sf+dz*cf,lt=-dx*cf+dz*sf,ef=2.6+pr-Math.abs(fw),el=1.05+pr-Math.abs(lt);
+  if(ef>0&&el>0){let nx,nz,pen;if(el<ef){const q=Math.sign(lt)||1;nx=cf*q;nz=-sf*q;pen=el}else{const q=Math.sign(fw)||1;nx=-sf*q;nz=-cf*q;pen=ef}CAR.x+=nx*pen;CAR.z+=nz*pen;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.5*vn*nx;CAR.vz-=1.5*vn*nz}}}}
 // Lichtkegel von oben auf den Milchglas-Block
 G.beam=cylT(.5,.12,28,false);G.upb=cylT(.16,1,20,false);
 
@@ -757,6 +775,78 @@ const BHT={fac:cvT(256,256,(x,w,h)=>{x.fillStyle="#cdbfa6";x.fillRect(0,0,w,h);c
   for(let i=0;i<9;i++){x.fillStyle="#3b2a1e";x.fillRect(10+i*28,8,10,20)}}),
  sign:cvT(1024,200,(x,w,h)=>{x.font="900 150px Helvetica, Arial, sans-serif";x.textAlign="center";x.textBaseline="middle";x.shadowColor="rgba(60,110,255,.95)";x.shadowBlur=26;x.fillStyle="#2a4bd6";x.fillText("BERGHAIN",w/2,h/2+6);x.shadowBlur=8;x.fillStyle="#3d63ff";x.fillText("BERGHAIN",w/2,h/2+6)})};
 G.cone=cylT(.5,.04,14,false);G.root=cylT(.5,.16,12,false);G.sq=cylT(.5,.2,4,true);
+// ===== Welt-Grenze, Straße, Laternen, Weihnachten =====
+const WORLD_R=140;/* unsichtbare Grenze (Auto, zu Fuß und mit Jetpack) */
+const POSTS=[];/* [x,z,r] – Auto prallt ab */
+// Leuchtpunkte (Glühbirnen-Schein): alle in EINEM Draw-Call, additiv, mit Funkeln
+const LIGHTS=(()=>{const L=[];let n=0,bp=null,ba=null,bq=null,pr2=null,loc=null,mx=64;
+ const vs=`attribute vec3 gp;attribute vec4 ga;attribute vec2 gq;uniform mat4 vp;uniform vec3 eye;uniform float sc,t,mx;varying vec4 va;
+ void main(){gl_Position=vp*vec4(gp,1.);float tw=gq.y>0.?.55+.45*(.5+.5*sin(t*gq.y+gq.x)):1.;float d=length(gp-eye);
+ gl_PointSize=clamp(ga.w*sc/max(gl_Position.w,.1),1.5,mx);va=vec4(ga.rgb*tw,1.-smoothstep(110.,330.,d));}`;
+ const fs=`precision mediump float;varying vec4 va;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float g=exp(-r*5.)*.5+exp(-r*38.)*.95;gl_FragColor=vec4(va.rgb*g*va.a,1.);}`;
+ return{add(p,c,s,ph,sp){L.push([p,c,s,ph||0,sp||0])},
+  draw(vpm,eye,h,t){if(!pr2){pr2=gl.createProgram();gl.attachShader(pr2,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr2,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr2);
+    loc={gp:gl.getAttribLocation(pr2,"gp"),ga:gl.getAttribLocation(pr2,"ga"),gq:gl.getAttribLocation(pr2,"gq"),vp:gl.getUniformLocation(pr2,"vp"),eye:gl.getUniformLocation(pr2,"eye"),sc:gl.getUniformLocation(pr2,"sc"),t:gl.getUniformLocation(pr2,"t"),mx:gl.getUniformLocation(pr2,"mx")};
+    const mk2=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return b};
+    bp=mk2(L.flatMap(q=>q[0]));ba=mk2(L.flatMap(q=>[...q[1],q[2]]));bq=mk2(L.flatMap(q=>[q[3],q[4]]));n=L.length;try{mx=Math.min(256,gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1])}catch(e){}}
+   if(!n)return;gl.useProgram(pr2);gl.uniformMatrix4fv(loc.vp,false,vpm);gl.uniform3fv(loc.eye,eye);gl.uniform1f(loc.sc,h/(2*Math.tan(.475)));gl.uniform1f(loc.t,t);gl.uniform1f(loc.mx,mx);
+   for(const k of["p","n","u"])gl.disableVertexAttribArray(A[k]);for(const[b,l,sz]of[[bp,loc.gp,3],[ba,loc.ga,4],[bq,loc.gq,2]]){gl.enableVertexAttribArray(l);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,0,0)}
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,n);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+   for(const l of[loc.gp,loc.ga,loc.gq])gl.disableVertexAttribArray(l);gl.useProgram(pr);for(const k of["p","n","u"])gl.enableVertexAttribArray(A[k])}}})();
+const WARM=[1,.8,.5];
+// --- Straße: vor dem Museum von links nach rechts, verschwindet beidseitig im Nebel ---
+{const SZ0=20.5,SZ1=27.5,XL=340;
+ add(G.box,B(-XL,XL,0,.02,SZ1+3,SZ0-3),"#7d7a74");/* Gehwege */
+ add(G.box,B(-XL,XL,0,.035,SZ0,SZ1),"#2c2d31");/* Asphalt */
+ for(const z of[SZ0,SZ1])add(G.box,B(-XL,XL,0,.07,z-.14,z+.14),"#b9b4aa");/* Bordsteine */
+ for(let x=-XL+2;x<XL;x+=6)add(G.box,B(x,x+2.6,.035,.045,23.93,24.07),"#e9e6dc");/* Mittelstreifen */
+}
+// --- Viktorianische Straßenlaternen (wie auf dem Foto): schwarzer Mast, Laterne mit warmem Licht ---
+G.hx=cylT(.5,.5,6,true);G.lg=cylT(.34,.5,6,true);G.lr=cylT(.5,.08,6,true);
+{const IRON="#0c0e0d",lamp=(x,z,rot)=>{const T=(y0,y1)=>[(y0+y1)/2,y1-y0],o=(g,y0,y1,w,c,ex)=>{const[ym,hh]=T(y0,y1);add(g,C(M.t(x,ym,z),M.ry(rot),M.s(w,hh,w)),c||IRON,ex)};
+  o(G.cyl,0,.55,.46);o(G.cyl,.55,.68,.34);o(G.cyl,.68,1.1,.24);o(G.cyl,1.1,3.15,.12);o(G.sph,1.15,1.35,.24);o(G.cyl,2.35,2.45,.2);o(G.sph,2.42,2.62,.2);
+  o(G.sph,3.05,3.35,.27);o(G.cyl,3.3,3.45,.1);
+  for(let k=0;k<4;k++){const a=rot+k*Math.PI/2;/* verschnörkelte Arme unter der Laterne */
+   add(G.box,C(M.t(x+Math.sin(a)*.13,3.38,z+Math.cos(a)*.13),M.ry(a),M.rx(-.75),M.s(.035,.26,.035)),IRON);add(G.sph,C(M.t(x+Math.sin(a)*.22,3.47,z+Math.cos(a)*.22),M.s(.07,.07,.07)),IRON)}
+  o(G.lg,3.45,3.58,.36);o(G.lg,3.58,4.28,.5,"#ffd98c",{unlit:1});o(G.hx,4.28,4.34,.58);o(G.lr,4.34,4.66,.6);o(G.sph,4.62,4.78,.14);o(G.cone,4.74,4.98,.09);
+  for(let k=0;k<6;k++){const a=rot+k*Math.PI/3+Math.PI/6;add(G.box,C(M.t(x+Math.sin(a)*.215,3.93,z+Math.cos(a)*.215),M.ry(a),M.rx(-.12),M.s(.03,.72,.03)),IRON)}/* Rahmen der Scheiben */
+  add(G.cyl,C(M.t(x,3.72,z),M.s(.07,.22,.07)),"#fff3c8",{unlit:1});/* Glühstrumpf */
+  add(G.quad,C(M.t(x,.06,z),M.rx(-Math.PI/2),M.s(8,8,1)),[1,.74,.42],{tex:blob,tr:1,unlit:1});/* Lichtkegel am Boden */
+  LIGHTS.add([x,3.92,z],[1,.78,.46],2.4);LIGHTS.add([x,3.75,z],[1,.95,.8],.5);
+  COL.push([x-.28,x+.28,z-.28,z+.28,5]);POSTS.push([x,z,.3])};
+ for(let x=9;x<=135;x+=18)for(const sx of[-1,1]){lamp(sx*x,19.1,0);lamp(sx*x,28.9,Math.PI)}}
+// --- Weihnachtsbaum links vor dem Eingang: dunkle Silhouette, Fokus auf die Lichter ---
+{const TX=-7.6,TZ=9.6,r=R(1224),TI=[...Array(10)].map((_,i)=>[.5+i*.62,2.25*(1-i/10.5)+.12]),TH=1.75;
+ add(G.cyl,C(M.t(TX,.45,TZ),M.s(.5,.9,.5)),"#1c140e");add(G.box,B(TX-.75,TX+.75,0,.42,TZ-.75,TZ+.75),"#1a120c");
+ TI.forEach(([y,rr],i)=>add(G.cone,C(M.t(TX,y+TH/2,TZ),M.ry(i*.7),M.rz((r()-.5)*.06),M.s(rr*2,TH,rr*2)),i%2?"#0a120d":"#0d1610"));
+ const env=y=>{let m=0;for(const[y0,rr]of TI){const u=(y-y0)/TH;if(u>=0&&u<=1)m=Math.max(m,rr*(1-u*.92))}return m};
+ const N=300,COLS=[[1,.82,.5],[1,.82,.5],[1,.72,.36],[1,.9,.7]];
+ for(let i=0;i<N;i++){const u=Math.pow((i+r())/N,.8),y=.7+u*6.95,a=r()*Math.PI*2,rad=env(y)*(.86+r()*.12)+.04;if(rad<.05)continue;const p=[TX+Math.cos(a)*rad,y-.04,TZ+Math.sin(a)*rad],c=COLS[i%4];
+  add(G.sph,C(M.t(...p),M.s(.09,.105,.09)),c.map(v=>Math.min(1,v*1.05)),{unlit:1});LIGHTS.add(p,c,.78,r()*6.28,.8+r()*1.6)}
+ const starT=cvT(256,256,(x,w,h)=>{x.translate(128,128);const g=x.createRadialGradient(0,0,0,0,0,128);g.addColorStop(0,"rgba(255,220,140,.55)");g.addColorStop(1,"rgba(255,200,120,0)");x.fillStyle=g;x.fillRect(-128,-128,256,256);
+  x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?30:72;x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath();x.fillStyle="#ffe3a3";x.shadowColor="#ffc35a";x.shadowBlur=24;x.fill()});
+ for(const ro of[0,Math.PI])add(G.quad,C(M.t(TX,8.02,TZ),M.ry(ro+.5),M.s(1.25,1.25,1)),[1,1,1],{tex:starT,tr:1,unlit:1});
+ LIGHTS.add([TX,8.02,TZ],[1,.85,.5],3.2,0,.9);
+ add(G.quad,C(M.t(TX,.07,TZ),M.rx(-Math.PI/2),M.s(9,9,1)),[1,.72,.4],{tex:blob,tr:1,unlit:1,a:.8});
+ COL.push([TX-1.5,TX+1.5,TZ-1.5,TZ+1.5,8.3]);POSTS.push([TX,TZ,1.6])}
+// --- Lichterketten am Museum: von Hand aufgehängt, Säule zu Säule durchhängend, nicht ganz gleichmäßig ---
+{const r=R(612),ZF=2.93,Y0=H+.03,pts=[];for(let x=-18;x<=18;x+=4)pts.push([x+(r()-.5)*.35,Y0+(r()-.5)*.22]);
+ const wire=(p0,p1)=>add(G.cyl,segM(p0,p1,.011),"#1b1a18");let bulb=0;
+ const strand=(a,b,sag,zf)=>{const S2=18;let prev=null,acc=0;for(let i=0;i<=S2;i++){const u=i/S2,p=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u-sag*4*u*(1-u)*(1+.12*Math.sin(u*9+sag*7)),ZF+zf*Math.sin(Math.PI*u)];
+   if(prev){wire(prev,p);acc+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);while(acc>.3){acc-=.3;const k=1-acc/Math.hypot(p[0]-prev[0],p[1]-prev[1]),q=[prev[0]+(p[0]-prev[0])*k,prev[1]+(p[1]-prev[1])*k-.05,prev[2]+(p[2]-prev[2])*k+.01];
+     const c=bulb++%5===2?[1,.7,.34]:[1,.86,.58];add(G.sph,C(M.t(...q),M.s(.06,.075,.06)),c,{unlit:1});LIGHTS.add(q,c,.42,r()*6.28,.5+r()*.6)}}prev=p}};
+ for(let i=0;i<pts.length-1;i++){const mid=i===4;strand(pts[i],pts[i+1],mid?1.25:.55+r()*.5,.04+r()*.05);if(mid)strand([pts[i][0]+.4,pts[i][1]-.08],[pts[i+1][0]-.3,pts[i+1][1]-.05],1.9,.09)}
+ for(let i=0;i<pts.length;i++)add(G.box,B(pts[i][0]-.05,pts[i][0]+.05,pts[i][1]-.04,pts[i][1]+.05,ZF-.06,ZF+.01),"#2a2622");/* Klemmhaken */
+ /* übrig gebliebenes Kabelende, das an den Ecksäulen herunterhängt */
+ for(const[x0,d]of[[pts[0][0],-1],[pts[pts.length-1][0],1]]){let prev=[x0,pts[0][1],ZF];for(let i=1;i<=8;i++){const p=[x0+d*(.12*Math.sin(i*.6)),Y0-i*.22,ZF+.03];wire(prev,p);prev=p;
+   if(i%2===0){const c=[1,.86,.58];add(G.sph,C(M.t(p[0],p[1]-.04,p[2]),M.s(.06,.075,.06)),c,{unlit:1});LIGHTS.add([p[0],p[1]-.04,p[2]],c,.34,r()*6.28,.7)}}}}
+// --- Halbmond am Himmel ---
+const MOON=(()=>{const tx=cvT(512,512,(x)=>{x.translate(256,256);const g=x.createRadialGradient(0,0,60,0,0,256);g.addColorStop(0,"rgba(190,205,255,.28)");g.addColorStop(.45,"rgba(160,180,240,.08)");g.addColorStop(1,"rgba(150,170,230,0)");
+  x.fillStyle=g;x.fillRect(-256,-256,512,512);x.save();x.beginPath();x.arc(0,0,92,0,7);x.clip();x.fillStyle="rgba(40,46,64,.55)";x.fillRect(-100,-100,200,200);/* Schattenseite (Erdschein) */
+  const lg=x.createLinearGradient(-6,0,6,0);lg.addColorStop(0,"rgba(246,240,222,0)");lg.addColorStop(1,"#f6f0de");x.fillStyle=lg;x.fillRect(-6,-100,12,200);x.fillStyle="#f6f0de";x.fillRect(6,-100,100,200);
+  const r=R(5);for(let k=0;k<14;k++){const px=8+r()*78,py=(r()-.5)*160;if(px*px+py*py>86*86)continue;x.fillStyle="rgba(170,165,150,"+(.18+r()*.2)+")";x.beginPath();x.arc(px,py,4+r()*13,0,7);x.fill()}x.restore()});
+ const d=[-.36,.31,-.88],l=Math.hypot(...d),D2=d.map(v=>v/l),yaw=Math.atan2(-D2[0],-D2[2]),pit=Math.asin(D2[1]);
+ return{draw(eye){drawO({g:G.quad,m:C(M.t(eye[0]+D2[0]*250,eye[1]+D2[1]*250,eye[2]+D2[2]*250),M.ry(yaw),M.rx(pit),M.rz(-.5),M.s(34,34,1)),c:[1,1,1],tex:tx,unlit:1,in:1,tr:1})}}})();
 function figure(D,R0,col,mv,ph,t,ex={}){const fp=ex.fp||0,rc=ex.rc||0,md=ex.md||0;if("fp"in ex||"rc"in ex||"md"in ex){ex={...ex};delete ex.fp;delete ex.rc;delete ex.md}const part=(g,m)=>D.push({g,m,c:col,...ex});
  const pel=C(R0,M.t(0,.98,0),M.ry(Math.sin(ph)*.12*mv));part(G.hip,C(pel,M.s(1,1,.8)));
  for(const s of[-1,1]){const sw=Math.sin(ph+(s>0?0:Math.PI))*mv,hipA=-sw*.5*(1-fp)+fp*(.32+s*.06+Math.sin(t*2.3+s)*.04),knee=(mv*Math.max(0,Math.sin(ph+(s>0?0:Math.PI)+1.4))*.95+.05)*(1-fp)+fp*(.55+s*.08);
@@ -819,7 +909,10 @@ const gh=(x,z)=>{const a=Math.abs(x);if(a<=19&&z<=3&&z>=-43)return FL;if(a<=19.7
 const inCella=(x,z)=>Math.abs(x)<15.5&&z<-.5&&z>-39.5;
 function collide(){const r=.4;for(const cb of COL){const[x0,x1,z0,z1]=cb;if(P.y>(cb.length>4?cb[4]:2.2)-.3)continue;const cx=Math.max(x0,Math.min(P.x,x1)),cz=Math.max(z0,Math.min(P.z,z1)),dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz);
  if(d<r){if(d>1e-5){P.x=cx+dx/d*r;P.z=cz+dz/d*r}else{const o=[[P.x-x0+r,-1,0],[x1-P.x+r,1,0],[P.z-z0+r,0,-1],[z1-P.z+r,0,1]].sort((a,b)=>a[0]-b[0])[0];P.x+=o[1]*o[0];P.z+=o[2]*o[0]}}}}
-carAct=()=>{if(driving){driving=false;const lx=Math.cos(CAR.h),lz=-Math.sin(CAR.h);P.x=CAR.x+lx*1.7;P.z=CAR.z+lz*1.7;P.yaw=CAR.h}else{driving=true}};
+// Aussteigen: freien Platz neben dem Auto suchen (links, rechts, vorne, hinten) – nie in einer Wand, Laterne oder hinter der Grenze
+carAct=()=>{if(driving){driving=false;const sf=Math.sin(CAR.h),cf=Math.cos(CAR.h),cand=[[cf*1.9,-sf*1.9],[-cf*1.9,sf*1.9],[sf*3.6,cf*3.6],[-sf*3.6,-cf*3.6]];let pick=null;
+  for(const[ox,oz]of cand){const x=CAR.x+ox,z=CAR.z+oz;if(Math.hypot(x,z)>WORLD_R-1)continue;if(COL.some(b=>x>b[0]-.45&&x<b[1]+.45&&z>b[2]-.45&&z<b[3]+.45))continue;pick=[x,z];break}
+  if(!pick)pick=[CAR.x+cand[0][0],CAR.z+cand[0][1]];P.x=pick[0];P.z=pick[1];P.y=gh(P.x,P.z);vy=0;P.yaw=CAR.h;P.moving=false;collide()}else{driving=true}};
 function carCol(){const dx=P.x-CAR.x,dz=P.z-CAR.z,sf=Math.sin(CAR.h),cf=Math.cos(CAR.h),fw=dx*sf+dz*cf,lt=-dx*cf+dz*sf,ef=2.55+.35-Math.abs(fw),el=.95+.35-Math.abs(lt);if(ef>0&&el>0){if(el<ef){const n=Math.sign(lt)||1;P.x+=-cf*n*el;P.z+=sf*n*el}else{const n=Math.sign(fw)||1;P.x+=sf*n*ef;P.z+=cf*n*ef}}}
 // Jetpack-Physik, Dach und Modell (im Spielblock, braucht P/H/COL)
 const ROOF_Y=x=>H+1.95+(19.8-Math.min(19.8,Math.abs(x)))*3.2/19.8,inFoot=(x,z)=>Math.abs(x)<=19.8&&z<=3&&z>=-43;
@@ -1076,13 +1169,13 @@ function update(dt){ltStep();if(!MP.tried&&started){MP.tried=true;if(!window.__m
  if(!INTRO.done&&TRA.ph==="idle"&&!driving&&!modal&&inCella(P.x,P.z)&&P.y<FL+1.2){/* nur unten in der Halle, nicht auf dem Dach */introStart();introAuto(dt);return}
  if(TRA.ph==="idle"){REACH=0;TRA.ro=0}if(TRA.ph!=="idle"){trunkAuto(dt);vy=0;$("prompt").hidden=true;$("eBtn").hidden=true;if(TOUCH)$("flyBtn").hidden=true;return}if(TOUCH)$("flyBtn").hidden=!(JET&&!driving&&!modal);if(!JET||driving)flyHold=false;const k=c=>keys.has(c);let F=(k("w")||k("arrowup")?1:0)-(k("s")||k("arrowdown")?1:0)-jy,Rr=(k("d")||k("arrowright")?1:0)-(k("a")||k("arrowleft")?1:0)+jx;
  driveStep(dt,driving?Math.max(-1,Math.min(1,F)):0,driving?Math.max(-1,Math.min(1,Rr)):0);
- $("tacho").hidden=!driving||!!modal;if(TOUCH)$("eBtn").style.bottom=driving?"190px":"";
+ $("tacho").hidden=!driving||!!modal;document.body.classList.toggle("drv",driving&&!modal);
  if(driving){const spd=Math.hypot(CAR.vx,CAR.vz);TACHO.draw(spd*8.3,spd*dt*8.3/3.6);P.x=CAR.x;P.z=CAR.z;P.y=0;P.moving=false;ambSet(false);near=-1;let dd=CAR.h+Math.PI-cy;dd=Math.atan2(Math.sin(dd),Math.cos(dd));if(!drag&&!locked||true)cy+=dd*Math.min(1,dt*2.5);
   const pe=$("prompt");pe.hidden=!!modal;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("Exit car");$("eBtn").hidden=!(TOUCH&&!modal);if(TOUCH)$("eBtn").textContent="Exit";return}
  const ox=P.x,oz=P.z;let mx=-Math.sin(cy)*F+Math.cos(cy)*Rr,mz=-Math.cos(cy)*F-Math.sin(cy)*Rr;const l=Math.hypot(mx,mz);
  if(l>.05){if(l>1){mx/=l;mz/=l}const sp=3.1;P.x+=mx*sp*dt;P.z+=mz*sp*dt;P.ph+=dt*sp*2.0;
   let d=Math.atan2(mx,mz)-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*12)}else P.ph*=.85;
- collide();carCol();jetStep(dt,ox,oz);{const air=P.y>floorAt(P.x,P.z,P.y)+.25?1:0;FP+=(air-FP)*Math.min(1,dt*6);AIRMV+=((air&&l>.05?1:0)-AIRMV)*Math.min(1,dt*4)}P.moving=l>.05&&P.y<=floorAt(P.x,P.z,P.y)+.08;ambSet(inCella(P.x,P.z));
+ collide();carCol();jetStep(dt,ox,oz);{const r=Math.hypot(P.x,P.z);if(r>WORLD_R){P.x*=WORLD_R/r;P.z*=WORLD_R/r}}/* gleiche Grenze wie fürs Auto – auch mit Jetpack */{const air=P.y>floorAt(P.x,P.z,P.y)+.25?1:0;FP+=(air-FP)*Math.min(1,dt*6);AIRMV+=((air&&l>.05?1:0)-AIRMV)*Math.min(1,dt*4)}P.moving=l>.05&&P.y<=floorAt(P.x,P.z,P.y)+.08;ambSet(inCella(P.x,P.z));
  near=-1;let best=3.4;for(const e of EX){if(e.center&&!(RV.t0!==null&&performance.now()/1000-RV.t0>4.2))continue;const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<best){best=d;near=e.i}}
  if(RV.t0===null&&Math.hypot(P.x,P.z-BZ)<1.7)near=-2;
  {const dx=P.x-CAR.x,dz=P.z-CAR.z,fw=dx*Math.sin(CAR.h)+dz*Math.cos(CAR.h),lt=-dx*Math.cos(CAR.h)+dz*Math.sin(CAR.h);if(Math.abs(fw)<3.3&&Math.abs(lt)<2.1&&Math.hypot(CAR.vx,CAR.vz)<3)near=-3}
@@ -1154,20 +1247,21 @@ const STAR=(()=>{const vs=`attribute vec3 d;attribute vec4 a;uniform mat4 vp;uni
   gl.bindBuffer(gl.ARRAY_BUFFER,bd);gl.vertexAttribPointer(L.d,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,ba);gl.vertexAttribPointer(L.a,4,gl.FLOAT,false,0,0);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.POINTS,0,N);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.disableVertexAttribArray(L.d);gl.disableVertexAttribArray(L.a);gl.useProgram(pr);for(const k of["p","n","u"])gl.enableVertexAttribArray(A[k])}}})();
+let oopsN=0;function oops(e){if(oopsN++<5)console.error("museum:",e);window.__lastErr=String(e&&e.stack||e)}
 let last=performance.now(),QS=1,qT=0,qN=0,qGood=0;
  cv.addEventListener("webglcontextlost",e=>{e.preventDefault()},false);cv.addEventListener("webglcontextrestored",()=>location.reload(),false);
  const resume=()=>{if(document.hidden)return;if(gl.isContextLost&&gl.isContextLost()){location.reload();return}last=performance.now();qT=0;qN=0;qGood=0;QS=1};
  document.addEventListener("visibilitychange",resume);addEventListener("pageshow",resume);addEventListener("focus",resume);
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+function frame(now){requestAnimationFrame(frame);/* immer zuerst: ein Fehler darf die Schleife nie anhalten */const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  // Auflösung automatisch anpassen: unter ~50 Bildern/s etwas runter, bei Luft langsam wieder hoch
  qT+=dt;qN++;if(qT>1.5){const avg=qT/qN;if(avg>1/50&&QS>.55){QS=Math.max(.55,QS*.85);qGood=0}else if(avg<1/57){if(++qGood>=4&&QS<1){QS=Math.min(1,QS*1.08);qGood=0}}else qGood=0;qT=0;qN=0}
- if(started&&!modal)update(dt);
+ if(started&&!modal)try{update(dt)}catch(e){oops(e)}
  const dpr=Math.min(TOUCH?1.5:2,devicePixelRatio||1)*QS,w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const v=(CAMV=camera()),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);  if(ltT()>=LT.CLOSE&&ltE()<12){const a=[];for(let i=0;i<17;i++){const q=UPL[i];a.push(...(q&&(q[2]<0||ltUpX(q[0])>.5)?q:[0,-999,0]))}gl.uniform3fv(U.uUp,new Float32Array(a));LT.upDirty=true}else if(LT.upDirty){gl.uniform3fv(U.uUp,new Float32Array(UPL.concat([[0,-999,0]]).slice(0,18).flat()));LT.upDirty=false}MORSE.cur=morseOn(t);gl.uniform3fv(MORSE.loc||(MORSE.loc=gl.getUniformLocation(pr,"uUp[17]")),MORSE.cur?MLP:[0,-999,0]);  const all=S.concat(dyn(t));
- if(!inCella(P.x,P.z)||P.y>H-.5||driving){/* auch oben auf dem Dach */gl.enable(gl.BLEND);gl.depthMask(false);STAR.draw(VPM,v.e,dpr,t);gl.depthMask(true)}
+ const v=(CAMV=camera()),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);  if(ltT()>=LT.CLOSE&&ltE()<12){const a=[];for(let i=0;i<17;i++){const q=UPL[i];a.push(...(q&&(q[2]<0||ltUpX(q[0])>.5)?q:[0,-999,0]))}gl.uniform3fv(U.uUp,new Float32Array(a));LT.upDirty=true}else if(LT.upDirty){gl.uniform3fv(U.uUp,new Float32Array(UPL.concat([[0,-999,0]]).slice(0,18).flat()));LT.upDirty=false}MORSE.cur=morseOn(t);gl.uniform3fv(MORSE.loc||(MORSE.loc=gl.getUniformLocation(pr,"uUp[17]")),MORSE.cur?MLP:[0,-999,0]);  let dd;try{dd=dyn(t)}catch(e){oops(e);dd=[]}const all=S.concat(dd);
+ if(!inCella(P.x,P.z)||P.y>H-.5||driving){/* auch oben auf dem Dach */gl.enable(gl.BLEND);gl.depthMask(false);STAR.draw(VPM,v.e,dpr,t);MOON.draw(v.e);gl.depthMask(true)}
  gl.disable(gl.BLEND);gl.depthMask(true);for(const o of all)if(!o.tr)drawO(o);
- gl.enable(gl.BLEND);gl.depthMask(false);for(const o of all)if(o.tr)drawO(o);gl.depthMask(true);requestAnimationFrame(frame)}
+ gl.enable(gl.BLEND);gl.depthMask(false);for(const o of all)if(o.tr)drawO(o);LIGHTS.draw(VPM,v.e,h,t);gl.depthMask(true)}
 requestAnimationFrame(frame);
 
 
@@ -1176,7 +1270,10 @@ if(TOUCH){$("joy").hidden=false;document.querySelector(".help").hidden=true;$("o
  const jb=$("joy"),kn=$("knob");let jid=null;
  jb.addEventListener("pointerdown",e=>{jid=e.pointerId;jb.setPointerCapture(jid);mv(e)});
  const mv=e=>{if(e.pointerId!==jid)return;const r=jb.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;kn.style.transform=`translate(${x*36}px,${y*36}px)`};
- jb.addEventListener("pointermove",mv);const end=e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;kn.style.transform=""};jb.addEventListener("pointerup",end);jb.addEventListener("pointercancel",end);
+ jb.addEventListener("pointermove",mv);const end=e=>{if(e&&e.pointerId!==jid)return;jid=null;jx=jy=0;kn.style.transform=""};jb.addEventListener("pointerup",end);jb.addEventListener("pointercancel",end);
+ /* Joystick darf nie "hängen": Finger verloren, Intro/Homepage/Fenster drüber → loslassen */
+ jb.addEventListener("lostpointercapture",end);addEventListener("pointerup",end,true);addEventListener("pointercancel",end,true);
+ setInterval(()=>{if(jid===null&&!jx&&!jy)return;const b=document.body.classList;if(modal||b.contains("introLock")||b.contains("pre")||document.hidden)end()},150);
  let lid=null,lx=0,ly=0;cv.addEventListener("pointerdown",e=>{lid=e.pointerId;lx=e.clientX;ly=e.clientY});
  cv.addEventListener("pointermove",e=>{if(e.pointerId!==lid||modal)return;cy-=(e.clientX-lx)*.006;cp=Math.min(1.05,Math.max(-.15,cp+(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY});
  cv.addEventListener("pointerup",()=>lid=null);$("eBtn").onclick=()=>{if(near===-6&&!driving){show("cntV")}else if(near===-5&&!driving){openPad()}else if(near===-4&&!driving){openTrunk()}else if(driving||near===-3){carAct()}else if(near===-2){trig()}else if(near>=0){fromList=false;openAlbum(near)}}}
