@@ -716,7 +716,7 @@ function bake(list){const groups=new Map(),out=[];for(const o of list){if(o.tex)
     const a=r.N[i*3],b=r.N[i*3+1],c=r.N[i*3+2];N2.push(nm[0]*a+nm[3]*b+nm[6]*c,nm[1]*a+nm[4]*b+nm[7]*c,nm[2]*a+nm[5]*b+nm[8]*c);U2.push(0,0)}for(const ix of r.I)I2.push(ix+b0)}
   const g=mk(P2,N2,U2,I2);delete g.raw;out.push({g,m0:M.I(),c:L[0].c,unlit:L[0].unlit,tr:L[0].tr,a:L[0].a})}return out}
 const DWH=[];const DCAR=(()=>{const L=[];buildCar((g,m,c,x={})=>{const o={g,m,c:typeof c==="string"?hex(c):c,...x,in:0,sh:0};(x.wh?DWH:L).push(o)});return bake(L)})();
-const CAR={x:0,z:-58,h:Math.PI/2,vx:0,vz:0,yr:0,roll:0,rv:0,spin:0,st:0};
+const CAR={x:0,z:-58,h:Math.PI/2,vx:0,vz:0,yr:0,roll:0,rv:0,spin:0,st:0};const CAR2={...CAR,x:19,z:30,h:0};/* zweites Auto: Zustände werden beim Einsteigen getauscht */const carSwap=()=>{for(const k in CAR){const t=CAR[k];CAR[k]=CAR2[k];CAR2[k]=t}};
 function driveStep(dt,thr,steer){const f=[Math.sin(CAR.h),Math.cos(CAR.h)],r=[-Math.cos(CAR.h),Math.sin(CAR.h)];let vf=CAR.vx*f[0]+CAR.vz*f[1],vl=CAR.vx*r[0]+CAR.vz*r[1];
  const sp=Math.hypot(CAR.vx,CAR.vz);
  if(thr>0)vf+=thr*(vf<0?22:13)*dt;else if(thr<0)vf+=thr*(vf>.5?20:7)*dt;
@@ -734,6 +734,7 @@ function driveStep(dt,thr,steer){const f=[Math.sin(CAR.h),Math.cos(CAR.h)],r=[-M
  /* Laternen & Weihnachtsbaum: Auto prallt ab */
  for(const[px,pz,pr]of POSTS){const dx=px-CAR.x,dz=pz-CAR.z;if(dx*dx+dz*dz>25)continue;const sf=Math.sin(CAR.h),cf=Math.cos(CAR.h),fw=dx*sf+dz*cf,lt=-dx*cf+dz*sf,ef=2.6+pr-Math.abs(fw),el=1.05+pr-Math.abs(lt);
   if(ef>0&&el>0){let nx,nz,pen;if(el<ef){const q=Math.sign(lt)||1;nx=cf*q;nz=-sf*q;pen=el}else{const q=Math.sign(fw)||1;nx=-sf*q;nz=-cf*q;pen=ef}CAR.x+=nx*pen;CAR.z+=nz*pen;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.5*vn*nx;CAR.vz-=1.5*vn*nz}}}
+ {const sa=Math.sin(CAR.h),ca=Math.cos(CAR.h),sb=Math.sin(CAR2.h),cb=Math.cos(CAR2.h);for(const a of[-1.7,0,1.7])for(const c of[-1.7,0,1.7]){const dx=CAR.x+sa*a-(CAR2.x+sb*c),dz=CAR.z+ca*a-(CAR2.z+cb*c),d=Math.hypot(dx,dz);if(d<1.9&&d>1e-4){const nx=dx/d,nz=dz/d;CAR.x+=nx*(1.9-d);CAR.z+=nz*(1.9-d);const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.3*vn*nx;CAR.vz-=1.3*vn*nz}}}}/* parkendes zweites Auto */
  for(const[x0,x1,z0,z1]of CARBOX){const cx=Math.max(x0,Math.min(CAR.x,x1)),cz=Math.max(z0,Math.min(CAR.z,z1)),dx=CAR.x-cx,dz=CAR.z-cz,d=Math.hypot(dx,dz);if(d<2.3){let nx=0,nz=-1;if(d>1e-4){nx=dx/d;nz=dz/d}CAR.x=cx+nx*2.3;CAR.z=cz+nz*2.3;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.35*vn*nx;CAR.vz-=1.35*vn*nz}}}}
 // Lichtkegel von oben auf den Milchglas-Block
 G.beam=cylT(.5,.12,28,false);G.upb=cylT(.16,1,20,false);
@@ -1483,7 +1484,7 @@ function collide(){const r=.4;for(const cb of COL){const[x0,x1,z0,z1]=cb;if(P.y>
 carAct=()=>{if(driving){driving=false;const sf=Math.sin(CAR.h),cf=Math.cos(CAR.h),cand=[[cf*1.9,-sf*1.9],[-cf*1.9,sf*1.9],[sf*3.6,cf*3.6],[-sf*3.6,-cf*3.6]];let pick=null;
   for(const[ox,oz]of cand){const x=CAR.x+ox,z=CAR.z+oz;if(Math.hypot(x,z)>WORLD_R-1)continue;if(COL.some(b=>x>b[0]-.45&&x<b[1]+.45&&z>b[2]-.45&&z<b[3]+.45))continue;pick=[x,z];break}
   if(!pick)pick=[CAR.x+cand[0][0],CAR.z+cand[0][1]];P.x=pick[0];P.z=pick[1];P.y=gh(P.x,P.z);vy=0;P.yaw=CAR.h;P.moving=false;collide()}else{driving=true}};
-function carCol(){const dx=P.x-CAR.x,dz=P.z-CAR.z,sf=Math.sin(CAR.h),cf=Math.cos(CAR.h),fw=dx*sf+dz*cf,lt=-dx*cf+dz*sf,ef=2.55+.35-Math.abs(fw),el=.95+.35-Math.abs(lt);if(ef>0&&el>0){if(el<ef){const n=Math.sign(lt)||1;P.x+=-cf*n*el;P.z+=sf*n*el}else{const n=Math.sign(fw)||1;P.x+=sf*n*ef;P.z+=cf*n*ef}}}
+function carCol(){carCol0();carSwap();carCol0();carSwap()}function carCol0(){const dx=P.x-CAR.x,dz=P.z-CAR.z,sf=Math.sin(CAR.h),cf=Math.cos(CAR.h),fw=dx*sf+dz*cf,lt=-dx*cf+dz*sf,ef=2.55+.35-Math.abs(fw),el=.95+.35-Math.abs(lt);if(ef>0&&el>0){if(el<ef){const n=Math.sign(lt)||1;P.x+=-cf*n*el;P.z+=sf*n*el}else{const n=Math.sign(fw)||1;P.x+=sf*n*ef;P.z+=cf*n*ef}}}
 // Jetpack-Physik, Dach und Modell (im Spielblock, braucht P/H/COL)
 const ROOF_Y=x=>H+1.95+(19.8-Math.min(19.8,Math.abs(x)))*3.2/19.8,inFoot=(x,z)=>Math.abs(x)<=19.8&&z<=3&&z>=-43;
 function floorAt(x,z,y){if(CASINO.inFoot(x,z)&&y>4.3)return CASINO.roofY(x,z);if(inFoot(x,z)&&y>H-.4)return ROOF_Y(x);let fl=gh(x,z);for(const b of COL)if(b.length>4&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&b[4]<=y+.35&&b[4]>fl)fl=b[4];return fl}
@@ -1749,7 +1750,7 @@ function update(dt){ltStep();CASINO.step(dt);if(!MP.tried&&started){MP.tried=tru
  collide();carCol();jetStep(dt,ox,oz);{const r=Math.hypot(P.x,P.z);if(r>WORLD_R){P.x*=WORLD_R/r;P.z*=WORLD_R/r}}/* gleiche Grenze wie fürs Auto – auch mit Jetpack */{const air=P.y>floorAt(P.x,P.z,P.y)+.25?1:0;FP+=(air-FP)*Math.min(1,dt*6);AIRMV+=((air&&l>.05?1:0)-AIRMV)*Math.min(1,dt*4)}P.moving=l>.05&&P.y<=floorAt(P.x,P.z,P.y)+.08;ambSet(inCella(P.x,P.z));
  near=-1;let best=3.4;for(const e of EX){if(e.center&&!(RV.t0!==null&&performance.now()/1000-RV.t0>4.2))continue;const d=Math.hypot(P.x-e.x,P.z-e.z);if(d<best){best=d;near=e.i}}
  if(RV.t0===null&&Math.hypot(P.x,P.z-BZ)<1.7)near=-2;
- {const dx=P.x-CAR.x,dz=P.z-CAR.z,fw=dx*Math.sin(CAR.h)+dz*Math.cos(CAR.h),lt=-dx*Math.cos(CAR.h)+dz*Math.sin(CAR.h);if(Math.abs(fw)<3.3&&Math.abs(lt)<2.1&&Math.hypot(CAR.vx,CAR.vz)<3)near=-3}
+ {const dx=P.x-CAR.x,dz=P.z-CAR.z,fw=dx*Math.sin(CAR.h)+dz*Math.cos(CAR.h),lt=-dx*Math.cos(CAR.h)+dz*Math.sin(CAR.h);if(Math.abs(fw)<3.3&&Math.abs(lt)<2.1&&Math.hypot(CAR.vx,CAR.vz)<3)near=-3;else if(!driving){const ex=P.x-CAR2.x,ez=P.z-CAR2.z,f2=ex*Math.sin(CAR2.h)+ez*Math.cos(CAR2.h),l2=-ex*Math.cos(CAR2.h)+ez*Math.sin(CAR2.h);if(Math.abs(f2)<3.3&&Math.abs(l2)<2.1&&Math.hypot(CAR2.vx,CAR2.vz)<3){carSwap();near=-3}}}
  {const dT=Math.hypot(P.x,P.z+37.75);if(dT<4.4&&inCella(P.x,P.z)&&TRA.ph==="idle"&&(near===-1||(near>=0&&dT<best)))near=-4}
  if(!inCella(P.x,P.z)&&P.x<-16.5&&P.x>-18.8&&Math.abs(P.z+4.2)<1.5&&P.y<FL+.6)near=-5;
  {const cc=window.__cnt;if(cc&&inCella(P.x,P.z)&&Math.hypot(P.x-cc.x,P.z-cc.z)<2.2&&(near===-1||near>=0&&Math.hypot(P.x-cc.x,P.z-cc.z)<best))near=-6}
@@ -1790,9 +1791,9 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
  {const sl=rv.door*(HV+.05);if(rv.rise<1||true)for(const sx of[-1,1]){const xa=sx>0?.008+sl:-HV+.004-sl,xb=sx>0?HV-.004+sl:-.008-sl;D.push({g:G.box,m:B(xa,xb,FL+.004,FL+.012,CZ-HV+.004,CZ+HV-.004),c:hex("#2c2e32"),in:1,sh:.4})}}
  {const sl=rv.cdoor*.68;for(const sx of[-1,1]){const xa=sx>0?.006+sl:-.66+.004-sl,xb=sx>0?.66-.004+sl:-.006-sl;D.push({g:G.box,m:B(xa,xb,H-.052,H-.045,CZ-.656,CZ+.656),c:hex("#141414"),in:1})}}
  if(Math.floor(t*4)!==dyn.k){dyn.k=Math.floor(t*4);drawCD()}
- if(seeOut){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));for(const q of DCAR)D.push({...q,m:M.mul(CW,q.m0),nm:null});
+ for(let ci=0;ci<2;ci++){if(seeOut||ci){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));for(const q of DCAR)D.push({...q,m:M.mul(CW,q.m0),nm:null});
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?CAR.st:0),M.rx(CAR.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
-  D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  if(ltT()>=LT.CLOSE&&ltE()<12){const k=ltDoor(),q=k<.5?2*k*k:1-(-2*k+2)**2/2,off=q*2.75;if(off<2.7)for(const sd of[-1,1]){const x0=sd<0?-2.6-off:0+off,x1=sd<0?0-off:2.6+off;D.push({g:G.box,m:B(x0,x1,FL,5.6,-.08,.08),c:hex("#050506"),unlit:1});D.push({g:G.box,m:B(sd<0?x1-.03:x0,sd<0?x1:x0+.03,FL+.1,5.5,-.1,.1),c:hex("#151517"),unlit:1})}}  CASINO.npc(D,t);mpDraw(D,t);  if(driving)capDraw(D,t,null,false);  trunkDraw(D);  if(driving)return D;
+  D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}carSwap()}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  if(ltT()>=LT.CLOSE&&ltE()<12){const k=ltDoor(),q=k<.5?2*k*k:1-(-2*k+2)**2/2,off=q*2.75;if(off<2.7)for(const sd of[-1,1]){const x0=sd<0?-2.6-off:0+off,x1=sd<0?0-off:2.6+off;D.push({g:G.box,m:B(x0,x1,FL,5.6,-.08,.08),c:hex("#050506"),unlit:1});D.push({g:G.box,m:B(sd<0?x1-.03:x0,sd<0?x1:x0+.03,FL+.1,5.5,-.1,.1),c:hex("#151517"),unlit:1})}}  CASINO.npc(D,t);mpDraw(D,t);  if(driving)capDraw(D,t,null,false);  trunkDraw(D);  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
  {const ins=inCella(P.x,P.z),fg=figure(D,C(M.t(P.x,P.y+bob-CASINO.drop(),P.z),M.ry(P.yaw),M.t(0,1,0),M.rx(FP*(.12+.22*AIRMV)),M.t(0,-1,0)),ins?[1.5,1.5,1.5]:[1.1,1.1,1.1],mv*(1-FP),ph,t,ins?{in:1,fp:FP,rc:REACH,md:MED.k,st:CASINO.sitK(),dr:CASINO.game.drinkArmMe()}:{fp:FP,rc:REACH,md:MED.k,st:CASINO.sitK(),dr:CASINO.game.drinkArmMe()});CASINO.game.setHand(fg.fas[0]);if(JET)jetpack(D,fg.ch,t,ins);capDraw(D,t,fg.hd,ins);if(HAT.on)hatDraw(D,fg.hd);medDraw(D,t)}
  {const fl0=floorAt(P.x,P.z,P.y),ha=Math.max(0,1-(P.y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(P.x,fl0+.05,P.z),M.rx(-Math.PI/2),M.s(1.1,1.1,1)),c:[0,0,0],tex:blob,tr:1,a:ha})}return D}
