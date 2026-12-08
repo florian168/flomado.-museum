@@ -99,6 +99,8 @@ for f in['logo','sign']:
 R('const part=(g,m)=>D.push({g,m,c:','const part=(g,m)=>D.push({g,m:SU&&SU[3]&&(g===G.thigh||g===G.shin||g===G.hip)?M.mul(m,g===G.hip?M.s(1.15,1.05,1.15):M.s(1.32,1.0,1.32)):m,c:')
 R('const part=(g,m)=>D.push({g,m:SU&&SU[3]','const part=(g,m)=>{if(g===G.foot&&SU&&SU[4]){CASINO.shoe(D,m,SU[4],TK,ex);return}return D.push({g,m:SU&&SU[3]')
 R('g===G.torso||g===G.uarm||g===G.farm?(SU[0]||col):col):col,...ex});\n const pel=','g===G.torso||g===G.uarm||g===G.farm?(SU[0]||col):col):col,...ex})};\n const pel=')
+R('g===G.torso||g===G.uarm||g===G.farm?(SU[0]||col):col):col,TK)','g===G.torso||g===G.uarm||g===G.farm&&SU.length<4?(SU[0]||col):col):col,TK)')
+R('g===G.torso||g===G.uarm||g===G.farm?(SU[0]||col):col):col,...ex})};','g===G.torso||g===G.uarm||g===G.farm&&SU.length<4?(SU[0]||col):col):col,...ex})};/* T-Shirt: Unterarm bleibt frei */')
 R('<title>flomado. museum</title>','<title>flomado. museum – casino demo</title>')
 open('site/index.html','w').write(s)
 t=s;a='requestAnimationFrame(frame);\n';i=t.index(a)+len(a)
