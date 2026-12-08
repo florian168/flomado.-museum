@@ -863,14 +863,14 @@ const CARBOX=[];
  GX.forEach((x,i)=>GZ.forEach((z,j)=>{const top=(i+j)%3===1&&j<2?2.9:WH;add(G.box,B(x-.2,x+.2,FY,top,z-.2,z+.2),[.3,.295,.285],{unlit:1});COL.push([x-.2,x+.2,z-.2,z+.2,top]);
   if(top<WH||j<2)for(const[a,b]of[[-.1,-.1],[.1,-.1],[-.1,.1],[.1,.1]])add(G.cyl,segM([x+a,top,z+b],[x+a*1.6,top+.75,z+b*1.4],.012),"#4a2e22")}));
  /* hintere Hälfte schon mit Decke (+ Abstützungen) */
- add(G.box,B(X0,X1,WH,WH+.25,Z0+7.05,Z1),[.27,.265,.255],{unlit:1});COL.push([X0,X1,Z0+7.05,Z1,WH+.25]);
- for(let x=X0+1.8;x<X1-1;x+=2.6)add(G.cyl,C(M.t(x,(FY+WH)/2,Z0+8.6),M.s(.08,WH-FY,.08)),"#c9a04a");
+ add(G.box,B(X0,X1,WH+.005,WH+.25,Z0+7.05,Z1),[.27,.265,.255],{unlit:1});COL.push([X0,X1,Z0+7.05,Z1,WH+.25]);
+ for(let x=X0+1.8;x<X1-1;x+=2.6)add(G.cyl,C(M.t(x,(FY+WH-.01)/2,Z0+8.6),M.s(.08,WH-.01-FY,.08)),"#c9a04a");
  for(let x=X0+.5;x<X1;x+=1.1)add(G.cyl,segM([x,WH+.25,Z1-.3],[x+.05,WH+.95,Z1-.3],.012),"#4a2e22");
  /* Mauern: hinten fertig, Seiten gestuft (wird noch gemauert), vorne nur die ersten Schichten */
- blk(X0+.4,X1-.4,FY,WH,Z1-.4,Z1-.15);
- [[WH,0,4.2],[3.6,4.2,7.0],[2.6,7.0,9.2],[1.4,9.2,11.6],[.95,11.6,14.1]].forEach(([y1,a,b])=>blk(X1-.4,X1-.15,FY,y1,Z0+a,Z0+b));
- [[2.2,0,3.4],[1.6,3.4,7.0],[3.2,7.0,10.6],[WH,10.6,14.1]].forEach(([y1,a,b])=>blk(X0+.15,X0+.4,FY,y1,Z0+a+.4,Z0+b));
- [[1.05,3.2,6.8],[.75,6.8,9.6],[1.3,9.6,13.9]].forEach(([y1,a,b])=>blk(X0+a,X0+b,FY,y1,Z0+.15,Z0+.4));
+ blk(X0+.3,X1-.3,FY,WH-.01,Z1-.37,Z1-.17);
+ [[WH,0,4.2],[3.6,4.2,7.0],[2.6,7.0,9.2],[1.4,9.2,11.6],[.95,11.6,14.1]].forEach(([y1,a,b])=>blk(X1-.37,X1-.17,FY,Math.min(y1,WH-.01),Z0+a+.003,Z0+b));
+ [[2.2,0,3.4],[1.6,3.4,7.0],[3.2,7.0,10.6],[WH,10.6,14.1]].forEach(([y1,a,b])=>blk(X0+.17,X0+.37,FY,Math.min(y1,WH-.01),Z0+a+.403,Z0+b));
+ [[1.05,3.2,6.8],[.75,6.8,9.6],[1.3,9.6,13.9]].forEach(([y1,a,b])=>blk(X0+a+.003,X0+b,FY,y1,Z0+.17,Z0+.37));
  /* Gerüst vorne und rechts: Rohre, Riegel, Bohlen, Diagonalen, grünes Netz */
  const scaf=(ax,az,bx,bz,ox,oz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.round(L/2.1),ux=(bx-ax)/L,uz=(bz-az)/L;
   for(let i=0;i<=n;i++){const t=i*L/n,x=ax+ux*t,z=az+uz*t;for(const k of[0,1]){const px=x+ox*k*.75,pz=z+oz*k*.75;add(G.cyl,C(M.t(px,3.3,pz),M.s(.05,6.6,.05)),PIPE);add(G.box,B(px-.12,px+.12,0,.04,pz-.12,pz+.12),"#555")}
@@ -878,23 +878,27 @@ const CARBOX=[];
   for(const k of[0,1])for(const y of[2.1,4.2,6.3,1.05,3.15,5.25])add(G.cyl,segM([ax+ox*k*.75,y,az+oz*k*.75],[bx+ox*k*.75,y,bz+oz*k*.75],.022),PIPE);
   for(const y of[2.1,4.2,6.3]){const p=[ax+ox*.375,bx+ox*.375].sort((a,b)=>a-b),q=[az+oz*.375,bz+oz*.375].sort((a,b)=>a-b);add(G.box,B(p[0]-.36*Math.abs(oz),p[1]+.36*Math.abs(oz),y+.02,y+.07,q[0]-.36*Math.abs(ox),q[1]+.36*Math.abs(ox)),[.3,.21,.12],{unlit:1})}
   for(let i=0;i<n;i+=2){const t0=i*L/n,t1=(i+1)*L/n;add(G.cyl,segM([ax+ux*t0+ox*.75,.1,az+uz*t0+oz*.75],[ax+ux*t1+ox*.75,4.2,az+uz*t1+oz*.75],.02),PIPE)}
-  const mx=(ax+bx)/2+ox*.78,mz=(az+bz)/2+oz*.78;add(G.quad,C(M.t(mx,4.95,mz),M.ry(Math.atan2(ox,oz)),M.s(L,3.3,1)),[.045,.12,.065],{tr:1,a:.55,unlit:1});add(G.quad,C(M.t(mx,4.95,mz),M.ry(Math.atan2(ox,oz)+Math.PI),M.s(L,3.3,1)),[.045,.12,.065],{tr:1,a:.55,unlit:1})};
+  const mx=(ax+bx)/2+ox*.78,mz=(az+bz)/2+oz*.78;add(G.quad,C(M.t(mx,4.95,mz),M.ry(Math.atan2(ox,oz)),M.s(L,3.3,1)),[.045,.12,.065],{tr:1,a:.55,unlit:1})};
  scaf(X0,Z0-.3,X1,Z0-.3,0,-1);scaf(X0-.3,Z0,X0-.3,Z1,-1,0);
  /* Bauzaun ringsum (nicht begehbar), vorne mit Netzfeldern */
  {const FX0=X0-1.6,FX1=X1+3.6,FZ0=Z0-1.9,FZ1=Z1+1.2,run=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/3.45);for(let i=0;i<n;i++){const x0=ax+(bx-ax)*i/n,z0=az+(bz-az)*i/n,x1=ax+(bx-ax)*(i+1)/n,z1=az+(bz-az)*(i+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2,ry=Math.atan2(z1-z0,x1-x0),l=Math.hypot(x1-x0,z1-z0);
-   for(const ro of[0,Math.PI])add(G.quad,C(M.t(mx,1.05,mz),M.ry(-ry+ro),M.s(l-.06,1.9,1)),[1,1,1],{tex:meshT,tr:1});add(G.cyl,segM([x0,.1,z0],[x0,2.0,z0],.025),PIPE);add(G.cyl,segM([x0,2.0,z0],[x1,2.0,z1],.02),PIPE);add(G.cyl,segM([x0,.12,z0],[x1,.12,z1],.02),PIPE);
+   add(G.quad,C(M.t(mx,1.05,mz),M.ry(-ry),M.s(l-.06,1.9,1)),[1,1,1],{tex:meshT,tr:1});add(G.cyl,segM([x0,.1,z0],[x0,2.0,z0],.025),PIPE);add(G.cyl,segM([x0,2.0,z0],[x1,2.0,z1],.02),PIPE);add(G.cyl,segM([x0,.12,z0],[x1,.12,z1],.02),PIPE);
    add(G.box,C(M.t(x0,.08,z0),M.ry(-ry),M.s(.7,.16,.2)),"#7d7a74")}
   COL.push([Math.min(ax,bx)-.08,Math.max(ax,bx)+.08,Math.min(az,bz)-.08,Math.max(az,bz)+.08,2.05])};
   run(FX0,FZ0,FX1,FZ0);run(FX1,FZ0,FX1,FZ1);run(FX1,FZ1,FX0,FZ1);run(FX0,FZ1,FX0,FZ0);CARBOX.push([FX0-.2,FX1+.2,FZ0-.2,FZ1+.2])
   /* Material: Paletten mit Steinen, Zementsäcke, Mischer */
-  for(const[px,pz]of[[X1+1.2,Z0+1.5],[X1+1.2,Z0+3.2]]){add(G.box,B(px-.6,px+.6,0,.14,pz-.5,pz+.5),WOOD);add(G.box,B(px-.55,px+.55,.14,.95,pz-.45,pz+.45),[.4,.39,.37],{tex:blockT,unlit:1})}
+  for(const[px,pz]of[[X1+1.2,Z0+1.5],[X1+1.2,Z0+3.2]]){add(G.box,B(px-.6,px+.6,0,.14,pz-.5,pz+.5),WOOD);add(G.box,B(px-.55,px+.55,.145,.95,pz-.45,pz+.45),[.4,.39,.37],{tex:blockT,unlit:1})}
   add(G.box,B(X1+.7,X1+1.7,0,.12,Z0+5,Z0+6),WOOD);for(let k=0;k<6;k++)add(G.box,C(M.t(X1+1.2+(k%2-.5)*.4,.2+Math.floor(k/2)*.13,Z0+5.5),M.ry(k*.2),M.s(.4,.12,.65)),"#c9bfa8");
   {const mx=X1+1.6,mz=Z0+9;add(G.box,B(mx-.4,mx+.4,.3,.7,mz-.55,mz+.55),"#e8560e");add(G.sph,C(M.t(mx,1.05,mz),M.rx(.6),M.s(.9,1.2,.9)),"#ef6a18");add(G.cyl,C(M.t(mx,1.55,mz+.42),M.rx(.6),M.s(.5,.25,.5)),"#d24c0c");for(const s of[-1,1])add(G.cyl,C(M.t(mx+s*.42,.3,mz-.3),M.rz(Math.PI/2),M.s(.5,.1,.5)),"#151515")}
   /* Turmdrehkran hinten rechts, rotes Warnlicht oben */
-  {const cx=X1+2.1,cz=Z1-1.2,MH=22;add(G.box,B(cx-1.3,cx+1.3,0,.6,cz-1.3,cz+1.3),"#7d7a74");add(G.box,B(cx-.45,cx+.45,.6,MH,cz-.45,cz+.45),[.7,.7,.7],{tex:latT,tr:1,unlit:1});
+  {const cx=X1+2.1,cz=Z1-1.2,MH=22;const latB=(x0,x1,y0,y1,z0,z1)=>{const P=[],N=[],Uv=[],Ix=[],cx=(x0+x1)/2,cy=(y0+y1)/2,cz=(z0+z1)/2,hx=(x1-x0)/2,hy=(y1-y0)/2,hz=(z1-z0)/2,T=.9;/* Gitter pro Feld gekachelt statt gestreckt */
+   for(const[n,u,v,hn,hu,hv]of[[[0,0,1],[1,0,0],[0,1,0],hz,hx,hy],[[0,0,-1],[-1,0,0],[0,1,0],hz,hx,hy],[[1,0,0],[0,0,-1],[0,1,0],hx,hz,hy],[[-1,0,0],[0,0,1],[0,1,0],hx,hz,hy],[[0,1,0],[1,0,0],[0,0,-1],hy,hx,hz],[[0,-1,0],[1,0,0],[0,0,1],hy,hx,hz]]){
+    const b=P.length/3;for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(cx+n[0]*hn+u[0]*a*hu+v[0]*c*hv,cy+n[1]*hn+u[1]*a*hu+v[1]*c*hv,cz+n[2]*hn+u[2]*a*hu+v[2]*c*hv);N.push(...n);Uv.push((a+1)*Math.max(1,Math.round(2*hu/T))/2,(c+1)*Math.max(1,Math.round(2*hv/T))/2)}Ix.push(b,b+1,b+2,b,b+2,b+3)}
+   add(mk(P,N,Uv,Ix),M.I(),[.7,.7,.7],{tex:latT,tr:1,unlit:1})};
+   add(G.box,B(cx-1.3,cx+1.3,0,.6,cz-1.3,cz+1.3),"#7d7a74");latB(cx-.45,cx+.45,.6,MH,cz-.45,cz+.45);
    add(G.box,B(cx-.55,cx+.55,MH,MH+1.0,cz-.55,cz+.55),"#e0b000");add(G.box,B(cx-.1,cx+.75,MH-.2,MH+.85,cz+.5,cz+1.4),"#d9d4c4");
-   add(G.box,B(cx-24,cx+.4,MH+1,MH+1.9,cz-.4,cz+.4),[.7,.7,.7],{tex:latT,tr:1,unlit:1});add(G.box,B(cx+.4,cx+8,MH+1,MH+1.7,cz-.45,cz+.45),[.7,.7,.7],{tex:latT,tr:1,unlit:1});add(G.box,B(cx+6,cx+8,MH-.2,MH+1.1,cz-.8,cz+.8),"#6f6c66");
-   add(G.box,B(cx-.3,cx+.3,MH+1.9,MH+5,cz-.3,cz+.3),[.7,.7,.7],{tex:latT,tr:1,unlit:1});add(G.cyl,segM([cx,MH+5,cz],[cx-23.5,MH+1.9,cz],.03),"#333");add(G.cyl,segM([cx,MH+5,cz],[cx+7.8,MH+1.7,cz],.03),"#333");
+   latB(cx-24,cx+.4,MH+1,MH+1.9,cz-.4,cz+.4);latB(cx+.4,cx+8,MH+1,MH+1.7,cz-.45,cz+.45);add(G.box,B(cx+6,cx+8,MH-.2,MH+1.1,cz-.8,cz+.8),"#6f6c66");
+   latB(cx-.3,cx+.3,MH+1.9,MH+5,cz-.3,cz+.3);add(G.cyl,segM([cx,MH+5,cz],[cx-23.5,MH+1.9,cz],.03),"#333");add(G.cyl,segM([cx,MH+5,cz],[cx+7.8,MH+1.7,cz],.03),"#333");
    add(G.box,B(cx-12.3,cx-11.7,MH+.7,MH+1,cz-.3,cz+.3),"#333");add(G.cyl,segM([cx-12,MH+.8,cz],[cx-12,9,cz],.012),"#222");add(G.box,B(cx-12.25,cx-11.75,8.6,9,cz-.12,cz+.12),"#e0b000");
    COL.push([cx-.5,cx+.5,cz-.5,cz+.5,MH+1]);LIGHTS.add([cx,MH+5.2,cz],[1,.1,.05],1.6,0,2.2);LIGHTS.add([cx-23.8,MH+2.1,cz],[1,.1,.05],1.2,1.5,2.2)}
   /* Baustrahler */
@@ -916,7 +920,7 @@ const CARBOX=[];
    x.fillStyle="rgba(17,17,17,.75)";for(const[px,py]of[[48,48],[w-48,48],[48,h-48],[w-48,h-48]]){x.beginPath();x.arc(px,py,9,0,7);x.fill()}});/* Nieten */
  const SW=3.2,SH=1.6,SY=1.45;
  add(G.box,B(SX-SW/2-.04,SX+SW/2+.04,SY-.04,SY+SH+.04,SZ+.02,SZ+.07),"#9aa0a4");/* Alu-Trägerplatte */
- add(G.quad,C(M.t(SX,SY+SH/2,SZ+.015),M.ry(Math.PI),M.s(SW,SH,1)),[.62,.58,.5],{tex:signT,unlit:1});
+ add(G.quad,C(M.t(SX,SY+SH/2,SZ-.01),M.ry(Math.PI),M.s(SW,SH,1)),[.62,.58,.5],{tex:signT,unlit:1});
  for(const dx of[-1.05,1.05]){add(G.cyl,C(M.t(SX+dx,(SY+SH+.25)/2,SZ+.12),M.s(.09,SY+SH+.25,.09)),"#a7abad");add(G.cyl,C(M.t(SX+dx,SY+SH+.27,SZ+.12),M.s(.1,.04,.1)),"#6d7173");
   for(const y of[SY+.25,SY+SH-.25])add(G.box,B(SX+dx-.07,SX+dx+.07,y-.04,y+.04,SZ+.06,SZ+.16),"#7c8083");/* Rohrschellen */
   add(G.box,B(SX+dx-.22,SX+dx+.22,0,.12,SZ-.1,SZ+.34),"#5f5c58");/* Fußplatte/Betonsockel */
