@@ -551,7 +551,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    const{n,u}=rState();if(RL.locked&&RL.lockN!==n&&u<TB){RL.locked=false;if(RL.seat&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
    if(RL.round!==n){if(RL.round>=0&&RL.paid!==RL.round&&RL.bets.size){/* verpasste Auszahlung (Tab im Hintergrund) */const r=rnd(RL.round);let w=0;for(const[sp,a]of RL.bets)w+=a*wins(sp,r);setBal(bal+w)}RL.bets.clear();RL.msg="";RL.round=n}
    if(u>=TL&&RL.paid!==n){RL.paid=n;const r=rnd(n);if(RL.bets.size){let w=0;for(const[sp,a]of RL.bets)w+=a*wins(sp,r);setBal(bal+w);const net=w-rTotal();RL.msg=w?"you win "+w+" $":"no win"}else RL.msg=""}
-   {const show=u>=TL&&u<RLEN-.4&&(RL.seat||Math.hypot(P.x-RLT.x,P.z-RLT.z)<4.5&&P.y<FY+1)&&!modal;if(show){const r=rnd(n),col=r===0?"green":REDS.includes(r)?"red":"black";
+   {const show=u>=TL&&u<RLEN-.4&&(RL.seat||!CUR()&&Math.hypot(P.x-RLT.x,P.z-RLT.z)<4.5&&P.y<FY+1)/* Zuschauer nur im Stehen, nicht von anderen Tischen aus */&&!modal;if(show){const r=rnd(n),col=r===0?"green":REDS.includes(r)?"red":"black";
     if(res.hidden||res.dataset.n!==String(n)){res.dataset.n=n;res.firstChild.textContent=r;res.firstChild.style.background=col==="red"?"#b3161c":col==="green"?"#1c7a3e":"#111";res.lastChild.textContent="number "+r+" "+col+" wins"+(RL.msg&&RL.seat?" · "+RL.msg:"");res.hidden=false}}else res.hidden=true}
    refresh()};
   const onSit=s=>{try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
