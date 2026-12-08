@@ -379,7 +379,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    sched(3.6,()=>{BJ.vis=[];BJ.hands=[];BJ.dealer=[];if(BJ.seat)BJ.phase="bet";else BJ.phase="idle"})};
   // ====================== ROULETTE ======================
   const RLEN=40,TB=24,TL=33,ORDR=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
-  const RL={seat:null,chip:10,bets:new Map(),round:-1,paid:-1,msg:"",hover:-1};
+  const RL={seat:null,chip:10,bets:new Map(),round:-1,paid:-1,msg:"",hover:-1,locked:false,lockN:-1};
   const tS=()=>ltT()/1000,rnd=n=>{let h=Math.imul((n|0)^0x9e3779b9,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return(h>>>0)%37};
   const ET=10*(1-Math.exp(-(RLEN-TB)/4));
   const rState=()=>{const t=tS(),n=Math.floor(t/RLEN),u=t-n*RLEN;return{t,n,u}};
@@ -411,17 +411,19 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const spotW=code=>{const[px,py]=posC(code),u=px/512,v=1-py/1024;return[RLT.x-(u-.5)*1.18,FY+.887,RLT.z-.3+(v-.5)*1.9]};
   const winsO=(sp,r)=>{if(r===0)return 0;if(sp<=39)return Math.floor((r-1)/12)===sp-37?3:0;if(sp>=46)return(r-1)%3===sp-46?3:0;const red=REDS.includes(r);return[r<=18,r%2===0,red,!red,r%2===1,r>=19][sp-40]?2:0};
   const wins=(code,r)=>{const m=members(code);if(!m)return winsO(code%100,r);return m.includes(r)?(code===800?7:36/m.length):0};
+  const rLock=()=>{const{n,u}=rState();if(!RL.seat||u>=TB||RL.locked)return;RL.locked=true;RL.lockN=n;RL.hover=-1;RL.msg="";
+   if(!TOUCH)try{const pl=cv.requestPointerLock();pl&&pl.catch&&pl.catch(()=>{})}catch(e){}};
   const rTotal=()=>[...RL.bets.values()].reduce((a,b)=>a+b,0);
-  const rPlace=sp=>{const{u}=rState();if(!RL.seat||u>=TB||sp<0)return;const c=RL.chip;if(rTotal()+c>100){RL.msg="max 100 $ per spin";return}if(bal<c){RL.msg="not enough balance";return}setBal(bal-c);RL.bets.set(sp,(RL.bets.get(sp)||0)+c);RL.msg=""};
+  const rPlace=sp=>{const{u}=rState();if(!RL.seat||u>=TB||sp<0||RL.locked)return;const c=RL.chip;if(rTotal()+c>100){RL.msg="max 100 $ per spin";return}if(bal<c){RL.msg="not enough balance";return}setBal(bal-c);RL.bets.set(sp,(RL.bets.get(sp)||0)+c);RL.msg=""};
   /* PC: direkt auf das Tableau klicken (Strahl von der Kamera auf den Tisch) */
   const rayHit=e=>{if(!CAMV||!RL.seat)return-1;const r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width*2-1,ny=1-(e.clientY-r.top)/r.height*2,E=CAMV.e,T=CAMV.T;
    let f=[T[0]-E[0],T[1]-E[1],T[2]-E[2]];const fl=Math.hypot(...f);f=f.map(v=>v/fl);let rt=[-f[2],0,f[0]];const rl=Math.hypot(...rt)||1;rt=rt.map(v=>v/rl);
    const up=[rt[1]*f[2]-rt[2]*f[1],rt[2]*f[0]-rt[0]*f[2],rt[0]*f[1]-rt[1]*f[0]],th=Math.tan(.475),asp=r.width/r.height,d=[0,1,2].map(i=>f[i]+rt[i]*nx*th*asp+up[i]*ny*th);
    if(d[1]>=-1e-4)return-1;const k=(FY+.887-E[1])/d[1],wx=E[0]+d[0]*k,wz=E[2]+d[2]*k,u=.5-(wx-RLT.x)/1.18,v=.5+(wz-(RLT.z-.3))/1.9;if(u<0||u>1||v<0||v>1)return-1;return hitC(u*512,(1-v)*1024)};
   {let md=null;cv.addEventListener("mousedown",e=>{md=[e.clientX,e.clientY]});
-   cv.addEventListener("mouseup",e=>{if(!md||TOUCH)return;const mv=Math.hypot(e.clientX-md[0],e.clientY-md[1]);md=null;if(mv<6&&RL.seat)rPlace(rayHit(e))});
-   cv.addEventListener("mousemove",e=>{RL.hover=TOUCH||!RL.seat||e.buttons?-1:rayHit(e)})}
-  const rClear=()=>{const{u}=rState();if(u>=TB)return;setBal(bal+rTotal());RL.bets.clear()};
+   cv.addEventListener("mouseup",e=>{if(!md||TOUCH||RL.locked){md=null;return}const mv=Math.hypot(e.clientX-md[0],e.clientY-md[1]);md=null;if(mv<6&&RL.seat)rPlace(rayHit(e))});
+   cv.addEventListener("mousemove",e=>{RL.hover=TOUCH||!RL.seat||RL.locked||e.buttons||document.pointerLockElement?-1:rayHit(e)})}
+  const rClear=()=>{const{u}=rState();if(u>=TB||RL.locked)return;setBal(bal+rTotal());RL.bets.clear()};
   // ====================== BAR ======================
   const DRINKS={1:["beer",100],2:["wine",250],3:["shot",50]},DL=4.6;
   const DK={type:0,t0:0};
@@ -439,19 +441,20 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    else{out.push([G1,C(W,M.t(0,.025,0),M.s(.046,.05,.046))]);if(lev>.02)out.push([{g:G.cyl,c:[.78,.45,.1]},C(W,M.t(0,.004+.017*lev,0),M.s(.04,.034*lev,.04))])}};
   // ====================== Sitz & Oberfläche ======================
   const CUR=()=>ST.i>=0?SEATS[ST.i]:null;
+  const exitB=()=>btn("Exit (E)",()=>{if(ST.i>=0)api.stand()});/* nur am Computer; am Handy gibt es den Stand-Knopf */
   const build=m=>{ui.innerHTML="";mode=m;sig="";if(!m){ui.hidden=true;return}ui.hidden=false;UI.st=el("div","st");ui.append(UI.st);
-   if(m==="bar"){const r=el("div","row");[[1,"🍺 Beer · 100 $"],[2,"🍷 Wine · 250 $"],[3,"🥃 Shot · 50 $"]].forEach(([k,t])=>{const b=btn(t,()=>buy(k));b.dataset.k=k;r.append(b)});ui.append(r);UI.row=r}
+   if(m==="bar"){const r=el("div","row");[[1,"🍺 Beer · 100 $"],[2,"🍷 Wine · 250 $"],[3,"🥃 Shot · 50 $"]].forEach(([k,t])=>{const b=btn(t,()=>buy(k));b.dataset.k=k;r.append(b)});ui.append(r);UI.row=r;if(!TOUCH)r.append(exitB())}
    if(m==="bj"){UI.chips=el("div","row");CHIPS.forEach(([v,c])=>{const b=btn(String(v),()=>{if(BJ.phase==="bet"){BJ.bet=Math.min(100,(BJ.bet||0)+v)}},"ghost chip");b.style.background=c;UI.chips.append(b)});
     UI.chips.append(btn("Clear",()=>{if(BJ.phase==="bet")BJ.bet=0}));UI.deal=btn("Deal",deal);UI.chips.append(UI.deal);
-    UI.act=el("div","row");UI.hit=btn("Hit",hit);UI.stand=btn("Stand",stand);UI.dbl=btn("Double",dbl);UI.split=btn("Split",split);UI.act.append(UI.hit,UI.stand,UI.dbl,UI.split);ui.append(UI.act,UI.chips)}
+    UI.act=el("div","row");UI.hit=btn("Hit",hit);UI.stand=btn("Stand",stand);UI.dbl=btn("Double",dbl);UI.split=btn("Split",split);UI.act.append(UI.hit,UI.stand,UI.dbl,UI.split);if(!TOUCH){UI.act.append(exitB());UI.chips.append(exitB())}ui.append(UI.act,UI.chips)}
    if(m==="rl"){const B=el("div","rlB");UI.board=B;UI.cells=[];const cell=(sp,txt,col,cs,rs,bg)=>{const d=el("div","",txt);d.style.gridColumn=col+(cs?" / span "+cs:"");if(rs)d.style.gridRow=rs;if(bg)d.style.background=bg;if(sp===0||sp>36)d.onclick=e=>{e.stopPropagation();rPlace(sp===0?0:900+sp)};UI.cells[sp]=d;B.append(d)};
     B.onclick=e=>{const a=UI.cells[3].getBoundingClientRect(),b=UI.cells[34].getBoundingClientRect();if(e.clientX<a.left-8||e.clientX>b.right||e.clientY<a.top||e.clientY>b.bottom+8)return;e.stopPropagation();
      const fx=(e.clientX-a.left)/(b.right-a.left)*12,fy=(e.clientY-a.top)/(b.bottom-a.top)*3;rPlace(hitC(X0+(3-fy)*CWp,Y0+fx*CHp))};
     cell(0,"0",1,1,"1 / span 3","#1c7a3e");for(let j=0;j<12;j++)for(let r=0;r<3;r++){const n=3*j+3-r;cell(n,String(n),j+2,1,String(r+1),REDS.includes(n)?"#b3161c":"#111")}
     for(let r=0;r<3;r++)cell(48-r,"2:1",14,1,String(r+1));["1st 12","2nd 12","3rd 12"].forEach((t,d)=>cell(37+d,t,2+d*4,4,"4"));["1-18","EVEN","RED","BLACK","ODD","19-36"].forEach((t,j)=>cell(40+j,t,2+j*2,2,"5",j===2?"#b3161c":j===3?"#111":""));
-    UI.chips=el("div","row");CHIPS.forEach(([v,c])=>{const b=btn(String(v),()=>{RL.chip=v},"ghost chip");b.style.background=c;b.dataset.v=v;UI.chips.append(b)});UI.chips.append(btn("Clear",rClear));B.hidden=!TOUCH;ui.append(B,UI.chips)}};
+    UI.chips=el("div","row");CHIPS.forEach(([v,c])=>{const b=btn(String(v),()=>{RL.chip=v},"ghost chip");b.style.background=c;b.dataset.v=v;UI.chips.append(b)});UI.chips.append(btn("Clear",rClear));UI.lock=btn("✓",rLock,"ghost chip");UI.lock.style.background="#1f8a3a";UI.lock.style.borderStyle="solid";UI.lock.style.fontSize="22px";UI.lock.title="lock in your bet";UI.chips.append(UI.lock);if(!TOUCH)UI.chips.append(exitB());B.hidden=!TOUCH;ui.append(B,UI.chips)}};
   const refresh=()=>{const s=CUR(),m=s?(s.tid==="bar"?"bar":s.tid==="blackjack"?"bj":s.tid==="roulette"?"rl":""):"";if(m!==mode)build(m);if(!m)return;
-   if(m==="bar"){const busy=!!DK.type;UI.st.textContent=busy?["","enjoy your beer","enjoy your wine","cheers!"][DK.type]:"what can I get you?";for(const b of UI.row.children){const p=DRINKS[b.dataset.k][1];b.disabled=busy||bal<p}}
+   if(m==="bar"){const busy=!!DK.type;UI.st.textContent=busy?["","enjoy your beer","enjoy your wine","cheers!"][DK.type]:"what can I get you?";for(const b of UI.row.children){if(!b.dataset.k)continue;const p=DRINKS[b.dataset.k][1];b.disabled=busy||bal<p}}
    if(m==="bj"){const P=BJ.phase,betting=P==="bet",play=P==="player";UI.chips.hidden=!betting;UI.act.hidden=betting;UI.deal.textContent="Deal · "+Math.min(BJ.bet,100)+" $";UI.deal.disabled=BJ.bet<5||bal<Math.min(BJ.bet,100);
     UI.hit.disabled=UI.stand.disabled=!play;UI.dbl.disabled=!canDouble();UI.split.disabled=!canSplit();
     const dv=BJ.dealer.length?(BJ.holeUp?cval(BJ.dealer):cval(BJ.dealer.slice(0,1))):0;
@@ -459,6 +462,8 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    if(m==="rl"){const{n,u}=rState(),tot=rTotal(),r=rnd(n);UI.st.textContent=u<TB?(RL.msg||"place your bets · "+Math.ceil(TB-u)+" s · bet "+tot+" / 100 $"):u<TL?"no more bets":r+" "+(r===0?"GREEN":REDS.includes(r)?"RED":"BLACK")+(RL.msg?" · "+RL.msg:"");
     for(const b of UI.chips.children)if(b.dataset.v)b.classList.toggle("on",+b.dataset.v===RL.chip);
     if(!TOUCH&&u<TB&&!RL.msg)UI.st.textContent="click the table to bet · "+Math.ceil(TB-u)+" s · bet "+tot+" / 100 $";
+    if(RL.locked&&u<TB)UI.st.textContent="bet locked · "+tot+" $ · spin in "+Math.ceil(TB-u)+" s";
+    UI.lock.disabled=RL.locked||u>=TB;for(const b of UI.chips.children)if(b!==UI.lock&&b.textContent!=="Exit (E)")b.disabled=RL.locked||u>=TB;UI.board.hidden=!TOUCH||RL.locked;
     if(TOUCH){const B=UI.board,br=B.getBoundingClientRect(),k=[...RL.bets].join()+"|"+Math.round(br.width)+"x"+Math.round(br.height);if(k!==UI.mkSig){UI.mkSig=k;B.querySelectorAll(".mk").forEach(e=>e.remove());
      const a=UI.cells[3].getBoundingClientRect(),b=UI.cells[34].getBoundingClientRect();for(const[code,amt]of RL.bets){let x,y;const t=Math.floor(code/100);
       if(t===9||code===0){const c=UI.cells[code===0?0:code%100].getBoundingClientRect();x=c.left+c.width/2;y=c.top+c.height/2}
@@ -519,7 +524,8 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
     for(let k=0;k<4;k++){const c=b[18+k]|0;if(c>0){const sp=Math.floor(c/1000),a=c%1000;if(posC(sp)){const p=spotW(sp);chipStack(peerItems,p[0]+.012,p[1],p[2]+.012,a)}}}}};
   // ====================== Ablauf ======================
   const step=dt=>{const T=now();while(BJ.q.length&&BJ.q[0].at<=T)BJ.q.shift().fn();
-   const{n,u}=rState();if(RL.round!==n){if(RL.round>=0&&RL.paid!==RL.round&&RL.bets.size){/* verpasste Auszahlung (Tab im Hintergrund) */const r=rnd(RL.round);let w=0;for(const[sp,a]of RL.bets)w+=a*wins(sp,r);setBal(bal+w)}RL.bets.clear();RL.msg="";RL.round=n}
+   const{n,u}=rState();if(RL.locked&&RL.lockN!==n&&u<TB){RL.locked=false;if(RL.seat&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
+   if(RL.round!==n){if(RL.round>=0&&RL.paid!==RL.round&&RL.bets.size){/* verpasste Auszahlung (Tab im Hintergrund) */const r=rnd(RL.round);let w=0;for(const[sp,a]of RL.bets)w+=a*wins(sp,r);setBal(bal+w)}RL.bets.clear();RL.msg="";RL.round=n}
    if(u>=TL&&RL.paid!==n){RL.paid=n;const r=rnd(n);if(RL.bets.size){let w=0;for(const[sp,a]of RL.bets)w+=a*wins(sp,r);setBal(bal+w);const net=w-rTotal();RL.msg=w?"you win "+w+" $":"no win"}else RL.msg=""}
    {const show=u>=TL&&u<RLEN-.4&&(RL.seat||Math.hypot(P.x-RLT.x,P.z-RLT.z)<4.5&&P.y<FY+1)&&!modal;if(show){const r=rnd(n),col=r===0?"green":REDS.includes(r)?"red":"black";
     if(res.hidden||res.dataset.n!==String(n)){res.dataset.n=n;res.firstChild.textContent=r;res.firstChild.style.background=col==="red"?"#b3161c":col==="green"?"#1c7a3e":"#111";res.lastChild.textContent="number "+r+" "+col+" wins"+(RL.msg&&RL.seat?" · "+RL.msg:"");res.hidden=false}}else res.hidden=true}
@@ -531,7 +537,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const note=document.createElement("div");note.className="leaveTxt";note.hidden=true;document.body.append(note);let noteT=0;
   const left=()=>{note.textContent="you left the table early, the dealer takes the bet";note.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>note.hidden=true,3500)};
   const onStand=s=>{if(BJ.seat===s){if(BJ.phase!=="bet"&&BJ.phase!=="idle"&&BJ.phase!=="done")left();BJ.seat=null;BJ.phase="idle";BJ.vis=[];BJ.q=[];BJ.hands=[];BJ.dealer=[]}
-   if(RL.seat===s){if(RL.bets.size&&RL.paid!==rState().n){RL.bets.clear();left()}RL.seat=null}DK.type=0;build("")};
+   if(RL.seat===s){if(RL.bets.size&&RL.paid!==rState().n){RL.bets.clear();left()}RL.seat=null;RL.locked=false}DK.type=0;build("")};
   return{step,dyn,npc,rotor,mpFields,peerPose,peer,onSit,onStand,ui:()=>!!mode,setHand:f=>{meHand=f?[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]]:null},drinkArmMe:()=>DK.type?drinkArm(now()-DK.t0):0,
    resetPeers:()=>{peerBJ=null}}})();
  api.game=GAME;api.ui=()=>GAME.ui();api.npc=(D,t)=>GAME.npc(D,t);
