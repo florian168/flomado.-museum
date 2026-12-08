@@ -269,7 +269,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
  const ITEMS=[["T-shirt","black",20,0,[.07,.07,.08],"#141416"],["T-shirt","white",20,0,[1.08,1.08,1.05],"#f2f2ee"],["T-shirt","orange",20,0,[1.2,.45,.09],"#f26a12"],
   ["jeans","bright blue",55,1,[.41,.52,.63],"#4f86d6"],["jeans","dark blue",55,1,[.1,.15,.34],"#1c2a52"],["jeans","black",55,1,[.065,.065,.075],"#151518"],
   ["sneakers","white",130,2,[1.08,1.08,1.05],"#f4f4f0"],["sneakers","black",130,2,[.05,.05,.055],"#101012"],
-  ["T-shirt","gold",200,0,[1.25,.9,.3],"#d9a52e"],["jeans","gold",5500,1,[1.1,.8,.27],"#c99424"],["sneakers","gold",1300,2,[1.25,.9,.3],"#d9a52e"],["sneakers","silver",1300,2,[.92,.95,1.0],"#c7cbd2"]]
+  ["T-shirt","gold",200,0,[.98,.66,.2],"#d9a52e"],["jeans","gold",5500,1,[.9,.6,.18],"#c99424"],["sneakers","gold",1300,2,[.98,.66,.2],"#d9a52e"],["sneakers","silver",1300,2,[.92,.95,1.0],"#c7cbd2"]]
   .map(([type,cn,p,slot,wc,hc])=>({type,cn,p,slot,wc,hc}));
  const SHOPV=[{sign:"shop/sign.png",pc:"#e2600d",price:["20 $","55 $","130 $"],tees:[0,1,2],jeans:[3,4,5],shoes:[6,7],tbl:["#f2f2ee","#141416","#f26a12","#1c2a52"],tbl2:["#4f86d6","#151518"],stand:["#1c2a52","#4f86d6","#151518"],manq:[[1,3,6],[2,5,7],[0,4,6]],clerk:[0,5,6]},
   {sign:"shop/sign_deluxe.png",pc:"#b8860b",price:["200 $","5500 $","1300 $"],tees:[8,8,8],jeans:[9,9,9],shoes:[10,11],tbl:["#d9a52e","#d9a52e","#d9a52e","#c99424"],tbl2:["#c99424","#c99424"],stand:["#c99424","#c99424","#c99424"],manq:[[8,9,10],[8,9,11],[8,9,10]],clerk:[8,5,11]}];
@@ -280,7 +280,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   const DARK="#1d1e21",WHITE="#efeee9",OAK="#b98f5e",BLK="#141414";
   const LOGO=tex("shop/logo.png"),SIGN=tex(V.sign);
   const oakT=cvT(512,512,(x,w,h)=>{const r=R(33);for(let i=0;i<8;i++){const g=r()*22|0;x.fillStyle=`rgb(${196+g},${158+g},${112+g})`;x.fillRect(i*64,0,64,h);x.fillStyle="rgba(70,40,10,.35)";x.fillRect(i*64,0,1.5,h);const cut=r()*h;x.fillRect(i*64,cut,64,1.5)}woodLines(x,w,h,r,.12)});
-  const secT=(a,b)=>cvT(512,128,(x,w,h)=>{x.fillStyle="#f7f6f2";x.fillRect(0,0,w,h);x.fillStyle="#111";x.font="800 58px Inter, Arial, sans-serif";x.textBaseline="middle";x.fillText(a,28,h/2+2);x.font="600 46px Inter, Arial, sans-serif";x.textAlign="right";x.fillStyle=V.pc;x.fillText(b,w-28,h/2+2)});
+  const secT=(a,b,cw=512)=>cvT(cw,128,(x,w,h)=>{x.fillStyle="#f7f6f2";x.fillRect(0,0,w,h);x.fillStyle="#111";x.font="800 58px Inter, Arial, sans-serif";x.textBaseline="middle";x.fillText(a,28,h/2+2);x.font="600 46px Inter, Arial, sans-serif";x.textAlign="right";x.fillStyle=V.pc;x.fillText(b,w-28,h/2+2)});
   /* Preisschild an der Wand: eigene dünne Tafel mit Abstand zur Wand (kein Flimmern) */
   const tag=(x,y,z,ry,w,h,tx)=>{const m=C(M.t(x,y,z),M.ry(ry));so(G.box,C(m,M.t(0,0,-.012),M.s(w+.04,h+.04,.02)),BLK);so(G.quad,C(m,M.t(0,0,.0015),M.s(w,h,1)),[1,1,1],{tex:tx})};
   const POS=[[10.42,39.3],[10.42,40.4],[10.42,41.5],[4.08,40.54],[4.08,41.74],[4.08,42.94],[8.4,43.55],[6.2,43.55]];
@@ -332,7 +332,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   const shoe=(x,y,z,c,sole)=>sneakW((g,m,cc)=>so(g,m,cc),C(M.t(x,y,z),M.ry(Math.PI)),c,sole,c==="#101012"?"#f2f2f2":c==="#f4f4f0"?"#c9c9c9":"#8a6a1e");
   for(const y of[.75,1.2,1.65]){sb(5.0,9.6,y-.03,y,44.0,Z1-.16,OAK);for(const x of[5.05,7.3,9.55])sb(x-.02,x+.02,y-.12,y-.03,44.25,Z1-.16,BLK);
    for(const w of[WARE[6],WARE[7]])for(const o of[-.9,-.45,0,.45,.9])for(const s of[-1,1])shoe(w.x+o+s*.055,y,44.17,w.hc,w.cn==="black"?"#0b0b0c":"#f7f7f3")}
-  tag(7.3,2.3,Z1-.19,Math.PI,1.4,.35,secT("SNEAKERS",V.price[2]));solid(4.95,9.65,44.0,Z1,2.0);
+  tag(7.3,2.3,Z1-.19,Math.PI,1.95,.35,secT("SNEAKERS",V.price[2],712));solid(4.95,9.65,44.0,Z1,2.0);
   // --- Spiegel, Pflanzen ---
   so(G.cyl,C(M.t(9.985,1.3,43.75),M.rz(Math.PI/2),M.s(1.3,.03,.62)),"#b08a3e");so(G.cyl,C(M.t(9.968,1.3,43.75),M.rz(Math.PI/2),M.s(1.2,.012,.53)),[.78,.83,.88]);
   const plant=(x,z,s)=>{const ph=.42*s,top=SF+ph;so(G.cyl,C(M.t(x,SF+ph/2,z),M.s(.38*s,ph,.38*s)),"#e6e2da");so(G.cyl,C(M.t(x,top-.02,z),M.s(.34*s,.03,.34*s)),"#3a2a1c");
