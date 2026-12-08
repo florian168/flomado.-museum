@@ -276,7 +276,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   /* Preisschild an der Wand: eigene dünne Tafel mit Abstand zur Wand (kein Flimmern) */
   const tag=(x,y,z,ry,w,h,tx)=>{const m=C(M.t(x,y,z),M.ry(ry));so(G.box,C(m,M.t(0,0,-.012),M.s(w+.04,h+.04,.02)),BLK);so(G.quad,C(m,M.t(0,0,.0015),M.s(w,h,1)),[1,1,1],{tex:tx})};
   const WARE=[["T-shirt","black",20,0,"#141416",10.42,39.3],["T-shirt","white",20,0,"#f2f2ee",10.42,40.4],["T-shirt","orange",20,0,"#f26a12",10.42,41.5],
-   ["jeans","bright blue",55,1,"#4f86d6",4.08,40.0],["jeans","dark blue",55,1,"#1c2a52",4.08,41.2],["jeans","black",55,1,"#151518",4.08,42.4],
+   ["jeans","bright blue",55,1,[.24,.52,1.65],4.08,40.0],["jeans","dark blue",55,1,"#1c2a52",4.08,41.2],["jeans","black",55,1,"#151518",4.08,42.4],
    ["sneakers","white",130,2,"#f4f4f0",8.4,43.55],["sneakers","black",130,2,"#101012",6.2,43.55]].map(([type,cn,p,slot,c,x,z])=>({type,cn,p,slot,hc:c,x,z}));
   // --- Boden, Sockel, Weg ---
   sb(X0-.05,X1+.05,0,SF-.02,Z0-.05,Z1+.05,"#2a2b2e",EXT);solid(X0,X1,Z0,Z1,SF);
@@ -339,9 +339,9 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   // --- Mitteltisch mit gefalteter Ware + runder Ständer ---
   {const tx=7.9,tz=40.9;sb(tx-.6,tx+.6,.86,.9,tz-.5,tz+.5,OAK);sb(tx-.5,tx+.5,.38,.42,tz-.4,tz+.4,OAK);for(const x of[tx-.54,tx+.54])for(const z of[tz-.44,tz+.44])sb(x-.025,x+.025,SF,.86,z-.025,z+.025,BLK);
    [["#f2f2ee",-.42],["#141416",-.12],["#f26a12",.18],["#1c2a52",.44]].forEach(([c,o])=>{for(let k=0;k<4;k++)sb(tx+o-.11,tx+o+.11,.9+k*.05,.9+k*.05+.046,tz-.15,tz+.15,c)});
-   [["#4f86d6",-.35],["#151518",0]].forEach(([c,o])=>{for(let k=0;k<3;k++)sb(tx+o-.14,tx+o+.14,.42+k*.06,.42+k*.06+.055,tz-.2,tz+.2,c)});shoe(tx+.3,.42,tz,"#f4f4f0","#f7f7f3");shoe(tx+.41,.42,tz,"#f4f4f0","#f7f7f3");
+   [[[.24,.52,1.65],-.35],["#151518",0]].forEach(([c,o])=>{for(let k=0;k<3;k++)sb(tx+o-.14,tx+o+.14,.42+k*.06,.42+k*.06+.055,tz-.2,tz+.2,c)});shoe(tx+.3,.42,tz,"#f4f4f0","#f7f7f3");shoe(tx+.41,.42,tz,"#f4f4f0","#f7f7f3");
    solid(tx-.6,tx+.6,tz-.5,tz+.5,.95)}
-  {const rx=5.6,rz=41.0;so(G.cyl,C(M.t(rx,SF+.45,rz),M.s(.05,.9,.05)),BLK);[[.3,.95,"#1c2a52"],[.6,.75,"#4f86d6"],[.9,.55,"#151518"]].forEach(([y,d,c])=>{so(G.cyl,C(M.t(rx,SF+y,rz),M.s(d,.03,d)),OAK);
+  {const rx=5.6,rz=41.0;so(G.cyl,C(M.t(rx,SF+.45,rz),M.s(.05,.9,.05)),BLK);[[.3,.95,"#1c2a52"],[.6,.75,[.24,.52,1.65]],[.9,.55,"#151518"]].forEach(([y,d,c])=>{so(G.cyl,C(M.t(rx,SF+y,rz),M.s(d,.03,d)),OAK);
    for(let k=0;k<4;k++){const a=k*Math.PI/2+y;for(let j=0;j<2;j++)sb(rx+Math.cos(a)*d*.3-.1,rx+Math.cos(a)*d*.3+.1,SF+y+.015+j*.05,SF+y+.06+j*.05,rz+Math.sin(a)*d*.3-.08,rz+Math.sin(a)*d*.3+.08,c)}});COL0.push([rx-.48,rx+.48,rz-.48,rz+.48,1.1])}
   // --- Kasse (rechts vorne) ---
   {const x0=4.3,x1=4.9,z0=38.65,z1=39.75;sb(x0,x1,SF,1.0,z0,z1,OAK);sb(x0-.03,x1+.03,1.0,1.04,z0-.03,z1+.03,"#1a1a1a");
