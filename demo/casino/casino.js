@@ -465,11 +465,13 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const exitB=()=>btn("Exit (E)",()=>{if(ST.i>=0)api.stand()});/* nur am Computer; am Handy gibt es den Stand-Knopf */
   /* Homepage o.ä. offen: Casino-Menüs komplett ausblenden */
   const modalWatch=()=>{document.body.classList.toggle("casModal",!!modal);requestAnimationFrame(modalWatch)};requestAnimationFrame(modalWatch);
+  /* Blackjack am Computer: 1 Hit · 2 Stand · 3 Double · 4 Split (wie die Knöpfe, nur wenn sie aktiv sind) */
+  addEventListener("keydown",e=>{if(TOUCH||modal||mode!=="bj"||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const b={"1":UI.hit,"2":UI.stand,"3":UI.dbl,"4":UI.split}[e.key];if(b&&!b.disabled&&!b.closest("[hidden]")){e.preventDefault();b.click()}});
   const build=m=>{ui.innerHTML="";mode=m;sig="";if(!m){ui.hidden=true;return}ui.hidden=false;UI.st=el("div","st");ui.append(UI.st);
    if(m==="bar"){const r=el("div","row");[[1,"🍺 Beer · 100 $"],[2,"🍷 Wine · 250 $"],[3,"🥃 Shot · 50 $"]].forEach(([k,t])=>{const b=btn(t,()=>buy(k));b.dataset.k=k;r.append(b)});ui.append(r);UI.row=r;if(!TOUCH)r.append(exitB())}
    if(m==="bj"){UI.chips=el("div","row");CHIPS.forEach(([v,c])=>{const b=btn(String(v),()=>{if(BJ.phase==="bet"){BJ.bet=Math.min(100,(BJ.bet||0)+v)}},"ghost chip");b.style.background=c;UI.chips.append(b)});
     UI.chips.append(btn("Clear",()=>{if(BJ.phase==="bet")BJ.bet=0}));UI.deal=btn("✓",deal,"ghost chip");UI.deal.style.background="#1f8a3a";UI.deal.style.borderStyle="solid";UI.deal.style.fontSize="22px";UI.deal.title="deal";UI.chips.append(UI.deal);
-    UI.act=el("div","row");UI.hit=btn("Hit",hit);UI.stand=btn("Stand",stand);UI.dbl=btn("Double",dbl);UI.split=btn("Split",split);UI.act.append(UI.hit,UI.stand,UI.dbl,UI.split);if(!TOUCH){UI.act.append(exitB());UI.chips.append(exitB())}ui.append(UI.act,UI.chips)}
+    UI.act=el("div","row");const K=t=>TOUCH?"":" ("+t+")";UI.hit=btn("Hit"+K(1),hit);UI.stand=btn("Stand"+K(2),stand);UI.dbl=btn("Double"+K(3),dbl);UI.split=btn("Split"+K(4),split);UI.act.append(UI.hit,UI.stand,UI.dbl,UI.split);if(!TOUCH){UI.act.append(exitB());UI.chips.append(exitB())}ui.append(UI.act,UI.chips)}
    if(m==="rl"){const B=el("div","rlB");UI.board=B;UI.cells=[];const cell=(sp,txt,col,cs,rs,bg)=>{const d=el("div","",txt);d.style.gridColumn=col+(cs?" / span "+cs:"");if(rs)d.style.gridRow=rs;if(bg)d.style.background=bg;if(sp===0||sp>36)d.onclick=e=>{e.stopPropagation();rPlace(sp===0?0:900+sp)};UI.cells[sp]=d;B.append(d)};
     B.onclick=e=>{const a=UI.cells[3].getBoundingClientRect(),b=UI.cells[34].getBoundingClientRect();if(e.clientX<a.left-8||e.clientX>b.right||e.clientY<a.top||e.clientY>b.bottom+8)return;e.stopPropagation();
      const fx=(e.clientX-a.left)/(b.right-a.left)*12,fy=(e.clientY-a.top)/(b.bottom-a.top)*3;rPlace(hitC(X0+(3-fy)*CWp,Y0+fx*CHp))};
