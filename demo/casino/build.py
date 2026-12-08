@@ -95,8 +95,8 @@ R('g===G.torso||g===G.uarm||g===G.farm?(SU[0]||col):col):col','g===G.torso||g===
 R('function figure(D,R0,col,mv,ph,t,ex={}){','function figure(D,R0,col,mv,ph,t,ex={}){const TK=CASINO.tintAt(R0[12],R0[14],R0[13]),TKm=(c,k)=>[c[0]*k[0],c[1]*k[1],c[2]*k[2]];')
 # Laden: Bilder direkt einbetten (lädt überall sicher) + weite Jeans über den Beinen
 import base64
-for f in['logo','sign']:
-    R('tex("shop/'+f+'.png")','tex("data:image/png;base64,'+base64.b64encode(open('/home/claude/demo/pub/shop/'+f+'.png','rb').read()).decode()+'")')
+for f in['logo','sign','sign_deluxe']:
+    R('"shop/'+f+'.png"','"data:image/png;base64,'+base64.b64encode(open('/home/claude/demo/pub/shop/'+f+'.png','rb').read()).decode()+'"')
 R('const part=(g,m)=>D.push({g,m,c:','const part=(g,m)=>D.push({g,m:SU&&SU[3]&&(g===G.thigh||g===G.shin||g===G.hip)?M.mul(m,g===G.hip?M.s(1.15,1.05,1.15):M.s(1.32,1.0,1.32)):m,c:')
 R('const part=(g,m)=>D.push({g,m:SU&&SU[3]','const part=(g,m)=>{if(g===G.foot&&SU&&SU[4]){CASINO.shoe(D,m,SU[4],TK,ex);return}return D.push({g,m:SU&&SU[3]')
 R('g===G.torso||g===G.uarm||g===G.farm?(SU[0]||col):col):col,...ex});\n const pel=','g===G.torso||g===G.uarm||g===G.farm?(SU[0]||col):col):col,...ex})};\n const pel=')

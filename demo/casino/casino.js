@@ -265,19 +265,26 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   for(let i=0;i<5;i++){const t=.42+i*.07,z=(t-.5)*S.Lz;q(G.box,C(M.t(0,S.top(t)-.002,z),M.rx(-.42),M.s(.044,.006,.012)),acc)}
   for(const s of[-1,1])q(G.box,C(M.t(s*(S.wid(.5)+.001),.05,.0),M.ry(s*.03),M.rx(.18),M.s(.004,.016,.12)),acc);
   q(G.box,C(M.t(0,.03,.128),M.s(.06,.012,.01)),acc)};
- // ===== flomado. clothing & co – Laden rechts vom Casino (8,5 × 7 m, Eingang zur Straße) =====
- const SHOP=(()=>{const X0=3.0,X1=11.5,Z0=37.5,Z1=44.5,SF=.12,H=3.2,FH=5.2,EXT={ext:1},SGX=7.25;
-  const L=[],so=(g,m,c,ex={})=>L.push({g,m,c:col(c),...ex}),sb=(x0,x1,y0,y1,z0,z1,c,ex)=>so(G.box,B(x0,x1,y0,y1,z0,z1),c,ex);
-  const solid=(x0,x1,z0,z1,top)=>{COL0.push([x0,x1,z0,z1,top]);CAM0.push([x0,x1,0,top,z0,z1])};
+ /* Waren beider Läden. wc = Farbe an der Figur, hc = Farbe im Regal */
+ const ITEMS=[["T-shirt","black",20,0,[.07,.07,.08],"#141416"],["T-shirt","white",20,0,[1.08,1.08,1.05],"#f2f2ee"],["T-shirt","orange",20,0,[1.2,.45,.09],"#f26a12"],
+  ["jeans","bright blue",55,1,[.41,.52,.63],"#4f86d6"],["jeans","dark blue",55,1,[.1,.15,.34],"#1c2a52"],["jeans","black",55,1,[.065,.065,.075],"#151518"],
+  ["sneakers","white",130,2,[1.08,1.08,1.05],"#f4f4f0"],["sneakers","black",130,2,[.05,.05,.055],"#101012"],
+  ["T-shirt","gold",200,0,[1.25,.9,.3],"#d9a52e"],["jeans","gold",5500,1,[1.1,.8,.27],"#c99424"],["sneakers","gold",1300,2,[1.25,.9,.3],"#d9a52e"],["sneakers","silver",1300,2,[.92,.95,1.0],"#c7cbd2"]]
+  .map(([type,cn,p,slot,wc,hc])=>({type,cn,p,slot,wc,hc}));
+ const SHOPV=[{sign:"shop/sign.png",pc:"#e2600d",price:["20 $","55 $","130 $"],tees:[0,1,2],jeans:[3,4,5],shoes:[6,7],tbl:["#f2f2ee","#141416","#f26a12","#1c2a52"],tbl2:["#4f86d6","#151518"],stand:["#1c2a52","#4f86d6","#151518"],manq:[[1,3,6],[2,5,7],[0,4,6]],clerk:[0,5,6]},
+  {sign:"shop/sign_deluxe.png",pc:"#b8860b",price:["200 $","5500 $","1300 $"],tees:[8,8,8],jeans:[9,9,9],shoes:[10,11],tbl:["#d9a52e","#d9a52e","#d9a52e","#c99424"],tbl2:["#c99424","#c99424"],stand:["#c99424","#c99424","#c99424"],manq:[[8,9,10],[8,9,11],[8,9,10]],clerk:[8,5,11]}];
+ // ===== flomado. clothing & co (+ deluxe daneben) – Läden rechts vom Casino (je 8,5 × 7 m, Eingang zur Straße) =====
+ const mkShop=(DX,V)=>{const TRX=M.t(DX,0,0),CP=b=>{b[0]+=DX;b[1]+=DX;COL0.push(b)};const X0=3.0,X1=11.5,Z0=37.5,Z1=44.5,SF=.12,H=3.2,FH=5.2,EXT={ext:1},SGX=7.25;
+  const L=[],so=(g,m,c,ex={})=>L.push({g,m:DX?M.mul(TRX,m):m,c:col(c),...ex}),sb=(x0,x1,y0,y1,z0,z1,c,ex)=>so(G.box,B(x0,x1,y0,y1,z0,z1),c,ex);
+  const solid=(x0,x1,z0,z1,top)=>{CP([x0,x1,z0,z1,top]);CAM0.push([x0+DX,x1+DX,0,top,z0,z1])};
   const DARK="#1d1e21",WHITE="#efeee9",OAK="#b98f5e",BLK="#141414";
-  const LOGO=tex("shop/logo.png"),SIGN=tex("shop/sign.png");
+  const LOGO=tex("shop/logo.png"),SIGN=tex(V.sign);
   const oakT=cvT(512,512,(x,w,h)=>{const r=R(33);for(let i=0;i<8;i++){const g=r()*22|0;x.fillStyle=`rgb(${196+g},${158+g},${112+g})`;x.fillRect(i*64,0,64,h);x.fillStyle="rgba(70,40,10,.35)";x.fillRect(i*64,0,1.5,h);const cut=r()*h;x.fillRect(i*64,cut,64,1.5)}woodLines(x,w,h,r,.12)});
-  const secT=(a,b)=>cvT(512,128,(x,w,h)=>{x.fillStyle="#f7f6f2";x.fillRect(0,0,w,h);x.fillStyle="#111";x.font="800 58px Inter, Arial, sans-serif";x.textBaseline="middle";x.fillText(a,28,h/2+2);x.font="600 46px Inter, Arial, sans-serif";x.textAlign="right";x.fillStyle="#e2600d";x.fillText(b,w-28,h/2+2)});
+  const secT=(a,b)=>cvT(512,128,(x,w,h)=>{x.fillStyle="#f7f6f2";x.fillRect(0,0,w,h);x.fillStyle="#111";x.font="800 58px Inter, Arial, sans-serif";x.textBaseline="middle";x.fillText(a,28,h/2+2);x.font="600 46px Inter, Arial, sans-serif";x.textAlign="right";x.fillStyle=V.pc;x.fillText(b,w-28,h/2+2)});
   /* Preisschild an der Wand: eigene dünne Tafel mit Abstand zur Wand (kein Flimmern) */
   const tag=(x,y,z,ry,w,h,tx)=>{const m=C(M.t(x,y,z),M.ry(ry));so(G.box,C(m,M.t(0,0,-.012),M.s(w+.04,h+.04,.02)),BLK);so(G.quad,C(m,M.t(0,0,.0015),M.s(w,h,1)),[1,1,1],{tex:tx})};
-  const WARE=[["T-shirt","black",20,0,"#141416",10.42,39.3],["T-shirt","white",20,0,"#f2f2ee",10.42,40.4],["T-shirt","orange",20,0,"#f26a12",10.42,41.5],
-   ["jeans","bright blue",55,1,"#4f86d6",4.08,40.54],["jeans","dark blue",55,1,"#1c2a52",4.08,41.74],["jeans","black",55,1,"#151518",4.08,42.94],
-   ["sneakers","white",130,2,"#f4f4f0",8.4,43.55],["sneakers","black",130,2,"#101012",6.2,43.55]].map(([type,cn,p,slot,c,x,z])=>({type,cn,p,slot,hc:c,x,z}));
+  const POS=[[10.42,39.3],[10.42,40.4],[10.42,41.5],[4.08,40.54],[4.08,41.74],[4.08,42.94],[8.4,43.55],[6.2,43.55]];
+  const WARE=V.tees.concat(V.jeans,V.shoes).map((it,i)=>({it,...ITEMS[it],x:POS[i][0],z:POS[i][1]}));
   // --- Boden, Sockel, Weg ---
   sb(X0-.05,X1+.05,0,SF-.02,Z0-.05,Z1+.05,"#2a2b2e",EXT);solid(X0,X1,Z0,Z1,SF);
   so(boxW(X0+.15,X1-.15,SF-.02,SF,Z0+.15,Z1-.15,1.3,1.3),M.I(),[1,1,1],{tex:oakT});
@@ -313,61 +320,63 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   sb(10.95,11.34,.88,.92,38.8,42.0,OAK);for(const z of[38.9,41.9])sb(11.24,11.34,.6,.88,z-.02,z+.02,BLK);
   WARE.slice(0,3).forEach(w=>{so(G.cyl,segM([11.34,1.93,w.z],[10.88,1.93,w.z],.012),BLK);[11.24,11.12,11.0].forEach((x,i)=>tee(x,w.z,w.hc,-1,i===2));
    for(let k=0;k<5;k++)sb(11.0,11.3,.92+k*.055,.92+k*.055+.05,w.z-.17,w.z+.17,w.hc)});
-  tag(X1-.19,2.45,40.4,-Math.PI/2,1.3,.325,secT("T-SHIRTS","20 $"));solid(10.9,X1,38.85,42.0,2.0);
+  tag(X1-.19,2.45,40.4,-Math.PI/2,1.3,.325,secT("T-SHIRTS",V.price[0]));solid(10.9,X1,38.85,42.0,2.0);
   // --- Jeans (rechte Wand) ---
   const jeans=(x,z,c)=>{sb(x-.014,x+.014,1.72,1.88,z-.2,z+.2,c);sb(x-.014,x+.014,.9,1.72,z-.2,z-.015,c);sb(x-.014,x+.014,.9,1.72,z+.015,z+.2,c);
    sb(x-.016,x+.016,1.86,1.89,z-.2,z+.2,"#2a2a2a");so(G.cyl,segM([x,1.89,z],[x,1.98,z],.005),"#999")};
   sb(X0+.16,3.55,.34,.38,40.04,43.44,OAK);for(const z of[40.14,43.34])sb(X0+.16,3.26,.12,.34,z-.02,z+.02,BLK);
   WARE.slice(3,6).forEach(w=>{so(G.cyl,segM([X0+.16,1.98,w.z],[3.63,1.98,w.z],.012),BLK);[3.27,3.39,3.51].forEach(x=>jeans(x,w.z,w.hc));
    for(let k=0;k<4;k++)sb(3.2,3.5,.38+k*.06,.38+k*.06+.055,w.z-.18,w.z+.18,w.hc)});
-  tag(X0+.19,2.45,41.74,Math.PI/2,1.3,.325,secT("JEANS","55 $"));solid(X0,3.63,39.99,43.49,2.0);/* mittig zwischen Kasse und Baum */
+  tag(X0+.19,2.45,41.74,Math.PI/2,1.3,.325,secT("JEANS",V.price[1]));solid(X0,3.63,39.99,43.49,2.0);/* mittig zwischen Kasse und Baum */
   // --- Sneaker-Regal (Rückwand) ---
-  const shoe=(x,y,z,c,sole)=>sneakW((g,m,cc)=>so(g,m,cc),C(M.t(x,y,z),M.ry(Math.PI)),c,sole,c==="#f4f4f0"?"#c9c9c9":"#f2f2f2");
+  const shoe=(x,y,z,c,sole)=>sneakW((g,m,cc)=>so(g,m,cc),C(M.t(x,y,z),M.ry(Math.PI)),c,sole,c==="#101012"?"#f2f2f2":c==="#f4f4f0"?"#c9c9c9":"#8a6a1e");
   for(const y of[.75,1.2,1.65]){sb(5.0,9.6,y-.03,y,44.0,Z1-.16,OAK);for(const x of[5.05,7.3,9.55])sb(x-.02,x+.02,y-.12,y-.03,44.25,Z1-.16,BLK);
-   for(const w of[WARE[6],WARE[7]])for(const o of[-.9,-.45,0,.45,.9])for(const s of[-1,1])shoe(w.x+o+s*.055,y,44.17,w.hc,w.cn==="white"?"#f7f7f3":"#0b0b0c")}
-  tag(7.3,2.3,Z1-.19,Math.PI,1.4,.35,secT("SNEAKERS","130 $"));solid(4.95,9.65,44.0,Z1,2.0);
+   for(const w of[WARE[6],WARE[7]])for(const o of[-.9,-.45,0,.45,.9])for(const s of[-1,1])shoe(w.x+o+s*.055,y,44.17,w.hc,w.cn==="black"?"#0b0b0c":"#f7f7f3")}
+  tag(7.3,2.3,Z1-.19,Math.PI,1.4,.35,secT("SNEAKERS",V.price[2]));solid(4.95,9.65,44.0,Z1,2.0);
   // --- Spiegel, Pflanzen ---
   so(G.cyl,C(M.t(9.985,1.3,43.75),M.rz(Math.PI/2),M.s(1.3,.03,.62)),"#b08a3e");so(G.cyl,C(M.t(9.968,1.3,43.75),M.rz(Math.PI/2),M.s(1.2,.012,.53)),[.78,.83,.88]);
   const plant=(x,z,s)=>{const ph=.42*s,top=SF+ph;so(G.cyl,C(M.t(x,SF+ph/2,z),M.s(.38*s,ph,.38*s)),"#e6e2da");so(G.cyl,C(M.t(x,top-.02,z),M.s(.34*s,.03,.34*s)),"#3a2a1c");
    const T0=[x,top-.02,z],T1=[x+.03*s,SF+1.25*s,z-.02*s];so(G.cyl,segM(T0,T1,.028*s),"#5b4632");const r=R(Math.round(x*10+z));
    for(let i=0;i<4;i++){const a=i*1.7+r(),y=SF+(.85+i*.1)*s,e=[x+Math.cos(a)*.2*s,y+.18*s,z+Math.sin(a)*.2*s];so(G.cyl,segM([x+.01*s,y,z],e,.014*s),"#5b4632")}
-   for(let i=0;i<16;i++){const a=r()*6.28,d=(.06+r()*.2)*s,y=SF+(1.0+r()*.55)*s;so(SPL,C(M.t(x+Math.cos(a)*d,y,z+Math.sin(a)*d),M.s(.26*s,.21*s,.26*s)),i%3?"#2f5a2a":"#3d7034")}COL0.push([x-.22*s,x+.22*s,z-.22*s,z+.22*s,1.4])};
+   for(let i=0;i<16;i++){const a=r()*6.28,d=(.06+r()*.2)*s,y=SF+(1.0+r()*.55)*s;so(SPL,C(M.t(x+Math.cos(a)*d,y,z+Math.sin(a)*d),M.s(.26*s,.21*s,.26*s)),i%3?"#2f5a2a":"#3d7034")}CP([x-.22*s,x+.22*s,z-.22*s,z+.22*s,1.4])};
   plant(3.55,44.0,1.4);/* hinten rechts in der Ecke */
   // --- Sitzecke vorne links ---
   sb(10.2,11.3,SF,SF+.012,37.72,38.82,"#c8b48c");
   {const m=C(M.t(10.85,SF,38.25),M.ry(-1.05)),p=(mm,c)=>so(G.box,C(m,mm),c);p(C(M.t(0,.42,0),M.s(.62,.13,.6)),"#ece6da");p(C(M.t(0,.75,-.27),M.rx(-.12),M.s(.62,.55,.1)),"#ece6da");
    for(const s of[-1,1]){p(C(M.t(s*.33,.58,0),M.s(.06,.06,.58)),"#8a6a45");for(const q of[-1,1])p(C(M.t(s*.27,.18,q*.24),M.s(.04,.36,.04)),"#8a6a45")}}
   so(G.cyl,C(M.t(10.42,SF+.5,38.62),M.s(.36,.03,.36)),OAK);so(G.cyl,C(M.t(10.42,SF+.25,38.62),M.s(.04,.5,.04)),BLK);
-  COL0.push([10.2,11.35,37.7,38.85,.95]);
+  CP([10.2,11.35,37.7,38.85,.95]);
   // --- Mitteltisch mit gefalteter Ware + runder Ständer ---
   {const tx=7.9,tz=40.9;sb(tx-.6,tx+.6,.86,.9,tz-.5,tz+.5,OAK);sb(tx-.5,tx+.5,.38,.42,tz-.4,tz+.4,OAK);for(const x of[tx-.54,tx+.54])for(const z of[tz-.44,tz+.44])sb(x-.025,x+.025,SF,.86,z-.025,z+.025,BLK);
-   [["#f2f2ee",-.42],["#141416",-.12],["#f26a12",.18],["#1c2a52",.44]].forEach(([c,o])=>{for(let k=0;k<4;k++)sb(tx+o-.11,tx+o+.11,.9+k*.05,.9+k*.05+.046,tz-.15,tz+.15,c)});
-   [["#4f86d6",-.35],["#151518",0]].forEach(([c,o])=>{for(let k=0;k<3;k++)sb(tx+o-.14,tx+o+.14,.42+k*.06,.42+k*.06+.055,tz-.2,tz+.2,c)});shoe(tx+.3,.42,tz,"#f4f4f0","#f7f7f3");shoe(tx+.41,.42,tz,"#f4f4f0","#f7f7f3");
+   V.tbl.map((c,i)=>[c,[-.42,-.12,.18,.44][i]]).forEach(([c,o])=>{for(let k=0;k<4;k++)sb(tx+o-.11,tx+o+.11,.9+k*.05,.9+k*.05+.046,tz-.15,tz+.15,c)});
+   V.tbl2.map((c,i)=>[c,[-.35,0][i]]).forEach(([c,o])=>{for(let k=0;k<3;k++)sb(tx+o-.14,tx+o+.14,.42+k*.06,.42+k*.06+.055,tz-.2,tz+.2,c)});shoe(tx+.3,.42,tz,ITEMS[V.shoes[0]].hc,"#f7f7f3");shoe(tx+.41,.42,tz,ITEMS[V.shoes[0]].hc,"#f7f7f3");
    solid(tx-.6,tx+.6,tz-.5,tz+.5,.95)}
-  {const rx=5.6,rz=41.0;so(G.cyl,C(M.t(rx,SF+.45,rz),M.s(.05,.9,.05)),BLK);[[.3,.95,"#1c2a52"],[.6,.75,"#4f86d6"],[.9,.55,"#151518"]].forEach(([y,d,c])=>{so(G.cyl,C(M.t(rx,SF+y,rz),M.s(d,.03,d)),OAK);
-   for(let k=0;k<4;k++){const a=k*Math.PI/2+y;for(let j=0;j<2;j++)sb(rx+Math.cos(a)*d*.3-.1,rx+Math.cos(a)*d*.3+.1,SF+y+.015+j*.05,SF+y+.06+j*.05,rz+Math.sin(a)*d*.3-.08,rz+Math.sin(a)*d*.3+.08,c)}});COL0.push([rx-.48,rx+.48,rz-.48,rz+.48,1.1])}
+  {const rx=5.6,rz=41.0;so(G.cyl,C(M.t(rx,SF+.45,rz),M.s(.05,.9,.05)),BLK);[[.3,.95,V.stand[0]],[.6,.75,V.stand[1]],[.9,.55,V.stand[2]]].forEach(([y,d,c])=>{so(G.cyl,C(M.t(rx,SF+y,rz),M.s(d,.03,d)),OAK);
+   for(let k=0;k<4;k++){const a=k*Math.PI/2+y;for(let j=0;j<2;j++)sb(rx+Math.cos(a)*d*.3-.1,rx+Math.cos(a)*d*.3+.1,SF+y+.015+j*.05,SF+y+.06+j*.05,rz+Math.sin(a)*d*.3-.08,rz+Math.sin(a)*d*.3+.08,c)}});CP([rx-.48,rx+.48,rz-.48,rz+.48,1.1])}
   // --- Kasse (rechts vorne) ---
   {const x0=4.3,x1=4.9,z0=38.65,z1=39.75;sb(x0,x1,SF,1.0,z0,z1,OAK);sb(x0-.03,x1+.03,1.0,1.04,z0-.03,z1+.03,"#1a1a1a");
    sb(4.62,4.68,1.04,1.12,39.05,39.2,BLK);sb(4.66,4.7,1.12,1.42,38.9,39.35,BLK);so(G.quad,C(M.t(4.655,1.27,39.125),M.ry(-Math.PI/2),M.s(.41,.26,1)),"#9cc1f0",{unlit:1});
    sb(4.4,4.55,1.04,1.07,39.4,39.55,"#2a2a2a");sb(4.65,4.85,1.04,1.32,39.45,39.65,"#c89a62");so(G.quad,C(M.t(4.855,1.2,39.55),M.ry(Math.PI/2),M.s(.17,.045,1)),[.1,.1,.1],{tex:LOGO,tr:1});
-   solid(x0-.03,x1+.03,z0-.03,z1+.03,1.05);COL0.push([3.55,4.05,38.9,39.45,2])}
+   solid(x0-.03,x1+.03,z0-.03,z1+.03,1.05);CP([3.55,4.05,38.9,39.45,2])}
   // --- Schaufenster mit 3 Puppen ---
-  const MQX=[8.1,6.6,5.1];sb(X0+.15,8.95,SF,SF+.15,Z0+.16,38.35,"#f4f3ef");COL0.push([X0,9.0,Z0,38.35,SF+.15]);for(const x of MQX)COL0.push([x-.22,x+.22,37.75,38.2,2]);
-  CARBOX0.push([X0-.3,X1+.3,Z0-.3,Z1+.3]);
-  return{L,WARE,LOGO,SF,MQX,CLERK:[3.8,39.15],SGX,shopIn:(x,z)=>x>X0&&x<X1&&z>Z0&&z<Z1,inside:(x,z)=>x>X0+.15&&x<X1-.15&&z>Z0+.15&&z<Z1-.15,
-   LTS:[[4.6,2.85,39.3,.5],[7.0,2.85,39.3,.5],[9.5,2.85,39.3,.45],[4.6,2.85,42.3,.5],[7.0,2.85,42.3,.55],[9.5,2.85,41.8,.45],[6.6,2.6,38.0,.8],[10.7,2.7,43.7,.2],[7.3,2.6,43.9,.55],[10.9,2.4,38.3,.3]]}})();
+  const MQX=[8.1,6.6,5.1];sb(X0+.15,8.95,SF,SF+.15,Z0+.16,38.35,"#f4f3ef");CP([X0,9.0,Z0,38.35,SF+.15]);for(const x of MQX)CP([x-.22,x+.22,37.75,38.2,2]);
+  CARBOX0.push([X0-.3+DX,X1+.3+DX,Z0-.3,Z1+.3]);
+  WARE.forEach(w=>w.x+=DX);
+  return{V,L,WARE,LOGO,SF,MQX:MQX.map(x=>x+DX),CLERK:[3.8+DX,39.15],SGX:SGX+DX,shopIn:(x,z)=>x>X0+DX&&x<X1+DX&&z>Z0&&z<Z1,inside:(x,z)=>x>X0+DX+.15&&x<X1+DX-.15&&z>Z0+.15&&z<Z1-.15,
+   LTS:[[4.6,2.85,39.3,.5],[7.0,2.85,39.3,.5],[9.5,2.85,39.3,.45],[4.6,2.85,42.3,.5],[7.0,2.85,42.3,.55],[9.5,2.85,41.8,.45],[6.6,2.6,38.0,.8],[10.7,2.7,43.7,.2],[7.3,2.6,43.9,.55],[10.9,2.4,38.3,.3]].map(q=>[q[0]+DX,q[1],q[2],q[3]])}};
+ const SHOPS=[mkShop(0,SHOPV[0]),mkShop(-9,SHOPV[1])],SHOP=SHOPS[0],shopAt=(x,z)=>SHOPS.find(S=>S.shopIn(x,z));
  // Lichter (xyz + Stärke): 0…9 innen, 10…15 außen. Kein Licht mehr in der Raummitte.
  const LT=[[X(5.6),2.9,Z(1.65),1.4],[X(10.1),2.8,Z(1.45),1.2],[X(14.55),2.9,Z(1.0),1.3],[X(3.3),2.5,Z(8),1.0],[X(3.3),2.5,Z(11.2),1.0],[X(9.35),1.5,Z(13.55),.8],[X(15.4),2.8,Z(7.6),.7],[X(15.2),3.3,Z(12.3),.9],[0,-50,0,0],[X(.6),2.4,Z(9.6),.9],
   [DC,3.55,33.1,1.6],[28.55,2.75,33.5,.55],[26.15,2.75,33.5,.55],[23.85,2.75,33.5,.55],[21.5,2.75,33.5,.55],[19.05,2.75,33.5,.55]];
  const LTF=new Float32Array(LT.map(q=>[q[0],q[1],q[2]+DZ,q[3]]).flat());
  const SHOP_TK=[5.0,4.5,3.5];/* Figuren im Laden: gegen das blaue Nachtlicht der Hauptszene ausgleichen */
- const LTS=new Float32Array(SHOP.LTS.concat([[SHOP.SGX,3.95,37.5-.7,1.3]],LT.slice(11,16).map(q=>[q[0],q[1],q[2]+DZ,q[3]])).flat());
+ const LTSS=SHOPS.map(S=>new Float32Array(S.LTS.concat([[S.SGX,3.95,37.5-.7,1.3]],LT.slice(11,16).map(q=>[q[0],q[1],q[2]+DZ,q[3]])).flat()));
  const TXI=new Map(),bakeList=list=>{const out=[],groups=new Map();for(const q of list){if(q.tex&&!TXI.has(q.tex))TXI.set(q.tex,TXI.size);const k=(q.tex?"t"+TXI.get(q.tex):"")+"|"+[...q.c].map(v=>v.toFixed(3)).join()+"|"+(q.unlit?1:0)+(q.tr?1:0)+(q.ext?1:0)+"|"+(q.a??1);(groups.get(k)||groups.set(k,[]).get(k)).push(q)}
   for(const L of groups.values()){let P=[],N=[],U=[],Ix=[];const flush=()=>{if(Ix.length){const g=mk(P,N,U,Ix);delete g.raw;out.push({g,m:I,nm:new Float32Array([1,0,0,0,1,0,0,0,1]),c:L[0].c,tex:L[0].tex,unlit:L[0].unlit,tr:L[0].tr,a:L[0].a,ext:L[0].ext})}P=[];N=[];U=[];Ix=[]};
    for(const q of L){const r=q.g.raw,m=q.m,nm=nmat(m),vc=r.P.length/3;if(P.length/3+vc>65000)flush();const b0=P.length/3;
     for(let i=0;i<vc;i++){const x=r.P[i*3],y=r.P[i*3+1],z=r.P[i*3+2];P.push(m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]);const a=r.N[i*3],b=r.N[i*3+1],c=r.N[i*3+2];N.push(nm[0]*a+nm[3]*b+nm[6]*c,nm[1]*a+nm[4]*b+nm[7]*c,nm[2]*a+nm[5]*b+nm[8]*c);U.push(r.Uv[i*2],r.Uv[i*2+1])}
     for(const ix of r.I)Ix.push(ix+b0)}flush()}return out};
- const DR=bakeList(CL.concat(CLT)),RB=bakeList(ROT),DRS=bakeList(SHOP.L);
+ const DR=bakeList(CL.concat(CLT)),RB=bakeList(ROT),DRSS=SHOPS.map(S=>bakeList(S.L));
  const FS2=`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -391,7 +400,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
  // --- Sitzen: Ego-Perspektive aus dem Kopf, frei umsehen (begrenzt), Kamera leicht vor dem Gesicht ---
  const ST={i:-1,k:0,t0:0,e0:null,T0:null};
  const inside=(x,z)=>x>XL+.15&&x<XR-.15&&z>34.3+DZ&&z<48.2+DZ;
- const api={tables:TABLES,seats:SEATS,shoe:(D,m,k,TK,ex)=>{const t=c=>TK?[c[0]*TK[0],c[1]*TK[1],c[2]*TK[2]]:c;/* Kapsel-Raum: y vorn, z unten → Modell-Raum */const Q=new Float32Array([1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,-.01,.065,1]);sneakW((g,mm,c)=>D.push({g,m:mm,c:t(c),...ex}),M.mul(m,Q),k.up,k.sole,k.acc)},shopIn:(x,z)=>SHOP.shopIn(x,z),tintAt:(x,z,y)=>SHOP.shopIn(x,z)&&y<3?SHOP_TK:null,inFoot:(x,z)=>x>XL&&x<XR&&z>34+DZ&&z<48.5+DZ,
+ const api={tables:TABLES,seats:SEATS,shoe:(D,m,k,TK,ex)=>{const t=c=>TK?[c[0]*TK[0],c[1]*TK[1],c[2]*TK[2]]:c;/* Kapsel-Raum: y vorn, z unten → Modell-Raum */const Q=new Float32Array([1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,-.01,.065,1]);sneakW((g,mm,c)=>D.push({g,m:mm,c:t(c),...ex}),M.mul(m,Q),k.up,k.sole,k.acc)},shopIn:(x,z)=>!!shopAt(x,z),tintAt:(x,z,y)=>shopAt(x,z)&&y<3?SHOP_TK:null,inFoot:(x,z)=>x>XL&&x<XR&&z>34+DZ&&z<48.5+DZ,
   roofY:(x,z)=>E0+(1-Math.max(Math.abs(x-AX)/HX,Math.abs(z-DZ-AZ)/HZ))*(AY-E0),
   seated:()=>ST.i>=0,sitK:()=>ST.k,drop:()=>ST.i>=0||ST.k>0?(.9-SEATS[Math.max(0,ST.i)].h)*ST.k:0,
   label:()=>near===-7&&api.cand>=0?"sit down · "+SEATS[api.cand].lab:"",cand:-1,
@@ -426,14 +435,14 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   cam0(){if(ST.i<0)return null;const s=SEATS[ST.i],base=s.yaw+Math.PI;let d=Math.atan2(Math.sin(cy-base),Math.cos(cy-base));d=Math.max(-1.75,Math.min(1.75,d));cy=base+d;
    const e=api.eyeOf(s),L=[-Math.sin(cy)*Math.cos(cp),-Math.sin(cp),-Math.cos(cy)*Math.cos(cp)],T=[e[0]+L[0],e[1]+L[1],e[2]+L[2]],k=ease((performance.now()-ST.t0)/600);
    if(!ST.e0||k>=1)return{e,T};return{e:e.map((v,i)=>ST.e0[i]+(v-ST.e0[i])*k),T:T.map((v,i)=>ST.T0[i]+(v-ST.T0[i])*k)}},
-  ceil:(q)=>inside(q[0],q[2])&&P.y<WH&&q[1]>CEIL-.25||SHOP.shopIn(q[0],q[2])&&SHOP.shopIn(P.x,P.z)&&P.y<3&&q[1]>2.95,
+  ceil:(q)=>inside(q[0],q[2])&&P.y<WH&&q[1]>CEIL-.25||shopAt(q[0],q[2])&&shopAt(P.x,P.z)&&P.y<3&&q[1]>2.95,
   draw(vpm,eye,t){if(p3===null)prep();if(!p3)return;const dx=eye[0]-21,dz=eye[2]-41.25-DZ;if(dx*dx+dz*dz>200*200)return;
    gl.useProgram(p3);gl.uniformMatrix4fv(U3.uVP,false,vpm);gl.uniform3fv(U3.uEye,eye);
    const k=ease(DOOR.k),dyn=[];for(const[hx,sg]of[[DX1,1],[DX0,-1]]){const W=C(M.t(hx,FY,34.02+DZ),M.ry(sg*k*1.45)),hw=(DX1-DX0)/2;dyn.push([glass,C(W,M.t(-sg*(hw-.02),1.37,0),M.s(hw-.08,2.66,.035))]);
     for(const y of[.05,2.69])dyn.push([handle,C(W,M.t(-sg*(hw-.02),y,0),M.s(hw-.04,.09,.055))]);for(const ex of[.04,hw-.03])dyn.push([handle,C(W,M.t(-sg*ex,1.37,0),M.s(.05,2.72,.055))]);dyn.push([handle,C(W,M.t(-sg*(hw-.17),1.25,-.06),M.s(.03,.8,.03))]);dyn.push([handle,C(W,M.t(-sg*(hw-.17),1.25,.06),M.s(.03,.8,.03))])}
    const WR=C(M.t(RW.x,RW.y,RW.z),M.ry(GAME.rotor()));for(const q of RB)dyn.push([q,M.mul(WR,q.m)]);for(const q of GAME.dyn(t))dyn.push(q);
-   gl.disable(gl.BLEND);for(const q of DR)if(!q.tr)draw1(q,q.m);gl.uniform4fv(U3.uL,LTS);for(const q of DRS)if(!q.tr)draw1(q,q.m);gl.uniform4fv(U3.uL,LTF);for(const[q,m]of dyn)if(!q.tr)draw1(q,m);
-   gl.enable(gl.BLEND);gl.depthMask(false);for(const q of DR)if(q.tr)draw1(q,q.m);gl.uniform4fv(U3.uL,LTS);for(const q of DRS)if(q.tr)draw1(q,q.m);gl.uniform4fv(U3.uL,LTF);for(const[q,m]of dyn)if(q.tr)draw1(q,m);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(pr)}};
+   gl.disable(gl.BLEND);for(const q of DR)if(!q.tr)draw1(q,q.m);DRSS.forEach((DRS,i)=>{gl.uniform4fv(U3.uL,LTSS[i]);for(const q of DRS)if(!q.tr)draw1(q,q.m)});gl.uniform4fv(U3.uL,LTF);for(const[q,m]of dyn)if(!q.tr)draw1(q,m);
+   gl.enable(gl.BLEND);gl.depthMask(false);for(const q of DR)if(q.tr)draw1(q,q.m);DRSS.forEach((DRS,i)=>{gl.uniform4fv(U3.uL,LTSS[i]);for(const q of DRS)if(q.tr)draw1(q,q.m)});gl.uniform4fv(U3.uL,LTF);for(const[q,m]of dyn)if(q.tr)draw1(q,m);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(pr)}};
 
  // ===== Spiele (Demo): Guthaben, Bar, Blackjack, Roulette, Personal =====
  // Alles läuft im Browser. Roulette ist für alle gleich (Runde + Ergebnis aus der gemeinsamen Serverzeit),
@@ -681,28 +690,29 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
 
   // ====================== Laden: kaufen & sofort anziehen ======================
   /* Figur-Farben je Ware (heller als die Modelle, weil die Spielfigur anders beleuchtet wird) */
-  const WC=[[.07,.07,.08],[1.08,1.08,1.05],[1.2,.45,.09],[.41,.52,.63],[.1,.15,.34],[.065,.065,.075],[1.08,1.08,1.05],[.05,.05,.055]];
   const WR={own:new Set(),wear:[-1,-1,-1]};try{const j=JSON.parse(localStorage.getItem("flomado_wardrobe")||"{}");(j.own||[]).forEach(i=>WR.own.add(i));if(Array.isArray(j.wear)&&j.wear.length===3)WR.wear=j.wear}catch(e){}
   const wrSave=()=>{try{localStorage.setItem("flomado_wardrobe",JSON.stringify({own:[...WR.own],wear:WR.wear}))}catch(e){}};
   const SBAR=el("div","casUI shopBar");SBAR.style.display="none";const srow=el("div","row"),sst=el("div","st"),sbtn=btn("buy",()=>shopAct());sbtn.classList.add("buyB");srow.append(sst,sbtn);SBAR.append(srow);document.body.append(SBAR);
   let shopCand=-1;
-  const shopAct=()=>{const i=shopCand;if(i<0)return false;const w=SHOP.WARE[i];
+  const shopAct=()=>{const i=shopCand;if(i<0)return false;const w=ITEMS[i];
    if(!WR.own.has(i)){if(bal<w.p){toast("not enough balance",2500);return true}setBal(bal-w.p);WR.own.add(i);WR.wear[w.slot]=i}
    else WR.wear[w.slot]=WR.wear[w.slot]===i?-1:i;wrSave();return true};
-  const shopStep=()=>{shopCand=-1;if(!CUR()&&!driving&&SHOP.inside(P.x,P.z)&&P.y<1.2){let best=.95;SHOP.WARE.forEach((w,i)=>{const d=Math.hypot(P.x-w.x,P.z-w.z);if(d<best){best=d;shopCand=i}})}
-   const show=shopCand>=0&&!modal;SBAR.style.display=show?"":"none";if(!show)return;const w=SHOP.WARE[shopCand],own=WR.own.has(shopCand),worn=WR.wear[w.slot]===shopCand,K=TOUCH?"":" (E)";
+  const shopStep=()=>{shopCand=-1;const S=shopAt(P.x,P.z);if(S&&!CUR()&&!driving&&S.inside(P.x,P.z)&&P.y<1.2){let best=.95;S.WARE.forEach(w=>{const d=Math.hypot(P.x-w.x,P.z-w.z);if(d<best){best=d;shopCand=w.it}})}
+   const show=shopCand>=0&&!modal;SBAR.style.display=show?"":"none";if(!show)return;const w=ITEMS[shopCand],own=WR.own.has(shopCand),worn=WR.wear[w.slot]===shopCand,K=TOUCH?"":" (E)";
    const t=w.type+" · "+w.cn+" · "+w.p+" $"+(own?" · owned":"");if(sst.textContent!==t)sst.textContent=t;const bt=(own?(worn?"take off":"wear"):"buy")+K;if(sbtn.textContent!==bt)sbtn.textContent=bt};
-  const suitOf=(wear,ins)=>{if(wear.every(v=>v<0))return undefined;const k=ins?1.36:1,o=wear.map(i=>i>=0?WC[i].map(v=>v*k):null);o.push(wear[1]>=0);
-   if(wear[2]>=0){const w=wear[2]===6;o.push({up:o[2],sole:(w?[.95,.95,.92]:[1.05,1.05,1.02]).map(v=>v*k),acc:(w?[.6,.6,.6]:[1.05,1.05,1.02]).map(v=>v*k)})}return o};/* 4. Wert: Jeans → weiter über den Beinen */
+  const suitOf=(wear,ins)=>{if(wear.every(v=>v<0))return undefined;const k=ins?1.36:1,o=wear.map(i=>i>=0&&ITEMS[i]?ITEMS[i].wc.map(v=>v*k):null);o.push(wear[1]>=0);
+   if(wear[2]>=0){const it=wear[2],sole=it===7?[1.05,1.05,1.02]:it===6?[.95,.95,.92]:[1.05,1.05,1.02],acc=it===6?[.6,.6,.6]:it===7?[1.05,1.05,1.02]:it===10?[.75,.55,.18]:[.6,.62,.66];o.push({up:o[2],sole:sole.map(v=>v*k),acc:acc.map(v=>v*k)})}return o};/* 4. Wert: Jeans → weiter über den Beinen */
   const LOGOG=(()=>{const P=[],N=[],U=[],Ix=[],S=14,hw=.115,hh=.03;for(let i=0;i<=S;i++){const s=i/S*2-1,x=s*hw,q=Math.sqrt(Math.max(0,1-(x/.2)**2)),z=.144*q+.004,nx=x/.04,nz=z/.0207,nl=Math.hypot(nx,nz);
     for(const j of[0,1]){P.push(x,(j?1:-1)*hh,z);N.push(nx/nl,0,nz/nl);U.push((s+1)/2,j)}}for(let i=0;i<S;i++){const a=i*2;Ix.push(a,a+2,a+1,a+1,a+2,a+3)}return mk(P,N,U,Ix)})();
-  const logoOn=(D,fg,shirt,ins)=>{if(!(shirt>=0&&shirt<=2))return;const tk=api.tintAt(fg.ch[12],fg.ch[14],fg.ch[13]-1.2)||[1,1,1];D.push({g:LOGOG,m:C(fg.ch,M.t(0,.41,0)),c:shirt===1?[.05,.05,.06]:tk,tex:SHOP.LOGO,tr:1,...(ins?{in:1}:{})})};
-  const wearCode=()=>(WR.wear[0]+1)*100+(WR.wear[1]>=0?WR.wear[1]-2:0)*10+(WR.wear[2]>=0?WR.wear[2]-5:0);
-  const decode=c=>{c=Math.round(c||0);const a=Math.floor(c/100)%10,b=Math.floor(c/10)%10,d=c%10;return[a?a-1:-1,b?b+2:-1,d?d+5:-1]};
+  const logoOn=(D,fg,shirt,ins)=>{if(!(shirt>=0&&ITEMS[shirt]&&ITEMS[shirt].slot===0))return;const tk=api.tintAt(fg.ch[12],fg.ch[14],fg.ch[13]-1.2)||[1,1,1];D.push({g:LOGOG,m:C(fg.ch,M.t(0,.41,0)),c:shirt===1?[.05,.05,.06]:tk,tex:SHOP.LOGO,tr:1,...(ins?{in:1}:{})})};
+  /* Mehrspieler: je Fach eine Ziffer (1…4 = Position in der Fachliste, 0 = nichts) */
+  const SLOTL=[0,1,2].map(sl=>ITEMS.map((w,i)=>w.slot===sl?i:-1).filter(i=>i>=0));
+  const wearCode=()=>WR.wear.reduce((a,v,sl)=>a*10+(v>=0?SLOTL[sl].indexOf(v)+1:0),0);
+  const decode=c=>{c=Math.round(c||0);return[Math.floor(c/100)%10,Math.floor(c/10)%10,c%10].map((d,sl)=>d?(SLOTL[sl][d-1]??-1):-1)};
   /* Schaufensterpuppen + Verkäufer */
-  const MANQ=[[SHOP.MQX[0],[1,3,6]],[SHOP.MQX[1],[2,5,7]],[SHOP.MQX[2],[0,4,6]]];
+  const MANQ=SHOPS.flatMap(S=>S.MQX.map((x,i)=>[x,S.V.manq[i]]));
   const shopNpc=(D,t)=>{for(const[x,wr]of MANQ){const fg=figure(D,C(M.t(x,SHOP.SF+.15,37.97),M.ry(Math.PI)),[.95,.94,.92],0,0,0,{rc:.05,suit:suitOf(wr,false)});logoOn(D,fg,wr[0],false)}
-   const sway=Math.sin(t*.37)*.08+Math.sin(t*.13)*.05,fg=figure(D,C(M.t(SHOP.CLERK[0],SHOP.SF,SHOP.CLERK[1]+Math.sin(t*.5)*.02),M.ry(Math.PI/2+sway),M.t(0,1,0),M.rx(Math.sin(t*.8)*.015),M.t(0,-1,0)),[1.1,1.1,1.1],0,0,t,{rc:.3+Math.max(0,Math.sin(t*.3))**3*.05*Math.sin(t*12),suit:suitOf([0,5,6],false)});logoOn(D,fg,0,false)};
+   SHOPS.forEach((S,k)=>{const tt=t+k*7,sway=Math.sin(tt*.37)*.08+Math.sin(tt*.13)*.05,fg=figure(D,C(M.t(S.CLERK[0],S.SF,S.CLERK[1]+Math.sin(tt*.5)*.02),M.ry(Math.PI/2+sway),M.t(0,1,0),M.rx(Math.sin(tt*.8)*.015),M.t(0,-1,0)),[1.1,1.1,1.1],0,0,tt,{rc:.3+Math.max(0,Math.sin(tt*.3))**3*.05*Math.sin(tt*12),suit:suitOf(S.V.clerk,false)});logoOn(D,fg,S.V.clerk[0],false)})};
   return{step,dyn,npc,rotor,rBoard,mpFields,peerPose,peer,onSit,onStand,ui:()=>!!mode,shopKey:()=>shopAct(),outfit:ins=>suitOf(WR.wear,ins),logoMe:(D,fg,ins)=>logoOn(D,fg,WR.wear[0],ins),peerOutfit:(b,ins)=>suitOf(decode(b[22]),ins),peerLogo:(D,fg,b,ins)=>logoOn(D,fg,decode(b[22])[0],ins),setHand:f=>{meHand=f?[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]]:null},drinkArmMe:()=>DK.type?drinkArm(now()-DK.t0):0,
    resetPeers:()=>{peerBJ=null}}})();
  api.game=GAME;api.ui=()=>GAME.ui();api.npc=(D,t)=>GAME.npc(D,t);
