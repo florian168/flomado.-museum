@@ -328,14 +328,17 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   tag(7.3,2.3,Z1-.19,Math.PI,1.4,.35,secT("SNEAKERS","130 $"));solid(4.95,9.65,44.0,Z1,2.0);
   // --- Spiegel, Pflanzen ---
   so(G.cyl,C(M.t(9.985,1.3,43.75),M.rz(Math.PI/2),M.s(1.3,.03,.62)),"#b08a3e");so(G.cyl,C(M.t(9.968,1.3,43.75),M.rz(Math.PI/2),M.s(1.2,.012,.53)),[.78,.83,.88]);
-  const plant=(x,z,s)=>{so(G.cyl,C(M.t(x,SF+.18*s,z),M.s(.3*s,.36*s,.3*s)),"#e6e2da");const r=R(Math.round(x*10+z));for(let i=0;i<9;i++){const a=r()*6.28,d=r()*.13*s;so(SPL,C(M.t(x+Math.cos(a)*d,SF+(.45+r()*.45)*s,z+Math.sin(a)*d),M.s(.2*s,.16*s,.2*s)),i%2?"#2f5a2a":"#3d7034")}COL0.push([x-.17,x+.17,z-.17,z+.17,1.2])};
-  plant(10.25,42.7,1);plant(3.45,38.8,.95);plant(4.45,44.0,1);
+  const plant=(x,z,s)=>{const ph=.42*s,top=SF+ph;so(G.cyl,C(M.t(x,SF+ph/2,z),M.s(.38*s,ph,.38*s)),"#e6e2da");so(G.cyl,C(M.t(x,top-.02,z),M.s(.34*s,.03,.34*s)),"#3a2a1c");
+   const T0=[x,top-.02,z],T1=[x+.03*s,SF+1.25*s,z-.02*s];so(G.cyl,segM(T0,T1,.028*s),"#5b4632");const r=R(Math.round(x*10+z));
+   for(let i=0;i<4;i++){const a=i*1.7+r(),y=SF+(.85+i*.1)*s,e=[x+Math.cos(a)*.2*s,y+.18*s,z+Math.sin(a)*.2*s];so(G.cyl,segM([x+.01*s,y,z],e,.014*s),"#5b4632")}
+   for(let i=0;i<16;i++){const a=r()*6.28,d=(.06+r()*.2)*s,y=SF+(1.0+r()*.55)*s;so(SPL,C(M.t(x+Math.cos(a)*d,y,z+Math.sin(a)*d),M.s(.26*s,.21*s,.26*s)),i%3?"#2f5a2a":"#3d7034")}COL0.push([x-.22*s,x+.22*s,z-.22*s,z+.22*s,1.4])};
+  plant(3.5,38.85,1);plant(3.55,44.0,1.4);/* hinten rechts in der Ecke */
   // --- Sitzecke vorne links ---
   sb(10.2,11.3,SF,SF+.012,37.72,38.82,"#c8b48c");
   {const m=C(M.t(10.85,SF,38.25),M.ry(-1.05)),p=(mm,c)=>so(G.box,C(m,mm),c);p(C(M.t(0,.42,0),M.s(.62,.13,.6)),"#ece6da");p(C(M.t(0,.75,-.27),M.rx(-.12),M.s(.62,.55,.1)),"#ece6da");
    for(const s of[-1,1]){p(C(M.t(s*.33,.58,0),M.s(.06,.06,.58)),"#8a6a45");for(const q of[-1,1])p(C(M.t(s*.27,.18,q*.24),M.s(.04,.36,.04)),"#8a6a45")}}
   so(G.cyl,C(M.t(10.42,SF+.5,38.62),M.s(.36,.03,.36)),OAK);so(G.cyl,C(M.t(10.42,SF+.25,38.62),M.s(.04,.5,.04)),BLK);
-  so(G.cyl,C(M.t(10.42,SF+.6,38.62),M.s(.1,.14,.1)),"#e6e2da");so(SPL,C(M.t(10.42,SF+.74,38.62),M.s(.2,.14,.2)),"#3d7034");COL0.push([10.2,11.35,37.7,38.85,.95]);
+  COL0.push([10.2,11.35,37.7,38.85,.95]);
   // --- Mitteltisch mit gefalteter Ware + runder Ständer ---
   {const tx=7.9,tz=40.9;sb(tx-.6,tx+.6,.86,.9,tz-.5,tz+.5,OAK);sb(tx-.5,tx+.5,.38,.42,tz-.4,tz+.4,OAK);for(const x of[tx-.54,tx+.54])for(const z of[tz-.44,tz+.44])sb(x-.025,x+.025,SF,.86,z-.025,z+.025,BLK);
    [["#f2f2ee",-.42],["#141416",-.12],["#f26a12",.18],["#1c2a52",.44]].forEach(([c,o])=>{for(let k=0;k<4;k++)sb(tx+o-.11,tx+o+.11,.9+k*.05,.9+k*.05+.046,tz-.15,tz+.15,c)});
