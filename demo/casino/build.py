@@ -32,7 +32,7 @@ R('const r=.4;for(const cb of COL){const[x0,x1,z0,z1]=cb;if(P.y>(cb.length>4?cb[
 R('cp=Math.min(1.05,Math.max(-.15,cp+e.movementY*.0022))','cp=Math.min(1.05,Math.max(window.__cpmin??-.15,cp+e.movementY*.0022))')
 R('cp=Math.min(1.05,Math.max(-.15,cp+(e.clientY-ly)*.005))','cp=Math.min(1.05,Math.max(window.__cpmin??-.15,cp+(e.clientY-ly)*.005))')
 # demo spawn: on the street in front of the casino
-R('const P={x:0,z:29.5,y:0,yaw:Math.PI,ph:0}','const P={x:20,z:24.5,y:0,yaw:0,ph:0}')
+R('const P={x:0,z:26.8,y:0,yaw:Math.PI,ph:0}','const P={x:20,z:24.5,y:0,yaw:0,ph:0}')
 R('let cy=0,cp=.04,','let cy=Math.PI,cp=.1,')
 R('for(let x=9;x<=135;x+=18)for(const sx of[-1,1]){lamp(sx*x,19.1,0);lamp(sx*x,28.9,Math.PI)}','for(let x=9;x<=135;x+=18)for(const sx of[-1,1]){lamp(sx*x,19.1,0);if(sx*x!==27)lamp(sx*x,28.9,Math.PI)}/* Demo: keine Laterne vor dem Parkplatz */')
 R('{const fl0=floorAt(P.x,P.z,P.y),ha=Math.max(0,1-(P.y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(P.x,fl0+.03,P.z)','{const fl0=floorAt(P.x,P.z,P.y),ha=Math.max(0,1-(P.y-fl0)/2.2);if(ha>.02)D.push({g:G.quad,m:C(M.t(P.x,fl0+.05,P.z)')
