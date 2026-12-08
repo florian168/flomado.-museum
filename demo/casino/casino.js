@@ -332,7 +332,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
    const T0=[x,top-.02,z],T1=[x+.03*s,SF+1.25*s,z-.02*s];so(G.cyl,segM(T0,T1,.028*s),"#5b4632");const r=R(Math.round(x*10+z));
    for(let i=0;i<4;i++){const a=i*1.7+r(),y=SF+(.85+i*.1)*s,e=[x+Math.cos(a)*.2*s,y+.18*s,z+Math.sin(a)*.2*s];so(G.cyl,segM([x+.01*s,y,z],e,.014*s),"#5b4632")}
    for(let i=0;i<16;i++){const a=r()*6.28,d=(.06+r()*.2)*s,y=SF+(1.0+r()*.55)*s;so(SPL,C(M.t(x+Math.cos(a)*d,y,z+Math.sin(a)*d),M.s(.26*s,.21*s,.26*s)),i%3?"#2f5a2a":"#3d7034")}COL0.push([x-.22*s,x+.22*s,z-.22*s,z+.22*s,1.4])};
-  plant(3.5,38.85,1);plant(3.55,44.0,1.4);/* hinten rechts in der Ecke */
+  plant(3.55,44.0,1.4);/* hinten rechts in der Ecke */
   // --- Sitzecke vorne links ---
   sb(10.2,11.3,SF,SF+.012,37.72,38.82,"#c8b48c");
   {const m=C(M.t(10.85,SF,38.25),M.ry(-1.05)),p=(mm,c)=>so(G.box,C(m,mm),c);p(C(M.t(0,.42,0),M.s(.62,.13,.6)),"#ece6da");p(C(M.t(0,.75,-.27),M.rx(-.12),M.s(.62,.55,.1)),"#ece6da");
