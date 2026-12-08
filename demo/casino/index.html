@@ -898,13 +898,13 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
  const brickT=cvT(256,256,(x,w,h)=>{const r=R(5);x.fillStyle="#3a2a22";x.fillRect(0,0,w,h);for(let j=0;j<16;j++)for(let i=-1;i<5;i++){const ox=(j%2)*32;x.fillStyle=`rgb(${110+r()*40|0},${44+r()*18|0},${30+r()*14|0})`;x.fillRect(i*64+ox+2,j*16+2,60,12)}});
  const slateT=cvT(256,256,(x,w,h)=>{const r=R(8);x.fillStyle="#1c1f26";x.fillRect(0,0,w,h);for(let j=0;j<8;j++)for(let i=-1;i<9;i++){const ox=(j%2)*16,g=38+r()*22|0;x.fillStyle=`rgb(${g},${g+4},${g+12})`;x.fillRect(i*32+ox+1,j*32+1,30,30);x.fillStyle="rgba(0,0,0,.35)";x.fillRect(i*32+ox+1,j*32+27,30,4)}});
  const feltBJ=cvT(1024,1024,(x,w,h)=>{x.fillStyle="#0f4a2e";x.fillRect(0,0,w,h);const g=x.createRadialGradient(512,512,40,512,512,520);g.addColorStop(0,"rgba(255,255,255,.08)");g.addColorStop(1,"rgba(0,0,0,.25)");x.fillStyle=g;x.fillRect(0,0,w,h);
-  x.strokeStyle="#d9c27a";x.lineWidth=5;x.beginPath();x.arc(512,512,330,.15*Math.PI,.85*Math.PI);x.stroke();x.beginPath();x.arc(512,512,250,.18*Math.PI,.82*Math.PI);x.stroke();
-  for(let k=0;k<7;k++){const a=Math.PI*(k+1)/8,px=512-Math.cos(a)*420,py=512+Math.sin(a)*420;x.beginPath();x.ellipse(px,py,40,30,a-Math.PI/2,0,7);x.stroke()}
+  x.strokeStyle="#d9c27a";x.lineWidth=5;x.beginPath();x.arc(512,512,405,.16*Math.PI,.84*Math.PI);x.stroke();x.beginPath();x.arc(512,512,325,.19*Math.PI,.81*Math.PI);x.stroke();
+  for(let k=0;k<7;k++){const a=Math.PI*(k+1)/8,px=512-Math.cos(a)*455,py=512+Math.sin(a)*455;x.beginPath();x.ellipse(px,py,34,26,a-Math.PI/2,0,7);x.stroke()}
   x.fillStyle="#e8d58f";x.textAlign="center";x.textBaseline="middle";
   /* Schrift folgt dem Bogen: jeder Buchstabe einzeln gesetzt und zur Tischmitte ausgerichtet */
   const arcText=(t,r,font,sp)=>{x.font=font;const ws=[...t].map(c=>x.measureText(c).width+sp),tot=ws.reduce((a,b)=>a+b,0);let a=Math.PI/2+tot/2/r;
    [...t].forEach((c,i)=>{const aa=a-ws[i]/2/r;x.save();x.translate(512+Math.cos(aa)*r,512+Math.sin(aa)*r);x.rotate(aa-Math.PI/2);x.fillText(c,0,0);x.restore();a-=ws[i]/r})};
-  arcText("INSURANCE PAYS 2 TO 1",290,"600 30px Georgia, serif",3);arcText("BLACKJACK PAYS 3 TO 2",205,"700 34px Georgia, serif",3);arcText("Dealer must stand on 17 and must draw to 16",158,"500 19px Georgia, serif",1)});
+  arcText("INSURANCE PAYS 2 TO 1",366,"600 30px Georgia, serif",3);arcText("BLACKJACK PAYS 3 TO 2",283,"700 34px Georgia, serif",3);arcText("Dealer must stand on 17 and must draw to 16",240,"500 19px Georgia, serif",1)});
  const feltR=cvT(512,1024,(x,w,h)=>{x.fillStyle="#0f4a2e";x.fillRect(0,0,w,h);const RED=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36],cw=96,ch=48,x0=112,y0=300;x.lineWidth=2;x.strokeStyle="#e9e2c9";x.textAlign="center";x.textBaseline="middle";
   x.fillStyle="#1c7a3e";x.fillRect(x0,y0-60,cw*3,58);x.strokeRect(x0,y0-60,cw*3,58);x.fillStyle="#fff";x.font="700 30px Georgia";x.fillText("0",x0+cw*1.5,y0-31);
   for(let n=1;n<=36;n++){const c=(n-1)%3,rw=Math.floor((n-1)/3),px=x0+c*cw,py=y0+rw*ch;x.strokeRect(px,py,cw,ch);x.fillStyle=RED.includes(n)?"#b3161c":"#111";x.beginPath();x.ellipse(px+cw/2,py+ch/2,26,18,0,0,7);x.fill();x.fillStyle="#fff";x.font="700 22px Georgia";x.fillText(n,px+cw/2,py+ch/2+1)}
@@ -1024,8 +1024,8 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
    o(G.cyl,C(m,M.t(s*(w/2-.1),.64,D/2+.03),M.rx(Math.PI/2),M.s(.2,.02,.2)),"#5a2612");o(G.sph,C(m,M.t(s*(w/2-.1),.64,D/2+.045),M.s(.035,.035,.02)),BRASS)}};
  // 02 Blackjack
  {const u=5.6,v=1.9,cx=X(u),cz=Z(v),m=C(M.t(cx,FY,cz));o(arcSlab(0,1.32,Math.PI,2*Math.PI,0,.78,24),m,MAH);o(arcSlab(0,1.3,Math.PI,2*Math.PI,.78,.86,24),m,[1,1,1],{tex:feltBJ});
-  o(arcSlab(1.26,1.46,Math.PI,2*Math.PI,.8,.92,24),m,"#2a120a");bx(cx-1.46,cx+1.46,FY,FY+.9,cz+.001,cz+.12,MAH);bx(cx-.45,cx+.45,FY+.86,FY+.9,cz-.26,cz-.04,"#1a1a1a");
-  for(let k=0;k<12;k++)o(G.cyl,C(M.t(cx-.38+k*.07,FY+.915,cz-.15),M.s(.05,.03,.05)),["#c81e1e","#1e4ec8","#111","#e9e9e9"][k%4]);bx(cx+.6,cx+.85,FY+.86,FY+.98,cz-.3,cz-.12,"#3a1a0e");
+  o(arcSlab(1.26,1.46,Math.PI,2*Math.PI,.8,.92,24),m,"#2a120a");bx(cx-1.46,cx+1.46,FY,FY+.9,cz+.001,cz+.12,MAH);bx(cx-.42,cx+.42,FY+.86,FY+.9,cz-.17,cz-.03,"#1a1a1a");
+  for(let k=0;k<12;k++)o(G.cyl,C(M.t(cx-.38+k*.07,FY+.915,cz-.1),M.s(.05,.03,.05)),["#c81e1e","#1e4ec8","#111","#e9e9e9"][k%4]);bx(cx+.86,cx+1.1,FY+.86,FY+.98,cz-.2,cz-.04,"#3a1a0e");
   COL.push([cx-1.0,cx+1.0,cz-1.3,cz+.15,FY+.92]);COL.push([cx-1.45,cx+1.45,cz-.55,cz+.15,FY+.92]);TABLES.push({id:"blackjack",x:cx,z:cz+DZ});
   bx(cx-.5,cx+.5,3.0,3.1,cz-.32,cz-.18,BRASS);o(G.cyl,segM([cx-.4,3.1,cz-.25],[cx-.4,CEIL,cz-.25],.01),"#111");o(G.cyl,segM([cx+.4,3.1,cz-.25],[cx+.4,CEIL,cz-.25],.01),"#111");bx(cx-.48,cx+.48,2.985,2.995,cz-.3,cz-.2,"#fff1c8",{unlit:1});
   for(const q of[-.3,0,.3])LIGHTS.add([cx+q,2.96,cz-.25],[1,.85,.55],.5);
