@@ -716,7 +716,7 @@ function bake(list){const groups=new Map(),out=[];for(const o of list){if(o.tex)
     const a=r.N[i*3],b=r.N[i*3+1],c=r.N[i*3+2];N2.push(nm[0]*a+nm[3]*b+nm[6]*c,nm[1]*a+nm[4]*b+nm[7]*c,nm[2]*a+nm[5]*b+nm[8]*c);U2.push(0,0)}for(const ix of r.I)I2.push(ix+b0)}
   const g=mk(P2,N2,U2,I2);delete g.raw;out.push({g,m0:M.I(),c:L[0].c,unlit:L[0].unlit,tr:L[0].tr,a:L[0].a})}return out}
 const DWH=[];const DCAR=(()=>{const L=[];buildCar((g,m,c,x={})=>{const o={g,m,c:typeof c==="string"?hex(c):c,...x,in:0,sh:0};(x.wh?DWH:L).push(o)});return bake(L)})();
-const CAR={x:0,z:-58,h:Math.PI/2,vx:0,vz:0,yr:0,roll:0,rv:0,spin:0,st:0};const CAR2={...CAR,x:19,z:30,h:0};/* zweites Auto: Zustände werden beim Einsteigen getauscht */const carSwap=()=>{for(const k in CAR){const t=CAR[k];CAR[k]=CAR2[k];CAR2[k]=t}};
+const CAR={x:0,z:-58,h:Math.PI/2,vx:0,vz:0,yr:0,roll:0,rv:0,spin:0,st:0};const CAR2={...CAR,x:19,z:33.45,h:0};/* zweites Auto: Zustände werden beim Einsteigen getauscht */const carSwap=()=>{for(const k in CAR){const t=CAR[k];CAR[k]=CAR2[k];CAR2[k]=t}};
 function driveStep(dt,thr,steer){const f=[Math.sin(CAR.h),Math.cos(CAR.h)],r=[-Math.cos(CAR.h),Math.sin(CAR.h)];let vf=CAR.vx*f[0]+CAR.vz*f[1],vl=CAR.vx*r[0]+CAR.vz*r[1];
  const sp=Math.hypot(CAR.vx,CAR.vz);
  if(thr>0)vf+=thr*(vf<0?22:13)*dt;else if(thr<0)vf+=thr*(vf>.5?20:7)*dt;
