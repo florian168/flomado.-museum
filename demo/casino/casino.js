@@ -192,8 +192,8 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   const st=(x,z,L,i)=>{const y=lookYaw(x,z,L);stool(x,z,y,.68,"#5b4a2a",1);seat("stool",x,z,y,.68,L,"roulette seat "+i,"roulette")};
   [-.75,0,.75].forEach((dz,i)=>{st(cx+1.15,cz-.3+dz,[cx,FY+.88,cz-.3+dz],i+1);st(cx-1.15,cz-.3+dz,[cx,FY+.88,cz-.3+dz],i+4)});st(cx,cz-1.85,[cx,FY+.88,cz-.6],7)}
  ROT.push({g:arcSlab(0,.3,0,Math.PI*2,.07,.085,48),m:I,c:[1,1,1],tex:wheelT});
- for(let i=0;i<37;i++){const a=i/37*Math.PI*2;ROT.push({g:G.box,m:C(M.ry(-a),M.t(.235,.1,0),M.s(.13,.03,.006)),c:hex(BRASS)})}
- ROT.push({g:arcSlab(.295,.31,0,Math.PI*2,.085,.11,48),m:I,c:hex(BRASS)});
+ for(let i=0;i<37;i++){const a=i/37*Math.PI*2+Math.PI;ROT.push({g:G.box,m:C(M.ry(-a),M.t(.203,.091,0),M.s(.064,.012,.005)),c:hex(BRASS)})}
+ ROT.push({g:arcSlab(.295,.31,0,Math.PI*2,.085,.095,48),m:I,c:hex(BRASS)});
  ROT.push({g:cylT(.5,.17,32,false),m:C(M.t(0,.115,0),M.s(.34,.06,.34)),c:hex("#6b4424")});
  ROT.push({g:G.cyl,m:C(M.t(0,.17,0),M.s(.035,.08,.035)),c:hex(BRASS)});ROT.push({g:G.sph,m:C(M.t(0,.225,0),M.s(.05,.05,.05)),c:hex(BRASS)});
  for(let k=0;k<4;k++){const a=k*Math.PI/2;ROT.push({g:G.box,m:C(M.ry(a),M.t(.06,.19,0),M.s(.12,.012,.012)),c:hex(BRASS)});ROT.push({g:G.sph,m:C(M.ry(a),M.t(.125,.19,0),M.s(.022,.022,.022)),c:hex(BRASS)})}
@@ -278,7 +278,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   step(dt){const want=Math.hypot(P.x-DC,P.z-34-DZ)<2.7&&P.y<2.5?1:0;DOOR.k+=(want-DOOR.k)*Math.min(1,dt*(want?5:3));const open=DOOR.k>.55;DOOR.col[0]=open?1e4:DX0;DOOR.col[1]=open?1e4:DX1;
    ST.k+=((ST.i>=0?1:0)-ST.k)*Math.min(1,dt*7);GAME.step(dt)},
   near(){api.cand=-1;if(!inside(P.x,P.z)||P.y>FY+.5)return;let best=9;SEATS.forEach((s,i)=>{const d=Math.hypot(P.x-s.x,P.z-s.z)-(s.kind==="sofa"?.45:0);if(d<1.05&&d<best){best=d;api.cand=i}});if(api.cand>=0)near=-7},
-  eyeOf(s){const f=[Math.sin(s.yaw),Math.cos(s.yaw)];return[s.x+f[0]*.24,FY+s.h+1.0,s.z+f[1]*.24]},
+  eyeOf(s){const f=[Math.sin(s.yaw),Math.cos(s.yaw)],rl=s.tid==="roulette";return[s.x+f[0]*(rl?.3:.24),FY+s.h+(rl?1.28:1.0),s.z+f[1]*(rl?.3:.24)]},
   sit(){const s=SEATS[api.cand];if(!s)return;ST.i=api.cand;ST.t0=performance.now();ST.e0=CAMV?CAMV.e.slice():null;ST.T0=CAMV?CAMV.T.slice():null;P.x=s.x;P.z=s.z;P.y=FY;P.yaw=s.yaw;P.moving=false;vy=0;FP=0;keys.clear();
    const e=api.eyeOf(s),d=[s.look[0]-e[0],s.look[1]-e[1],s.look[2]-e[2]],l=Math.hypot(...d);cy=Math.atan2(-d[0],-d[2]);cp=Math.asin(Math.max(-1,Math.min(1,-d[1]/l)));window.__cpmin=-.75;GAME.onSit(s)},
   stand(){const s=SEATS[ST.i];GAME.onStand(s);ST.i=-1;window.__cpmin=undefined;const f=[Math.sin(s.yaw),Math.cos(s.yaw)],r=[f[1],-f[0]];
@@ -386,9 +386,9 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const rotor=()=>{const{t,n,u}=rState();const e=u<TB?0:10*(1-Math.exp(-(u-TB)/4));return((.5*(t%(4*Math.PI*1e3))+((n%1e4)*ET)+e)%(Math.PI*2))};
   const pocketA=num=>{const i=ORDR.indexOf(num);return(i+.5)/37*Math.PI*2+Math.PI};
   const ballPos=()=>{const{n,u}=rState(),th=rotor();let phi,r,h;
-   if(u<TB){phi=pocketA(rnd(n-1))-th;r=.262;h=.1}
-   else if(u<TL){const k=TL-u;phi=pocketA(rnd(n))-th-1.25*k*k;r=k>1.6?.372:.262+(.11)*(k/1.6);h=k>1.6?.165:.1+.065*(k/1.6)+Math.abs(Math.sin(k*9))*.012*(k/1.6)}
-   else{phi=pocketA(rnd(n))-th;r=.262;h=.1}return[RW.x+Math.cos(phi)*r,RW.y+h,RW.z+Math.sin(phi)*r]};
+   if(u<TB){phi=pocketA(rnd(n-1))-th;r=.205;h=.1}
+   else if(u<TL){const k=TL-u;phi=pocketA(rnd(n))-th-1.25*k*k;r=k>1.6?.372:.205+(.167)*(k/1.6);h=k>1.6?.165:.1+.065*(k/1.6)+Math.abs(Math.sin(k*9))*.012*(k/1.6)}
+   else{phi=pocketA(rnd(n))-th;r=.205;h=.1}return[RW.x+Math.cos(phi)*r,RW.y+h,RW.z+Math.sin(phi)*r]};
   // Wett-Codes: Typ*100 + Zahl. 0 Plein · 1 Cheval waagrecht (n,n+1) · 2 Cheval senkrecht (n,n+3) · 3 Carré (n,n+1,n+3,n+4) · 4 Transversale (Reihe ab n)
   // 5 Sixain (2 Reihen ab n) · 6 Cheval mit der 0 (0,n) · 7 Trio (0,n,n+1) · 8 die ersten vier (0,1,2,3) · 9 Außenfeld (37–48)
   const X0=112,Y0=300,CWp=96,CHp=48;
