@@ -275,7 +275,6 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   // --- Fassade mit großem leuchtendem Schriftzug ---
   sb(X0-.1,X1+.1,2.75,FH,Z0-.14,Z0,"#0e0f11",EXT);sb(X0-.1,X1+.1,FH-.06,FH,Z0-.2,Z0+.02,BLK,EXT);
   so(G.quad,C(M.t(SGX,3.98,Z0-.146),M.ry(Math.PI),M.s(4.8,2.4,1)),[1,1,1],{tex:SIGN,unlit:1,tr:1,...EXT});
-  LIGHTS0.add([SGX,4.0,Z0-.5],[.85,.9,1],1.3);
   // --- Dach / Decke, Schienenstrahler ---
   sb(X0-.05,X1+.05,H,H+.35,Z0,Z1,"#2a2b2e",EXT);sb(X0+.15,X1-.15,H-.012,H,Z0+.15,Z1-.15,"#f4f3ef");
   for(const zr of[39.3,42.3]){sb(3.6,11.0,H-.05,H-.02,zr-.02,zr+.02,BLK);for(const x of[4.0,5.5,7.0,8.5,10.0]){so(G.cyl,C(M.t(x,H-.16,zr),M.rx(.4),M.s(.08,.18,.08)),BLK);so(G.cyl,C(M.t(x,H-.25,zr+.04),M.rx(.4),M.s(.06,.01,.06)),"#fff1d0",{unlit:1})}}
