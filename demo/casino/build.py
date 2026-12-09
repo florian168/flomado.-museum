@@ -87,7 +87,7 @@ R('dr:CASINO.game.drinkArmMe()}','dr:CASINO.game.drinkArmMe(),suit:CASINO.game.o
 R('CASINO.game.setHand(fg.fas[0]);','CASINO.game.setHand(fg.fas[0]);CASINO.game.logoMe(D,fg,ins);')
 R('const cs=CASINO.game.peerPose(b);if(cs){ex.st=1;ex.dr=cs.dr}','const cs=CASINO.game.peerPose(b);if(cs){ex.st=1;ex.dr=cs.dr}ex.suit=CASINO.game.peerOutfit(b,ins);')
 R('CASINO.game.peer(b,fg,p.tb);','CASINO.game.peer(b,fg,p.tb);CASINO.game.peerLogo(D,fg,b,ins);')
-R('function floorAt(x,z,y){','function floorAt(x,z,y){if(CASINO.shopIn(x,z)&&y>3.3)return 5.14;')
+R('function floorAt(x,z,y){','function floorAt(x,z,y){if(CASINO.shopIn(x,z)&&y>3.3)return CASINO.shopRoof(x,z);')
 R('function ceilAt(x,z,y){','function ceilAt(x,z,y){if(CASINO.shopIn(x,z))return y<3.3?3.15:48;')
 R('MD=driving?13:CASINO.inFoot(P.x,P.z)?4.3:7,','MD=driving?13:CASINO.shopIn(P.x,P.z)?3.2:CASINO.inFoot(P.x,P.z)?4.3:7,')
 R('c:SU?(g===G.foot?(SU[2]||col)','c:TK?TKm(SU?(g===G.foot?(SU[2]||col)')
