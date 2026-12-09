@@ -767,7 +767,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const jvRowEls=JOBS.map((j,i)=>{const r=el("div","jvRow"),a=el("div","jvTxt"),b=btn("confirm",()=>jobTake(i));b.classList.add("jvBtn");a.innerHTML="<b></b><span></span><i></i>";r.append(a,b);jvRows.append(r);return{a,b}});
   const jvFill=()=>{JOBS.forEach((j,i)=>{const e=jvRowEls[i],[b,s,t]=e.a.children;b.textContent=j.name;s.textContent=j.pay+" $";t.textContent=jRow(i);const done=!!JB.done[i],act=JB.act===i;
     e.b.textContent=done?"done ✓":act?"active":"confirm";e.b.disabled=done||act;e.a.parentNode.classList.toggle("on",act);e.a.parentNode.classList.toggle("ok",done)});
-   jvClk.style.display=JB.doneAt?"":"none";jvBonus.textContent=JB.bonus?"all 3 jobs done · "+BONUS+" $ bonus paid ✓":"finish all 3 jobs: +"+BONUS+" $ bonus";drawClock(jvClk)};
+   jvBonus.textContent=JB.bonus?"all 3 jobs done · "+BONUS+" $ bonus paid ✓":"finish all 3 jobs: +"+BONUS+" $ bonus";drawClock(jvClk)};
   const jvOpen=()=>{show("jobV");JV.style.display="";jvFill()};
   const jvClose=()=>{JV.style.display="none";if(modal==="jobV")show(null);if(!TOUCH)try{const pl=cv.requestPointerLock();pl&&pl.catch&&pl.catch(()=>{})}catch(e){}};
   /* --- Hinweis unten (Tafel ansehen / Laterne reparieren) + Zähler oben --- */
