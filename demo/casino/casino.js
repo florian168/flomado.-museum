@@ -317,12 +317,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   sb(X0-.04,X1+.04,2.75,FH,Z0-.14,Z0,BAND,EXT);sb(X0-.04,X1+.04,FH-.06,FH,Z0-.2,Z0+.02,V.jobs?"#d9d7d1":BLK,EXT);
   so(G.quad,C(M.t(SGX,3.98,Z0-.146),M.ry(Math.PI),M.s(4.8,2.4,1)),[1,1,1],{tex:SIGN,unlit:1,tr:1,...EXT});
   // --- Dach / Decke, Schienenstrahler ---
-  sb(X0-.04,X1+.04,H,H+.35,Z0,Z1,BASE,EXT);/* Satteldach (First parallel zur Straße) mit Giebelwänden links/rechts */
-  {const y0=H+.35,RH=3.1,zm=(Z0+Z1)/2,hd=(Z1-Z0)/2,ov=.35,ang=Math.atan2(RH,hd),len=Math.hypot(RH,hd)+ov,RC=V.roof||"#575c64",
-    tileT=cvT(256,256,(x,w,h)=>{x.fillStyle=RC;x.fillRect(0,0,w,h);for(let j=0;j<8;j++){x.fillStyle="rgba(0,0,0,.28)";x.fillRect(0,j*32+28,w,4);for(let i=0;i<8;i++){x.fillStyle=`rgba(255,255,255,${.03+((i*7+j*3)%5)*.012})`;x.fillRect(i*32+(j%2)*16,j*32,30,28)}}});
-   for(const sg of[-1,1]){const m=C(M.t((X0+X1)/2,y0+RH/2-.02,zm+sg*hd/2),M.rx(sg*ang),M.t(0,0,sg*ov/2*0),M.s(X1-X0+.6,.1,len));so(boxW(-.5,.5,-.5,.5,-.5,.5,(X1-X0+.6)/2,len/2),C(M.t((X0+X1)/2,y0+RH/2+.05,zm+sg*(hd/2+ov/4)),M.rx(sg*ang),M.s(X1-X0+.6,.1,len)),[1,1,1],{tex:tileT,...EXT})}
-   so(G.box,C(M.t((X0+X1)/2,y0+RH+.06,zm),M.rx(Math.PI/4),M.s(X1-X0+.62,.16,.16)),"#1c1d20",EXT);
-   const P=[],N=[],U=[],I=[];for(const[x,nx]of[[X0,-1],[X1,1]]){const b=P.length/3;P.push(x,y0,Z0,x,y0,Z1,x,y0+RH,zm);N.push(nx,0,0,nx,0,0,nx,0,0);U.push(0,0,1,0,.5,1);I.push(...(nx<0?[b,b+1,b+2]:[b,b+2,b+1]))}so(mk(P,N,U,I),M.I(),DARK,EXT)}sb(X0+.15,X1-.15,H-.012,H,Z0+.15,Z1-.15,"#f4f3ef");
+  sb(X0-.04,X1+.04,H,H+.35,Z0,Z1,BASE,EXT);/* Wände bis zur Oberkante des Schilds hochgezogen, flaches Dach als gerade Linie mit dem Schild */for(const[x0,x1]of[[X0,X0+.15],[X1-.15,X1]])sb(x0,x1,H+.35,FH-.06,Z0,Z1,DARK,EXT);sb(X0+.15,X1-.15,H+.35,FH-.06,Z1-.15,Z1,DARK,EXT);sb(X0+.15,X1-.15,FH-.18,FH-.07,Z0+.02,Z1-.15,BASE,EXT);sb(X0+.15,X1-.15,H-.012,H,Z0+.15,Z1-.15,"#f4f3ef");
   for(const zr of[39.3,42.3]){sb(3.6,11.0,H-.05,H-.02,zr-.02,zr+.02,BLK);for(const x of[4.0,5.5,7.0,8.5,10.0]){so(G.cyl,C(M.t(x,H-.16,zr),M.rx(.4),M.s(.08,.18,.08)),BLK);so(G.cyl,C(M.t(x,H-.16,zr),M.rx(.4),M.t(0,-.092,0),M.s(.066,.008,.066)),"#fff1d0",{unlit:1})/* Linse genau am unteren Ende des Strahlers */}}
   // --- Lager (hinten links) mit geschlossener Tür ---
   sb(10.0,10.12,SF,H,43.0,Z1-.15,WHITE);solid(10.0,10.12,43.0,Z1,H);
@@ -429,7 +424,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
  // --- Sitzen: Ego-Perspektive aus dem Kopf, frei umsehen (begrenzt), Kamera leicht vor dem Gesicht ---
  const ST={i:-1,k:0,t0:0,e0:null,T0:null};
  const inside=(x,z)=>x>XL+.15&&x<XR-.15&&z>34.3+DZ&&z<48.2+DZ;
- const api={tables:TABLES,seats:SEATS,shoe:(D,m,k,TK,ex)=>{const t=c=>TK?[c[0]*TK[0],c[1]*TK[1],c[2]*TK[2]]:c;/* Kapsel-Raum: y vorn, z unten → Modell-Raum */const Q=new Float32Array([1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,-.01,.065,1]);sneakW((g,mm,c)=>D.push({g,m:mm,c:t(c),...ex}),M.mul(m,Q),k.up,k.sole,k.acc)},shopIn:(x,z)=>!!shopAt(x,z),shopRoof:(x,z)=>3.55+3.1*Math.max(0,1-Math.abs(z-41)/3.5)+.1,tintAt:(x,z,y)=>shopAt(x,z)&&y<3?SHOP_TK:null,inFoot:(x,z)=>x>XL&&x<XR&&z>34+DZ&&z<48.5+DZ,
+ const api={tables:TABLES,seats:SEATS,shoe:(D,m,k,TK,ex)=>{const t=c=>TK?[c[0]*TK[0],c[1]*TK[1],c[2]*TK[2]]:c;/* Kapsel-Raum: y vorn, z unten → Modell-Raum */const Q=new Float32Array([1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,-.01,.065,1]);sneakW((g,mm,c)=>D.push({g,m:mm,c:t(c),...ex}),M.mul(m,Q),k.up,k.sole,k.acc)},shopIn:(x,z)=>!!shopAt(x,z),shopRoof:(x,z)=>5.14,tintAt:(x,z,y)=>shopAt(x,z)&&y<3?SHOP_TK:null,inFoot:(x,z)=>x>XL&&x<XR&&z>34+DZ&&z<48.5+DZ,
   roofY:(x,z)=>E0+(1-Math.max(Math.abs(x-AX)/HX,Math.abs(z-DZ-AZ)/HZ))*(AY-E0),
   seated:()=>ST.i>=0,sitK:()=>ST.k,drop:()=>ST.i>=0||ST.k>0?(.9-SEATS[Math.max(0,ST.i)].h)*ST.k:0,
   label:()=>near===-7&&api.cand>=0?"sit down · "+SEATS[api.cand].lab:"",cand:-1,
