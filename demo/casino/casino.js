@@ -767,7 +767,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const jvRowEls=JOBS.map((j,i)=>{const r=el("div","jvRow"),a=el("div","jvTxt"),b=btn("confirm",()=>jobTake(i));b.classList.add("jvBtn");a.innerHTML="<b></b><span></span><i></i>";r.append(a,b);jvRows.append(r);return{a,b}});
   const jvFill=()=>{JOBS.forEach((j,i)=>{const e=jvRowEls[i],[b,s,t]=e.a.children;b.textContent=j.name;s.textContent=j.pay+" $";t.textContent=jRow(i);const done=!!JB.done[i],act=JB.act===i;
     e.b.textContent=done?"done ✓":act?"active":"confirm";e.b.disabled=done||act;e.a.parentNode.classList.toggle("on",act);e.a.parentNode.classList.toggle("ok",done)});
-   jvBonus.textContent=JB.bonus?"all 3 jobs done · "+BONUS+" $ bonus paid ✓":"finish all 3 jobs: +"+BONUS+" $ bonus";drawClock(jvClk)};
+   jvClk.style.display=JB.doneAt?"":"none";jvBonus.textContent=JB.bonus?"all 3 jobs done · "+BONUS+" $ bonus paid ✓":"finish all 3 jobs: +"+BONUS+" $ bonus";drawClock(jvClk)};
   const jvOpen=()=>{show("jobV");JV.style.display="";jvFill()};
   const jvClose=()=>{JV.style.display="none";if(modal==="jobV")show(null);if(!TOUCH)try{const pl=cv.requestPointerLock();pl&&pl.catch&&pl.catch(()=>{})}catch(e){}};
   /* --- Hinweis unten (Tafel ansehen / Laterne reparieren) + Zähler oben --- */
@@ -789,7 +789,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    const inS=!!JS&&JS.shopIn(P.x,P.z)&&P.y<3;nearBoard=inS&&!CUR()&&!driving&&!modal&&JS.inside(P.x,P.z)&&P.y<1.2&&Math.abs(P.x-JS.BOARD.x)<2.4&&JS.BOARD.z-P.z<3.4;
    fixCand=null;if(JB.act>=0&&JOBS[JB.act].k==="lights"&&!driving&&!CUR()&&P.y<1.5){let best=1.7;for(const L of JB.dark){const d=Math.hypot(P.x-L.x,P.z-L.z);if(d<best){best=d;fixCand=L}}}
    const sb=(fixCand||nearBoard)&&!modal;NB.style.display=sb?"":"none";if(sb){const t=fixCand?"broken street light":"jobs board",bt=(fixCand?"fix light":"view")+(TOUCH?"":" (E)");if(nst.textContent!==t)nst.textContent=t;if(nbtn.textContent!==bt)nbtn.textContent=bt}
-   const j=JOBS[JB.act],ht=[inS?"reset: "+mmss(jLeft()):"",j?j.lab+" "+JB.n+"/"+j.goal:""].filter(Boolean).join(" · ");JHUD.style.display=ht&&!modal?"":"none";if(JHUD.textContent!==ht)JHUD.textContent=ht};
+   const j=JOBS[JB.act],ht=[inS&&JB.doneAt?"reset: "+mmss(jLeft()):"",j?j.lab+" "+JB.n+"/"+j.goal:""].filter(Boolean).join(" · ");JHUD.style.display=ht&&!modal?"":"none";if(JHUD.textContent!==ht)JHUD.textContent=ht};
   /* dunkle Abdeckung für kaputte Laternen (Glas + Lichtfleck am Boden) */
   const jobDraw=D=>{for(const L of JB.dark){D.push({g:G.lg,m:C(M.t(L.x,3.93,L.z),M.ry(L.rot),M.s(.515,.715,.515)),c:[.05,.05,.06]});D.push({g:G.quad,m:C(M.t(L.x,.07,L.z),M.rx(-Math.PI/2),M.s(8,8,1)),c:[.025,.03,.04],tex:blob,tr:1,unlit:1})}};
   const jobAlbum=i=>{if(JB.act<0||JOBS[JB.act].k!=="albums"||JB.seen.includes(i))return;JB.seen.push(i);JB.n=JB.seen.length;jobProg()};
