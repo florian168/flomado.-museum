@@ -272,12 +272,13 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   ["T-shirt","gold",200,0,[.98,.66,.2],"#d9a52e"],["jeans","gold",5500,1,[.9,.6,.18],"#c99424"],["sneakers","gold",1300,2,[.98,.66,.2],"#d9a52e"],["sneakers","silver",1300,2,[.92,.95,1.0],"#c7cbd2"]]
   .map(([type,cn,p,slot,wc,hc])=>({type,cn,p,slot,wc,hc}));
  const SHOPV=[{sign:"shop/sign.png",pc:"#e2600d",price:["20 $","55 $","130 $"],tees:[0,1,2],jeans:[3,4,5],shoes:[6,7],tbl:["#f2f2ee","#141416","#f26a12","#1c2a52"],tbl2:["#4f86d6","#151518"],stand:["#1c2a52","#4f86d6","#151518"],manq:[[1,3,6],[2,5,7],[0,4,6]],clerk:[0,5,6]},
-  {sign:"shop/sign_deluxe.png",pc:"#b8860b",price:["200 $","5500 $","1300 $"],tees:[8,8,8],jeans:[9,9,9],shoes:[10,11],tbl:["#d9a52e","#d9a52e","#d9a52e","#c99424"],tbl2:["#c99424","#c99424"],stand:["#c99424","#c99424","#c99424"],manq:[[8,9,10],[8,9,11],[8,9,10]],clerk:[8,5,11]}];
+  {sign:"shop/sign_deluxe.png",pc:"#b8860b",price:["200 $","5500 $","1300 $"],tees:[8,8,8],jeans:[9,9,9],shoes:[10,11],tbl:["#d9a52e","#d9a52e","#d9a52e","#c99424"],tbl2:["#c99424","#c99424"],stand:["#c99424","#c99424","#c99424"],manq:[[8,9,10],[8,9,11],[8,9,10]],clerk:[8,5,11]},
+  {sign:"shop/sign_getrich.png",signLit:1,jobs:1,mid:1,ext:"#e9e7e1",band:"#f3f2ee",base:"#cfccc6",pc:"#111",price:[],tees:[],jeans:[],shoes:[],manq:[],clerk:[0,5,7]}];
  // ===== flomado. clothing & co (+ deluxe daneben) – Läden rechts vom Casino (je 8,5 × 7 m, Eingang zur Straße) =====
  const mkShop=(DX,V)=>{const TRX=M.t(DX,0,0),CP=b=>{b[0]+=DX;b[1]+=DX;COL0.push(b)};const X0=3.0,X1=11.5,Z0=37.5,Z1=44.5,SF=.12,H=3.2,FH=5.2,EXT={ext:1},SGX=7.25;
   const L=[],so=(g,m,c,ex={})=>L.push({g,m:DX?M.mul(TRX,m):m,c:col(c),...ex}),sb=(x0,x1,y0,y1,z0,z1,c,ex)=>so(G.box,B(x0,x1,y0,y1,z0,z1),c,ex);
   const solid=(x0,x1,z0,z1,top)=>{CP([x0,x1,z0,z1,top]);CAM0.push([x0+DX,x1+DX,0,top,z0,z1])};
-  const DARK="#1d1e21",WHITE="#efeee9",OAK="#b98f5e",BLK="#141414";
+  const DARK=V.ext||"#1d1e21",WHITE="#efeee9",OAK="#b98f5e",BLK="#141414",BAND=V.band||"#0e0f11",BASE=V.base||"#2a2b2e";
   const LOGO=tex("shop/logo.png"),SIGN=tex(V.sign);
   const oakT=cvT(512,512,(x,w,h)=>{const r=R(33);for(let i=0;i<8;i++){const g=r()*22|0;x.fillStyle=`rgb(${196+g},${158+g},${112+g})`;x.fillRect(i*64,0,64,h);x.fillStyle="rgba(70,40,10,.35)";x.fillRect(i*64,0,1.5,h);const cut=r()*h;x.fillRect(i*64,cut,64,1.5)}woodLines(x,w,h,r,.12)});
   const secT=(a,b,cw=512)=>cvT(cw,128,(x,w,h)=>{x.fillStyle="#f7f6f2";x.fillRect(0,0,w,h);x.fillStyle="#111";x.font="800 58px Inter, Arial, sans-serif";x.textBaseline="middle";x.fillText(a,28,h/2+2);x.font="600 46px Inter, Arial, sans-serif";x.textAlign="right";x.fillStyle=V.pc;x.fillText(b,w-28,h/2+2)});
@@ -286,14 +287,24 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   const POS=[[10.42,39.3],[10.42,40.4],[10.42,41.5],[4.08,40.54],[4.08,41.74],[4.08,42.94],[8.4,43.55],[6.2,43.55]];
   const WARE=V.tees.concat(V.jeans,V.shoes).map((it,i)=>({it,...ITEMS[it],x:POS[i][0],z:POS[i][1]}));
   // --- Boden, Sockel, Weg ---
-  sb(X0-.05,X1+.05,0,SF-.02,Z0-.05,Z1+.05,"#2a2b2e",EXT);solid(X0,X1,Z0,Z1,SF);
+  sb(X0-.04,X1+.04,0,SF-.02,Z0-.05,Z1+.05,BASE,EXT);solid(X0,X1,Z0,Z1,SF);
   so(boxW(X0+.15,X1-.15,SF-.02,SF,Z0+.15,Z1-.15,1.3,1.3),M.I(),[1,1,1],{tex:oakT});
-  sb(8.75,10.25,0,.014,30.3,Z0-.05,"#6f6a63",EXT);sb(9.1,9.9,SF,SF+.012,Z0+.2,Z0+.75,"#2b2b2b");
+  const PX=V.mid?7.25:9.5;sb(PX-.75,PX+.75,0,.014,30.3,Z0-.05,"#6f6a63",EXT);sb(PX-.4,PX+.4,SF,SF+.012,Z0+.2,Z0+.75,"#2b2b2b");
   // --- Wände: außen dunkel, innen weiß ---
   const wallZ=(x0,x1,z0,z1,y0,y1,inner)=>{sb(x0,x1,y0,y1,z0,z1,DARK,EXT);if(inner)sb(...inner,WHITE)};
   wallZ(X0,X1,Z1-.15,Z1,0,H+.35,[X0+.15,X1-.15,SF,H,Z1-.16,Z1-.15]);solid(X0,X1,Z1-.15,Z1,3.6);
   wallZ(X1-.15,X1,Z0,Z1,0,H+.35,[X1-.16,X1-.15,SF,H,Z0+.15,Z1-.15]);solid(X1-.15,X1,Z0,Z1,3.6);
   wallZ(X0,X0+.15,Z0,Z1,0,H+.35,[X0+.15,X0+.16,SF,H,Z0+.15,Z1-.15]);solid(X0,X0+.15,Z0,Z1,3.6);
+  if(V.mid){
+  /* Mitteleingang: Fenster links und rechts, Tür in der Mitte */
+  {const d0=6.75,d1=7.75,win=(x0,x1)=>{sb(x0,x1,0,.35,Z0,Z0+.15,DARK,EXT);sb(x0,x1,2.75,H+.35,Z0,Z0+.15,DARK,EXT);sb(Math.max(x0,X0+.15),Math.min(x1,X1-.15),2.75,H,Z0+.15,Z0+.16,WHITE);solid(x0,x1,Z0,Z0+.15,3.6);
+    sb(x0+(x0===X0?.15:0),x1-(x1===X1?.15:0),.33,.37,Z0-.02,Z0+.175,BLK,EXT);sb(x0+(x0===X0?.15:0),x1-(x1===X1?.15:0),2.73,2.79,Z0-.02,Z0+.175,BLK,EXT);
+    sb(x0+.08,x1-.08,.37,2.73,Z0+.06,Z0+.08,[.72,.84,.92],{tr:1,a:.14,unlit:1,...EXT})};
+   win(X0,d0);win(d1,X1);for(const x of[X0+.04,4.9,d0,d1,9.6,X1-.04])sb(x-.04,x+.04,.35,2.79,Z0-.01,Z0+.175,BLK,EXT);
+   sb(d0,d1,2.45,H+.35,Z0,Z0+.15,DARK,EXT);sb(d0,d1,2.45,H,Z0+.15,Z0+.16,WHITE);sb(d0-.05,d1+.05,2.45,2.5,Z0-.01,Z0+.175,BLK,EXT);
+   const hx=d1-.03,z0=Z0+.16,z1=Z0+.98;sb(hx-.03,hx+.03,SF,SF+.1,z0,z1,BLK);sb(hx-.03,hx+.03,2.32,2.42,z0,z1,BLK);sb(hx-.03,hx+.03,SF,2.42,z1-.07,z1,BLK);sb(hx-.03,hx+.03,SF,2.42,z0,z0+.05,BLK);
+   so(G.cyl,segM([hx-.07,.8,z1-.16],[hx-.07,1.5,z1-.16],.012),"#c9c9c9");sb(hx-.01,hx+.01,SF+.1,2.32,z0+.05,z1-.07,[.72,.84,.92],{tr:1,a:.16,unlit:1});solid(hx-.06,hx+.06,z0,z1,2.42)}
+  }else{
   wallZ(10.0,X1,Z0,Z0+.15,0,H+.35,[10.05,X1-.15,SF,H,Z0+.15,Z0+.16]);solid(10.0,X1,Z0,Z0+.15,3.6);
   sb(9.0,10.0,2.45,H+.35,Z0,Z0+.15,DARK,EXT);sb(9.0,10.05,2.45,H,Z0+.15,Z0+.16,WHITE);for(const x of[9.0,10.0])sb(x-.05,x+.05,SF,2.47,Z0-.01,Z0+.175,BLK,EXT);sb(8.95,10.05,2.45,2.5,Z0-.01,Z0+.175,BLK,EXT);/* Türrahmen steht vor der weißen Fläche */
   sb(X0,9.0,0,.35,Z0,Z0+.15,DARK,EXT);sb(X0,9.0,2.75,H+.35,Z0,Z0+.15,DARK,EXT);sb(X0+.15,9.0,2.75,H,Z0+.15,Z0+.16,WHITE);solid(X0,9.05,Z0,Z0+.15,3.6);
@@ -301,11 +312,12 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   sb(X0+.08,8.92,.37,2.73,Z0+.06,Z0+.08,[.72,.84,.92],{tr:1,a:.14,unlit:1,...EXT});
   {const hx=9.97,z0=Z0+.16,z1=Z0+.98;sb(hx-.03,hx+.03,SF,SF+.1,z0,z1,BLK);sb(hx-.03,hx+.03,2.32,2.42,z0,z1,BLK);sb(hx-.03,hx+.03,SF,2.42,z1-.07,z1,BLK);sb(hx-.03,hx+.03,SF,2.42,z0,z0+.05,BLK);
    so(G.cyl,segM([hx-.07,.8,z1-.16],[hx-.07,1.5,z1-.16],.012),"#c9c9c9");sb(hx-.01,hx+.01,SF+.1,2.32,z0+.05,z1-.07,[.72,.84,.92],{tr:1,a:.16,unlit:1});solid(hx-.06,hx+.06,z0,z1,2.42)}
+  }
   // --- Fassade mit großem leuchtendem Schriftzug ---
-  sb(X0-.1,X1+.1,2.75,FH,Z0-.14,Z0,"#0e0f11",EXT);sb(X0-.1,X1+.1,FH-.06,FH,Z0-.2,Z0+.02,BLK,EXT);
+  sb(X0-.04,X1+.04,2.75,FH,Z0-.14,Z0,BAND,EXT);sb(X0-.04,X1+.04,FH-.06,FH,Z0-.2,Z0+.02,V.jobs?"#d9d7d1":BLK,EXT);
   so(G.quad,C(M.t(SGX,3.98,Z0-.146),M.ry(Math.PI),M.s(4.8,2.4,1)),[1,1,1],{tex:SIGN,unlit:1,tr:1,...EXT});
   // --- Dach / Decke, Schienenstrahler ---
-  sb(X0-.05,X1+.05,H,H+.35,Z0,Z1,"#2a2b2e",EXT);sb(X0+.15,X1-.15,H-.012,H,Z0+.15,Z1-.15,"#f4f3ef");
+  sb(X0-.04,X1+.04,H,H+.35,Z0,Z1,BASE,EXT);sb(X0+.15,X1-.15,H-.012,H,Z0+.15,Z1-.15,"#f4f3ef");
   for(const zr of[39.3,42.3]){sb(3.6,11.0,H-.05,H-.02,zr-.02,zr+.02,BLK);for(const x of[4.0,5.5,7.0,8.5,10.0]){so(G.cyl,C(M.t(x,H-.16,zr),M.rx(.4),M.s(.08,.18,.08)),BLK);so(G.cyl,C(M.t(x,H-.16,zr),M.rx(.4),M.t(0,-.092,0),M.s(.066,.008,.066)),"#fff1d0",{unlit:1})/* Linse genau am unteren Ende des Strahlers */}}
   // --- Lager (hinten links) mit geschlossener Tür ---
   sb(10.0,10.12,SF,H,43.0,Z1-.15,WHITE);solid(10.0,10.12,43.0,Z1,H);
@@ -313,6 +325,8 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   sb(10.37,11.13,SF,2.23,42.98,43.05,"#f7f6f2");for(const[y0,y1]of[[1.3,2.1],[SF+.15,1.15]])sb(10.47,11.03,y0,y1,42.968,42.98,"#e7e5df");
   so(G.sph,C(M.t(11.02,1.1,42.955),M.s(.05,.05,.05)),"#b9b4aa");
   tag(10.75,1.98,42.955,Math.PI,.42,.1,cvT(256,64,(x,w,h)=>{x.fillStyle="#fff";x.fillRect(0,0,w,h);x.fillStyle="#222";x.font="700 30px Inter, Arial";x.textAlign="center";x.textBaseline="middle";x.fillText("STOCKROOM",w/2,h/2+1)}));
+  const shoe=(x,y,z,c,sole)=>sneakW((g,m,cc)=>so(g,m,cc),C(M.t(x,y,z),M.ry(Math.PI)),c,sole,c==="#101012"?"#f2f2f2":c==="#f4f4f0"?"#c9c9c9":"#8a6a1e");
+  if(!V.jobs){
   // --- T-Shirts (linke Wand) ---
   const tee=(x,z,c,face,front)=>{sb(x-.012,x+.012,1.2,1.82,z-.24,z+.24,c);for(const q of[-1,1])so(G.box,C(M.t(x,1.7,z+q*.31),M.rx(-q*.55),M.s(.024,.16,.2)),c);
    sb(x-.004,x+.004,1.8,1.835,z-.22,z+.22,"#5a3a22");so(G.cyl,segM([x,1.835,z],[x,1.93,z],.005),"#999");
@@ -329,10 +343,10 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
    for(let k=0;k<4;k++)sb(3.2,3.5,.38+k*.06,.38+k*.06+.055,w.z-.18,w.z+.18,w.hc)});
   tag(X0+.19,2.45,41.74,Math.PI/2,1.3,.325,secT("JEANS",V.price[1]));solid(X0,3.63,39.99,43.49,2.0);/* mittig zwischen Kasse und Baum */
   // --- Sneaker-Regal (Rückwand) ---
-  const shoe=(x,y,z,c,sole)=>sneakW((g,m,cc)=>so(g,m,cc),C(M.t(x,y,z),M.ry(Math.PI)),c,sole,c==="#101012"?"#f2f2f2":c==="#f4f4f0"?"#c9c9c9":"#8a6a1e");
   for(const y of[.75,1.2,1.65]){sb(5.0,9.6,y-.03,y,44.0,Z1-.16,OAK);for(const x of[5.05,7.3,9.55])sb(x-.02,x+.02,y-.12,y-.03,44.25,Z1-.16,BLK);
    for(const w of[WARE[6],WARE[7]])for(const o of[-.9,-.45,0,.45,.9])for(const s of[-1,1])shoe(w.x+o+s*.055,y,44.17,w.hc,w.cn==="black"?"#0b0b0c":"#f7f7f3")}
   tag(7.3,2.3,Z1-.19,Math.PI,1.95,.35,secT("SNEAKERS",V.price[2],712));solid(4.95,9.65,44.0,Z1,2.0);
+  }
   // --- Spiegel, Pflanzen ---
   so(G.cyl,C(M.t(9.985,1.3,43.75),M.rz(Math.PI/2),M.s(1.3,.03,.62)),"#b08a3e");so(G.cyl,C(M.t(9.968,1.3,43.75),M.rz(Math.PI/2),M.s(1.2,.012,.53)),[.78,.83,.88]);
   const plant=(x,z,s)=>{const ph=.42*s,top=SF+ph;so(G.cyl,C(M.t(x,SF+ph/2,z),M.s(.38*s,ph,.38*s)),"#e6e2da");so(G.cyl,C(M.t(x,top-.02,z),M.s(.34*s,.03,.34*s)),"#3a2a1c");
@@ -346,6 +360,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
    for(const s of[-1,1]){p(C(M.t(s*.33,.58,0),M.s(.06,.06,.58)),"#8a6a45");for(const q of[-1,1])p(C(M.t(s*.27,.18,q*.24),M.s(.04,.36,.04)),"#8a6a45")}}
   so(G.cyl,C(M.t(10.42,SF+.5,38.62),M.s(.36,.03,.36)),OAK);so(G.cyl,C(M.t(10.42,SF+.25,38.62),M.s(.04,.5,.04)),BLK);
   CP([10.2,11.35,37.7,38.85,.95]);
+  if(!V.jobs){
   // --- Mitteltisch mit gefalteter Ware + runder Ständer ---
   {const tx=7.9,tz=40.9;sb(tx-.6,tx+.6,.86,.9,tz-.5,tz+.5,OAK);sb(tx-.5,tx+.5,.38,.42,tz-.4,tz+.4,OAK);for(const x of[tx-.54,tx+.54])for(const z of[tz-.44,tz+.44])sb(x-.025,x+.025,SF,.86,z-.025,z+.025,BLK);
    V.tbl.map((c,i)=>[c,[-.42,-.12,.18,.44][i]]).forEach(([c,o])=>{for(let k=0;k<4;k++)sb(tx+o-.11,tx+o+.11,.9+k*.05,.9+k*.05+.046,tz-.15,tz+.15,c)});
@@ -353,18 +368,27 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
    solid(tx-.6,tx+.6,tz-.5,tz+.5,.95)}
   {const rx=5.6,rz=41.0;so(G.cyl,C(M.t(rx,SF+.45,rz),M.s(.05,.9,.05)),BLK);[[.3,.95,V.stand[0]],[.6,.75,V.stand[1]],[.9,.55,V.stand[2]]].forEach(([y,d,c])=>{so(G.cyl,C(M.t(rx,SF+y,rz),M.s(d,.03,d)),OAK);
    for(let k=0;k<4;k++){const a=k*Math.PI/2+y;for(let j=0;j<2;j++)sb(rx+Math.cos(a)*d*.3-.1,rx+Math.cos(a)*d*.3+.1,SF+y+.015+j*.05,SF+y+.06+j*.05,rz+Math.sin(a)*d*.3-.08,rz+Math.sin(a)*d*.3+.08,c)}});CP([rx-.48,rx+.48,rz-.48,rz+.48,1.1])}
+  }
   // --- Kasse (rechts vorne) ---
   {const x0=4.3,x1=4.9,z0=38.65,z1=39.75;sb(x0,x1,SF,1.0,z0,z1,OAK);sb(x0-.03,x1+.03,1.0,1.04,z0-.03,z1+.03,"#1a1a1a");
    sb(4.62,4.68,1.04,1.12,39.05,39.2,BLK);sb(4.66,4.7,1.12,1.42,38.9,39.35,BLK);so(G.quad,C(M.t(4.655,1.27,39.125),M.ry(-Math.PI/2),M.s(.41,.26,1)),"#9cc1f0",{unlit:1});
    sb(4.4,4.55,1.04,1.07,39.4,39.55,"#2a2a2a");sb(4.65,4.85,1.04,1.32,39.45,39.65,"#c89a62");so(G.quad,C(M.t(4.855,1.2,39.55),M.ry(Math.PI/2),M.s(.17,.045,1)),[.1,.1,.1],{tex:LOGO,tr:1});
    solid(x0-.03,x1+.03,z0-.03,z1+.03,1.05);CP([3.55,4.05,38.9,39.45,2])}
+  const MQX=V.jobs?[]:[8.1,6.6,5.1];if(!V.jobs){
   // --- Schaufenster mit 3 Puppen ---
-  const MQX=[8.1,6.6,5.1];sb(X0+.15,8.95,SF,SF+.15,Z0+.16,38.35,"#f4f3ef");CP([X0,9.0,Z0,38.35,SF+.15]);for(const x of MQX)CP([x-.22,x+.22,37.75,38.2,2]);
+  sb(X0+.15,8.95,SF,SF+.15,Z0+.16,38.35,"#f4f3ef");CP([X0,9.0,Z0,38.35,SF+.15]);for(const x of MQX)CP([x-.22,x+.22,37.75,38.2,2]);
+  }
+  let JT=null,CT=null;if(V.jobs){/* große Kreidetafel (Inhalt wird im Spiel gezeichnet) + Rückstell-Uhr darüber */const bx=7.25,bz=Z1-.165,BW=3.6,BH=1.8;
+   sb(bx-BW/2-.08,bx+BW/2+.08,1.65-BH/2-.08,1.65+BH/2+.08,bz-.03,bz,"#6b4a2b");sb(bx-BW/2,bx+BW/2,1.65-BH/2-.12,1.65-BH/2-.08,bz-.09,bz,"#6b4a2b");
+   const jc=document.createElement("canvas");jc.width=1024;jc.height=512;JT={c:jc,t:tex(jc)};so(G.quad,C(M.t(bx,1.65,bz-.032),M.ry(Math.PI),M.s(BW,BH,1)),[1,1,1],{tex:JT.t,unlit:1});
+   const cc=document.createElement("canvas");cc.width=512;cc.height=128;CT={c:cc,t:tex(cc)};sb(bx-.78,bx+.78,2.7,3.1,bz-.05,bz,"#141414");so(G.quad,C(M.t(bx,2.9,bz-.052),M.ry(Math.PI),M.s(1.5,.375,1)),[1,1,1],{tex:CT.t,unlit:1});
+   so(G.cyl,segM([bx-.6,3.1,bz-.025],[bx-.6,3.19,bz-.025],.01),"#333");so(G.cyl,segM([bx+.6,3.1,bz-.025],[bx+.6,3.19,bz-.025],.01),"#333")}
   CARBOX0.push([X0-.3+DX,X1+.3+DX,Z0-.3,Z1+.3]);
   WARE.forEach(w=>w.x+=DX);
-  return{V,L,WARE,LOGO,SF,MQX:MQX.map(x=>x+DX),CLERK:[3.8+DX,39.15],SGX:SGX+DX,shopIn:(x,z)=>x>X0+DX&&x<X1+DX&&z>Z0&&z<Z1,inside:(x,z)=>x>X0+DX+.15&&x<X1+DX-.15&&z>Z0+.15&&z<Z1-.15,
+  return{V,L,WARE,LOGO,SF,JT,CT,BOARD:V.jobs?{x:7.25+DX,z:Z1-.17}:null,MQX:MQX.map(x=>x+DX),CLERK:[3.8+DX,39.15],SGX:SGX+DX,shopIn:(x,z)=>x>X0+DX&&x<X1+DX&&z>Z0&&z<Z1,inside:(x,z)=>x>X0+DX+.15&&x<X1+DX-.15&&z>Z0+.15&&z<Z1-.15,
    LTS:[[4.6,2.85,39.3,.5],[7.0,2.85,39.3,.5],[9.5,2.85,39.3,.45],[4.6,2.85,42.3,.5],[7.0,2.85,42.3,.55],[9.5,2.85,41.8,.45],[6.6,2.6,38.0,.8],[10.7,2.7,43.7,.2],[7.3,2.6,43.9,.55],[10.9,2.4,38.3,.3]].map(q=>[q[0]+DX,q[1],q[2],q[3]])}};
- const SHOPS=[mkShop(0,SHOPV[0]),mkShop(-9,SHOPV[1])],SHOP=SHOPS[0],shopAt=(x,z)=>SHOPS.find(S=>S.shopIn(x,z));
+ /* Reihenfolge von der Straße: Casino · clothing & co · get rich (mittig gegenüber dem Museum) · deluxe */
+ const SHOPS=[mkShop(1.15,SHOPV[0]),mkShop(-16.05,SHOPV[1]),mkShop(-7.45,SHOPV[2])],SHOP=SHOPS[0],shopAt=(x,z)=>SHOPS.find(S=>S.shopIn(x,z));
  // Lichter (xyz + Stärke): 0…9 innen, 10…15 außen. Kein Licht mehr in der Raummitte.
  const LT=[[X(5.6),2.9,Z(1.65),1.4],[X(10.1),2.8,Z(1.45),1.2],[X(14.55),2.9,Z(1.0),1.3],[X(3.3),2.5,Z(8),1.0],[X(3.3),2.5,Z(11.2),1.0],[X(9.35),1.5,Z(13.55),.8],[X(15.4),2.8,Z(7.6),.7],[X(15.2),3.3,Z(12.3),.9],[0,-50,0,0],[X(.6),2.4,Z(9.6),.9],
   [DC,3.55,33.1,1.6],[28.55,2.75,33.5,.55],[26.15,2.75,33.5,.55],[23.85,2.75,33.5,.55],[21.5,2.75,33.5,.55],[19.05,2.75,33.5,.55]];
@@ -458,7 +482,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   .casUI{position:fixed;left:50%;bottom:calc(var(--sab) + 12px - var(--gb));transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px)}
   .casUI .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   .casUI button:disabled{opacity:.4;filter:grayscale(1);cursor:default}
-  .casUI .st{background:rgba(10,11,14,.82);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.02em;text-align:center;white-space:nowrap}.shopBar .row{flex-wrap:nowrap;align-items:center}.casUI .buyB{background:#fff!important;color:#111!important;font-weight:700}.casUI .st.big{font-size:28px;font-weight:600;padding:9px 24px}
+  .casUI .st{background:rgba(10,11,14,.82);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;letter-spacing:.02em;text-align:center;white-space:nowrap}.shopBar .row,.jobBar .row{flex-wrap:nowrap;align-items:center}.jobBar{gap:6px}.jobV{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}.jvBox{position:relative;width:min(760px,94vw);background:#1d2a24;border:10px solid #6b4a2b;border-radius:6px;padding:18px 26px 22px;color:#f2f2ea;font-family:Inter,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.6)}.jvBox h2{margin:0 0 8px;text-align:center;font:700 36px Inter,sans-serif;letter-spacing:.08em}.jobV canvas.jvClk{position:static!important;inset:auto!important;display:block;margin:0 auto 14px;width:min(320px,70vw)!important;height:auto!important;border-radius:4px;z-index:auto!important;pointer-events:none}.jvX{position:absolute;top:8px;right:10px;background:none;border:0;color:#f2f2ea;font-size:24px;cursor:pointer}.jvRow{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}.jvTxt{flex:1;display:grid;grid-template-columns:1fr auto;row-gap:2px}.jvTxt b{font-weight:600;font-size:17px}.jvTxt span{color:#f2c14e;font-weight:700;text-align:right}.jvTxt i{font-style:normal;font-size:13px;opacity:.65;grid-column:1/3}.jvRow.on i{color:#f2c14e;opacity:1}.jvRow.ok i{color:#9fd49a;opacity:1}.jvBtn{min-width:96px;background:#fff!important;color:#111!important;font-weight:700}.jvBtn:disabled{opacity:.55}.jvBonus{margin-top:12px;text-align:center;color:#f2c14e;font-weight:600}.jobHud{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.55);color:#fff;font:600 15px Inter,sans-serif;padding:7px 16px;border-radius:999px;pointer-events:none;white-space:nowrap}body.casModal .jobHud,body.casModal .jobBar{display:none!important}.casUI .buyB{background:#fff!important;color:#111!important;font-weight:700}.casUI .st.big{font-size:28px;font-weight:600;padding:9px 24px}
   .casUI .chip{width:46px;height:46px;min-height:46px;padding:0;justify-content:center;border-radius:50%;font:700 13px Inter,sans-serif;color:#fff;border:3px dashed rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.35)}
   .casUI .chip.on{outline:3px solid #fff;outline-offset:2px}
   .rlB{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;background:#0f4a2e;padding:6px;border-radius:12px;border:2px solid #c9a14a;width:min(620px,94vw)}
@@ -517,7 +541,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    const v=BJ.vis.find(q=>q.who===0&&q.i===1);if(v){v.from=handPos(BJ.seat,0,1,1);v.who=1;v.i=0;v.t0=now()}BJ.phase="deal";sched(.4,()=>give(0));sched(.85,()=>give(1));sched(1.2,()=>{BJ.phase="player";BJ.cur=0;if(cval(BJ.hands[0])>=21)next()})};
   const dealerTurn=()=>{BJ.phase="dealer";sched(.35,reveal);const allBust=BJ.hands.every(h=>cval(h)>21);
    const step=()=>{if(!allBust&&cval(BJ.dealer)<17){give("d");sched(.6,step)}else sched(.5,settle)};sched(.9,step)};
-  const settle=()=>{let back=0;const dv=cval(BJ.dealer),dn=BJ.dealer.length===2&&dv===21,res=[];
+  const settle=()=>{jobBJRound();let back=0;const dv=cval(BJ.dealer),dn=BJ.dealer.length===2&&dv===21,res=[];
    BJ.hands.forEach((h,i)=>{const pv=cval(h),b=BJ.bets[i],nat=BJ.hands.length===1&&h.length===2&&pv===21;
     if(pv>21)res.push("bust");else if(nat&&!dn){back+=b*2.5;res.push("blackjack!")}else if(dn&&!nat)res.push("dealer blackjack");else if(dv>21||pv>dv){back+=b*2;res.push("win")}else if(pv===dv){back+=b;res.push("push")}else res.push("lose")});
    setBal(bal+back);const net=back-BJ.bets.reduce((a,b)=>a+b,0);BJ.msg=res.join(" · ")+(net>0?" +"+net+" $":net<0?" "+net+" $":"");BJ.phase="done";BJ.doneT=now();
@@ -635,7 +659,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    /* Barkeeper lehnt am Tresen und wischt ab und zu mit rechts */
    const wipe=Math.max(0,Math.sin(t*.21+1))**4;staff(D,BART.x-4.65,BART.z,-Math.PI/2,t,.55+wipe*.18*Math.sin(t*5),.16,.55,3.1);
    /* Empfang schaut auf den Monitor und tippt */
-   const typ=Math.max(0,Math.sin(t*.3+2))**3;staff(D,X(15.25),Z(7.4)+DZ,Math.PI,t,.32+typ*.05*Math.sin(t*13),.18,.32+typ*.05*Math.sin(t*11+1),4.4);shopNpc(D,t)};
+   const typ=Math.max(0,Math.sin(t*.3+2))**3;staff(D,X(15.25),Z(7.4)+DZ,Math.PI,t,.32+typ*.05*Math.sin(t*13),.18,.32+typ*.05*Math.sin(t*11+1),4.4);shopNpc(D,t);jobDraw(D)};
   // ====================== Zeichnen (Karten, Chips, Gläser, Kugel) ======================
   let meHand=null,peerGlass=[];
   const dyn=t=>{const out=[],T=now();
@@ -671,7 +695,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    if(s.tid==="roulette"){const dx=s.look[0]-s.x,dz=s.look[2]-s.z,l=Math.hypot(dx,dz);fronts(peerItems,s.x+dx/l*.52,FY+.88,s.z+dz/l*.52,Math.atan2(dz,dx));
     for(let k=0;k<4;k++){const c=b[18+k]|0;if(c>0){const sp=Math.floor(c/1000),a=c%1000;if(posC(sp)){const p=spotW(sp);chipStack(peerItems,p[0]+.012,p[1],p[2]+.012,a)}}}}};
   // ====================== Ablauf ======================
-  const step=dt=>{shopStep();const T=now();while(BJ.q.length&&BJ.q[0].at<=T)BJ.q.shift().fn();
+  const step=dt=>{shopStep();jobStep();const T=now();while(BJ.q.length&&BJ.q[0].at<=T)BJ.q.shift().fn();
    const{n,u}=rState();if(RL.locked&&RL.lockN!==n&&u<TB){RL.locked=false;if(RL.seat&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}
    if(RL.round!==n){if(RL.round>=0&&RL.paid!==RL.round&&RL.bets.size){/* verpasste Auszahlung (Tab im Hintergrund) */const r=rnd(RL.round);let w=0;for(const[sp,a]of RL.bets)w+=a*wins(sp,r);setBal(bal+w)}RL.bets.clear();RL.msg="";RL.round=n}
    if(u>=TL&&RL.paid!==n){RL.paid=n;const r=rnd(n);if(RL.bets.size){let w=0;for(const[sp,a]of RL.bets)w+=a*wins(sp,r);setBal(bal+w);const net=w-rTotal();RL.msg=w?"you win "+w+" $":"no win"}else RL.msg=""}
@@ -684,7 +708,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   /* Aufstehen während einer laufenden Runde: Einsatz verfällt */
   const note=document.createElement("div");note.className="leaveTxt";note.hidden=true;document.body.append(note);let noteT=0;
   const left=()=>{note.textContent="you left the table early, the dealer takes the bet";note.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>note.hidden=true,3500)};
-  const onStand=s=>{if(BJ.seat===s){if(BJ.phase!=="bet"&&BJ.phase!=="idle"&&BJ.phase!=="done")left();BJ.seat=null;BJ.phase="idle";BJ.vis=[];BJ.q=[];BJ.hands=[];BJ.dealer=[]}
+  const onStand=s=>{if(BJ.seat===s){jobBJLeft();if(BJ.phase!=="bet"&&BJ.phase!=="idle"&&BJ.phase!=="done")left();BJ.seat=null;BJ.phase="idle";BJ.vis=[];BJ.q=[];BJ.hands=[];BJ.dealer=[]}
    if(RL.seat===s){if(RL.bets.size&&RL.paid!==rState().n){RL.bets.clear();left()}RL.seat=null;RL.locked=false}DK.type=0;build("")};
   const rBoard=()=>!!RL.seat&&!RL.locked&&rState().u<TB;
 
@@ -713,7 +737,66 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const MANQ=SHOPS.flatMap(S=>S.MQX.map((x,i)=>[x,S.V.manq[i]]));
   const shopNpc=(D,t)=>{for(const[x,wr]of MANQ){const fg=figure(D,C(M.t(x,SHOP.SF+.15,37.97),M.ry(Math.PI)),[.95,.94,.92],0,0,0,{rc:.05,suit:suitOf(wr,false)});logoOn(D,fg,wr[0],false)}
    SHOPS.forEach((S,k)=>{const tt=t+k*7,sway=Math.sin(tt*.37)*.08+Math.sin(tt*.13)*.05,fg=figure(D,C(M.t(S.CLERK[0],S.SF,S.CLERK[1]+Math.sin(tt*.5)*.02),M.ry(Math.PI/2+sway),M.t(0,1,0),M.rx(Math.sin(tt*.8)*.015),M.t(0,-1,0)),[1.1,1.1,1.1],0,0,tt,{rc:.3+Math.max(0,Math.sin(tt*.3))**3*.05*Math.sin(tt*12),suit:suitOf(S.V.clerk,false)});logoOn(D,fg,S.V.clerk[0],false)})};
-  return{step,dyn,npc,rotor,rBoard,mpFields,peerPose,peer,onSit,onStand,ui:()=>!!mode,shopKey:()=>shopAct(),outfit:ins=>suitOf(WR.wear,ins),logoMe:(D,fg,ins)=>logoOn(D,fg,WR.wear[0],ins),peerOutfit:(b,ins)=>suitOf(decode(b[22]),ins),peerLogo:(D,fg,b,ins)=>logoOn(D,fg,decode(b[22])[0],ins),setHand:f=>{meHand=f?[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]]:null},drinkArmMe:()=>DK.type?drinkArm(now()-DK.t0):0,
+
+  // ====================== flomado. get rich: Jobs (Rückstellung jede volle Stunde) ======================
+  const JOBS=[{k:"lights",name:"fix 10 lights",pay:100,goal:10,lab:"lights fixed"},{k:"albums",name:"look at 6 albums in the museum",pay:1500,goal:6,lab:"albums looked"},{k:"bj",name:"play 10 rounds of blackjack in a row",pay:1000,goal:10,lab:"rounds played"}],BONUS=3000;
+  const JS=SHOPS.find(S=>S.BOARD),HR=()=>Math.floor(Date.now()/3600000),jLeft=()=>3600000-Date.now()%3600000;
+  const JB={hr:HR(),done:[0,0,0],bonus:0,act:-1,n:0,seen:[],dark:[]};
+  try{const j=JSON.parse(localStorage.getItem("flomado_jobs")||"{}");if(j.hr===JB.hr){JB.done=j.done||JB.done;JB.bonus=j.bonus|0;if(j.act>=0&&j.k!=="lights"){JB.act=j.act;JB.n=j.n|0;JB.seen=j.seen||[]}}}catch(e){}
+  const jSave=()=>{try{localStorage.setItem("flomado_jobs",JSON.stringify({hr:JB.hr,done:JB.done,bonus:JB.bonus,act:JB.act,k:JB.act>=0?JOBS[JB.act].k:"",n:JB.n,seen:JB.seen}))}catch(e){}};
+  const mmss=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+  const lampOn=(L,on)=>{for(const i of L.li)LIGHTS0.scale&&LIGHTS0.scale(i,on?1:0)};
+  /* --- Tafel + Uhr im Laden --- */
+  const up=(c,t)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)};
+  const SG7={a:[[0,0],[1,0]],b:[[1,0],[1,1]],c:[[1,1],[1,2]],d:[[0,2],[1,2]],e:[[0,1],[0,2]],f:[[0,0],[0,1]],g:[[0,1],[1,1]]},DG7=["abcdef","bc","abged","abgcd","fgbc","afgcd","afgedc","abc","abcdefg","abcdfg"];
+  const seg7=(x,x0,y0,w,h,d,th)=>{for(const k in SG7){const[[ax,ay],[bx,by]]=SG7[k],on=DG7[d].includes(k);x.strokeStyle=on?"#ff2d1a":"#2c0806";x.shadowColor="#ff2d1a";x.shadowBlur=on?14:0;x.lineWidth=th;x.lineCap="round";
+   const X1=x0+ax*w,Y1=y0+ay*h/2,X2=x0+bx*w,Y2=y0+by*h/2,dx=Math.sign(X2-X1)*th*.9,dy=Math.sign(Y2-Y1)*th*.9;x.beginPath();x.moveTo(X1+dx,Y1+dy);x.lineTo(X2-dx,Y2-dy);x.stroke()}x.shadowBlur=0};
+  const drawClock=(c,t)=>{const x=c.getContext("2d"),w=c.width,h=c.height;x.fillStyle="#0b0504";x.fillRect(0,0,w,h);x.strokeStyle="#3a3a3a";x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);
+   x.fillStyle="#b3261a";x.font="600 20px Inter, sans-serif";x.textAlign="left";x.textBaseline="middle";x.fillText("JOBS RESET IN",22,h/2);const str=mmss(jLeft());let px=232;
+   for(const ch of str){if(ch===":"){x.fillStyle=(Date.now()/1000|0)%2?"#ff2d1a":"#5a1208";x.beginPath();x.arc(px+6,h/2-18,6,0,7);x.arc(px+6,h/2+18,6,0,7);x.fill();px+=26;continue}seg7(x,px,22,42,h-44,+ch,9);px+=66}if(t)up(c,t)};
+  const jRow=i=>{const j=JOBS[i];return JB.done[i]?"done ✓":JB.act===i?j.lab+" "+JB.n+"/"+j.goal:j.lab+" 0/"+j.goal};
+  const drawBoard=()=>{if(!JS||!JS.JT)return;const c=JS.JT.c,x=c.getContext("2d"),w=c.width,h=c.height;x.fillStyle="#1d2a24";x.fillRect(0,0,w,h);const r=R(7);for(let i=0;i<500;i++){x.fillStyle=`rgba(255,255,255,${r()*.04})`;x.fillRect(r()*w,r()*h,r()*40,r()*3)}
+   const ch="rgba(245,245,235,.92)";x.fillStyle=ch;x.textBaseline="middle";x.font="700 70px Inter, Arial, sans-serif";x.textAlign="center";x.fillText("JOBS",w/2,62);x.fillRect(w/2-110,100,220,4);
+   JOBS.forEach((j,i)=>{const y=168+i*92;x.font="500 40px Inter, Arial, sans-serif";x.textAlign="left";x.fillStyle=JB.done[i]?"rgba(245,245,235,.45)":ch;x.fillText("• "+j.name,52,y);
+    x.textAlign="right";x.fillStyle="#f2c14e";x.fillText(j.pay+" $",w-52,y);x.font="400 26px Inter, Arial, sans-serif";x.textAlign="left";x.fillStyle=JB.done[i]?"#9fd49a":JB.act===i?"#f2c14e":"rgba(245,245,235,.55)";x.fillText(jRow(i),88,y+36)});
+   x.fillStyle=JB.bonus?"#9fd49a":"#f2c14e";x.font="600 34px Inter, Arial, sans-serif";x.textAlign="center";x.fillText(JB.bonus?"all 3 jobs done · bonus paid ✓":"finish all 3 jobs: +"+BONUS+" $ bonus",w/2,h-62);
+   x.fillStyle="rgba(245,245,235,.55)";x.font="400 24px Inter, Arial, sans-serif";x.fillText("step up to the board to take a job",w/2,h-22);up(c,JS.JT.t)};
+  /* --- Großansicht der Tafel (wie Kofferraum/Besucherzähler) mit "confirm" je Job --- */
+  const JV=el("div","jobV");JV.style.display="none";JV.innerHTML='<div class="jvBox"><button class="jvX">✕</button><h2>JOBS</h2><canvas class="jvClk" width="512" height="128"></canvas><div class="jvRows"></div><div class="jvBonus"></div></div>';document.body.append(JV);
+  const jvRows=JV.querySelector(".jvRows"),jvBonus=JV.querySelector(".jvBonus"),jvClk=JV.querySelector(".jvClk");JV.querySelector(".jvX").onclick=()=>jvClose();JV.addEventListener("click",e=>{if(e.target===JV)jvClose()});
+  const jvRowEls=JOBS.map((j,i)=>{const r=el("div","jvRow"),a=el("div","jvTxt"),b=btn("confirm",()=>jobTake(i));b.classList.add("jvBtn");a.innerHTML="<b></b><span></span><i></i>";r.append(a,b);jvRows.append(r);return{a,b}});
+  const jvFill=()=>{JOBS.forEach((j,i)=>{const e=jvRowEls[i],[b,s,t]=e.a.children;b.textContent=j.name;s.textContent=j.pay+" $";t.textContent=jRow(i);const done=!!JB.done[i],act=JB.act===i;
+    e.b.textContent=done?"done ✓":act?"active":"confirm";e.b.disabled=done||act;e.a.parentNode.classList.toggle("on",act);e.a.parentNode.classList.toggle("ok",done)});
+   jvBonus.textContent=JB.bonus?"all 3 jobs done · "+BONUS+" $ bonus paid ✓":"finish all 3 jobs within the hour: +"+BONUS+" $ bonus";drawClock(jvClk)};
+  const jvOpen=()=>{show("jobV");JV.style.display="";jvFill()};
+  const jvClose=()=>{JV.style.display="none";if(modal==="jobV")show(null);if(!TOUCH)try{const pl=cv.requestPointerLock();pl&&pl.catch&&pl.catch(()=>{})}catch(e){}};
+  /* --- Hinweis unten (Tafel ansehen / Laterne reparieren) + Zähler oben --- */
+  const NB=el("div","casUI jobBar");NB.style.display="none";const nrow=el("div","row"),nst=el("div","st"),nbtn=btn("view",()=>{if(fixCand)jobFix();else if(nearBoard)jvOpen()});nbtn.classList.add("buyB");nrow.append(nst,nbtn);NB.append(nrow);document.body.append(NB);
+  const JHUD=el("div","jobHud");JHUD.style.display="none";document.body.append(JHUD);
+  const jobEnd=done=>{const i=JB.act,j=JOBS[i];if(j&&j.k==="lights")for(const L of JB.dark)lampOn(L,true);JB.dark=[];
+   if(done&&j){JB.done[i]=1;setBal(bal+j.pay);toast("job done · +"+j.pay+" $",3500);if(!JB.bonus&&JB.done.every(Boolean)){JB.bonus=1;setTimeout(()=>{setBal(bal+BONUS);toast("all 3 jobs done · bonus +"+BONUS+" $",4500)},1600)}}
+   JB.act=-1;JB.n=0;JB.seen=[];jSave();drawBoard();if(JV.style.display==="")jvFill()};
+  const jobTake=i=>{if(JB.done[i]||JB.act===i)return;if(JB.act>=0)jobEnd(false);JB.act=i;JB.n=0;JB.seen=[];
+   if(JOBS[i].k==="lights"){const pool=(typeof STREETL!=="undefined"?STREETL:[]).filter(L=>Math.abs(L.x)<=81);for(let k=pool.length-1;k>0;k--){const r=Math.random()*(k+1)|0;[pool[k],pool[r]]=[pool[r],pool[k]]}JB.dark=pool.slice(0,10);JB.dark.forEach(L=>lampOn(L,false));toast("10 street lights went out – go fix them",3500)}
+   else if(JOBS[i].k==="albums")toast("walk through the museum and look at the albums",3500);else toast("sit down at a blackjack table",3000);jSave();drawBoard();jvFill()};
+  const jobProg=()=>{const j=JOBS[JB.act];if(!j)return;jSave();drawBoard();if(JB.n>=j.goal)jobEnd(true)};
+  let fixCand=null,nearBoard=false,lastSec=-1;
+  const jobFix=()=>{if(!fixCand)return false;lampOn(fixCand,true);JB.dark=JB.dark.filter(L=>L!==fixCand);fixCand=null;JB.n++;jobProg();return true};
+  const jobKey=()=>{if(fixCand)return jobFix();if(nearBoard){jvOpen();return true}return false};
+  const jobStep=()=>{if(HR()!==JB.hr){if(JB.act>=0)jobEnd(false);JB.hr=HR();JB.done=[0,0,0];JB.bonus=0;jSave();drawBoard();toast("new jobs on the board",3000)}
+   const sec=Date.now()/1000|0;if(sec!==lastSec){lastSec=sec;if(JS&&JS.CT)drawClock(JS.CT.c,JS.CT.t);if(JV.style.display==="")drawClock(jvClk);if(lastSec>0&&!JS.JT.drawn){JS.JT.drawn=1;drawBoard()}}
+   if(JV.style.display===""&&modal!=="jobV")JV.style.display="none";
+   const inS=!!JS&&JS.shopIn(P.x,P.z)&&P.y<3;nearBoard=inS&&!CUR()&&!driving&&!modal&&JS.inside(P.x,P.z)&&P.y<1.2&&Math.abs(P.x-JS.BOARD.x)<2.4&&JS.BOARD.z-P.z<3.4;
+   fixCand=null;if(JB.act>=0&&JOBS[JB.act].k==="lights"&&!driving&&!CUR()&&P.y<1.5){let best=1.7;for(const L of JB.dark){const d=Math.hypot(P.x-L.x,P.z-L.z);if(d<best){best=d;fixCand=L}}}
+   const sb=(fixCand||nearBoard)&&!modal;NB.style.display=sb?"":"none";if(sb){const t=fixCand?"broken street light":"jobs board",bt=(fixCand?"fix light":"view")+(TOUCH?"":" (E)");if(nst.textContent!==t)nst.textContent=t;if(nbtn.textContent!==bt)nbtn.textContent=bt}
+   const j=JOBS[JB.act],ht=[inS?"jobs reset in "+mmss(jLeft()):"",j?j.lab+" "+JB.n+"/"+j.goal:""].filter(Boolean).join(" · ");JHUD.style.display=ht&&!modal?"":"none";if(JHUD.textContent!==ht)JHUD.textContent=ht};
+  /* dunkle Abdeckung für kaputte Laternen (Glas + Lichtfleck am Boden) */
+  const jobDraw=D=>{for(const L of JB.dark){D.push({g:G.lg,m:C(M.t(L.x,3.93,L.z),M.ry(L.rot),M.s(.515,.715,.515)),c:[.05,.05,.06]});D.push({g:G.quad,m:C(M.t(L.x,.07,L.z),M.rx(-Math.PI/2),M.s(8,8,1)),c:[.025,.03,.04],tex:blob,tr:1,unlit:1})}};
+  const jobAlbum=i=>{if(JB.act<0||JOBS[JB.act].k!=="albums"||JB.seen.includes(i))return;JB.seen.push(i);JB.n=JB.seen.length;jobProg()};
+  const jobBJRound=()=>{if(JB.act<0||JOBS[JB.act].k!=="bj")return;JB.n++;jobProg()};
+  const jobBJLeft=()=>{if(JB.act<0||JOBS[JB.act].k!=="bj"||!JB.n)return;JB.n=0;jSave();drawBoard();toast("you left the table – rounds back to 0/10",3000)};
+
+  return{step,dyn,npc,rotor,rBoard,mpFields,peerPose,peer,onSit,onStand,ui:()=>!!mode,shopKey:()=>shopAct()||jobKey(),albumSeen:i=>jobAlbum(i),jobDark:()=>JB.dark.map(L=>[L.x,L.z]),outfit:ins=>suitOf(WR.wear,ins),logoMe:(D,fg,ins)=>logoOn(D,fg,WR.wear[0],ins),peerOutfit:(b,ins)=>suitOf(decode(b[22]),ins),peerLogo:(D,fg,b,ins)=>logoOn(D,fg,decode(b[22])[0],ins),setHand:f=>{meHand=f?[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]]:null},drinkArmMe:()=>DK.type?drinkArm(now()-DK.t0):0,
    resetPeers:()=>{peerBJ=null}}})();
  api.game=GAME;api.ui=()=>GAME.ui();api.npc=(D,t)=>GAME.npc(D,t);
  CARBOX.push([XL-.5,XR+.5,33.3,49.1]);
