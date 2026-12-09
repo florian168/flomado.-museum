@@ -740,11 +740,11 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
 
   // ====================== flomado. get rich: Jobs (Rückstellung jede volle Stunde) ======================
   const JOBS=[{k:"lights",name:"fix 10 lights",pay:100,goal:10,lab:"lights fixed"},{k:"albums",name:"look at 6 albums in the museum",pay:1500,goal:6,lab:"albums looked"},{k:"bj",name:"play 10 rounds of blackjack in a row",pay:1000,goal:10,lab:"rounds played"}],BONUS=3000;
-  const JS=SHOPS.find(S=>S.BOARD),HR=()=>Math.floor(Date.now()/3600000),jLeft=()=>3600000-Date.now()%3600000;
-  const JB={hr:HR(),done:[0,0,0],bonus:0,act:-1,n:0,seen:[],dark:[]};
-  try{const j=JSON.parse(localStorage.getItem("flomado_jobs")||"{}");if(j.hr===JB.hr){JB.done=j.done||JB.done;JB.bonus=j.bonus|0;if(j.act>=0&&j.k!=="lights"){JB.act=j.act;JB.n=j.n|0;JB.seen=j.seen||[]}}}catch(e){}
-  const jSave=()=>{try{localStorage.setItem("flomado_jobs",JSON.stringify({hr:JB.hr,done:JB.done,bonus:JB.bonus,act:JB.act,k:JB.act>=0?JOBS[JB.act].k:"",n:JB.n,seen:JB.seen}))}catch(e){}};
-  const mmss=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+  const JS=SHOPS.find(S=>S.BOARD),jLeft=()=>JB.doneAt?Math.max(0,JB.doneAt+3600000-Date.now()):3600000;/* Uhr läuft erst, wenn alle 3 Jobs erledigt sind */
+  const JB={doneAt:0,done:[0,0,0],bonus:0,act:-1,n:0,seen:[],dark:[]};
+  try{const j=JSON.parse(localStorage.getItem("flomado_jobs")||"{}");{JB.doneAt=+j.doneAt||0;JB.done=j.done||JB.done;JB.bonus=j.bonus|0;if(j.act>=0&&j.k!=="lights"){JB.act=j.act;JB.n=j.n|0;JB.seen=j.seen||[]}}}catch(e){}
+  const jSave=()=>{try{localStorage.setItem("flomado_jobs",JSON.stringify({doneAt:JB.doneAt,done:JB.done,bonus:JB.bonus,act:JB.act,k:JB.act>=0?JOBS[JB.act].k:"",n:JB.n,seen:JB.seen}))}catch(e){}};
+  const mmss=ms=>{const s=Math.ceil(ms/1000);return String(Math.min(60,Math.floor(s/60))).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
   const lampOn=(L,on)=>{for(const i of L.li)LIGHTS0.scale&&LIGHTS0.scale(i,on?1:0)};
   /* --- Tafel + Uhr im Laden --- */
   const up=(c,t)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)};
@@ -752,7 +752,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const seg7=(x,x0,y0,w,h,d,th)=>{for(const k in SG7){const[[ax,ay],[bx,by]]=SG7[k],on=DG7[d].includes(k);x.strokeStyle=on?"#ff2d1a":"#2c0806";x.shadowColor="#ff2d1a";x.shadowBlur=on?14:0;x.lineWidth=th;x.lineCap="round";
    const X1=x0+ax*w,Y1=y0+ay*h/2,X2=x0+bx*w,Y2=y0+by*h/2,dx=Math.sign(X2-X1)*th*.9,dy=Math.sign(Y2-Y1)*th*.9;x.beginPath();x.moveTo(X1+dx,Y1+dy);x.lineTo(X2-dx,Y2-dy);x.stroke()}x.shadowBlur=0};
   const drawClock=(c,t)=>{const x=c.getContext("2d"),w=c.width,h=c.height;x.fillStyle="#0b0504";x.fillRect(0,0,w,h);x.strokeStyle="#3a3a3a";x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);
-   x.fillStyle="#b3261a";x.font="600 20px Inter, sans-serif";x.textAlign="left";x.textBaseline="middle";x.fillText("JOBS RESET IN",22,h/2);const str=mmss(jLeft());let px=232;
+   x.fillStyle="#b3261a";x.font="600 20px Inter, sans-serif";x.textAlign="left";x.textBaseline="middle";x.font="700 30px Inter, sans-serif";x.fillText("RESET:",30,h/2);const str=mmss(jLeft());let px=232;
    for(const ch of str){if(ch===":"){x.fillStyle=(Date.now()/1000|0)%2?"#ff2d1a":"#5a1208";x.beginPath();x.arc(px+6,h/2-18,6,0,7);x.arc(px+6,h/2+18,6,0,7);x.fill();px+=26;continue}seg7(x,px,22,42,h-44,+ch,9);px+=66}if(t)up(c,t)};
   const jRow=i=>{const j=JOBS[i];return JB.done[i]?"done ✓":JB.act===i?j.lab+" "+JB.n+"/"+j.goal:j.lab+" 0/"+j.goal};
   const drawBoard=()=>{if(!JS||!JS.JT)return;const c=JS.JT.c,x=c.getContext("2d"),w=c.width,h=c.height;x.fillStyle="#1d2a24";x.fillRect(0,0,w,h);const r=R(7);for(let i=0;i<500;i++){x.fillStyle=`rgba(255,255,255,${r()*.04})`;x.fillRect(r()*w,r()*h,r()*40,r()*3)}
@@ -767,14 +767,14 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   const jvRowEls=JOBS.map((j,i)=>{const r=el("div","jvRow"),a=el("div","jvTxt"),b=btn("confirm",()=>jobTake(i));b.classList.add("jvBtn");a.innerHTML="<b></b><span></span><i></i>";r.append(a,b);jvRows.append(r);return{a,b}});
   const jvFill=()=>{JOBS.forEach((j,i)=>{const e=jvRowEls[i],[b,s,t]=e.a.children;b.textContent=j.name;s.textContent=j.pay+" $";t.textContent=jRow(i);const done=!!JB.done[i],act=JB.act===i;
     e.b.textContent=done?"done ✓":act?"active":"confirm";e.b.disabled=done||act;e.a.parentNode.classList.toggle("on",act);e.a.parentNode.classList.toggle("ok",done)});
-   jvBonus.textContent=JB.bonus?"all 3 jobs done · "+BONUS+" $ bonus paid ✓":"finish all 3 jobs within the hour: +"+BONUS+" $ bonus";drawClock(jvClk)};
+   jvBonus.textContent=JB.bonus?"all 3 jobs done · "+BONUS+" $ bonus paid ✓":"finish all 3 jobs: +"+BONUS+" $ bonus";drawClock(jvClk)};
   const jvOpen=()=>{show("jobV");JV.style.display="";jvFill()};
   const jvClose=()=>{JV.style.display="none";if(modal==="jobV")show(null);if(!TOUCH)try{const pl=cv.requestPointerLock();pl&&pl.catch&&pl.catch(()=>{})}catch(e){}};
   /* --- Hinweis unten (Tafel ansehen / Laterne reparieren) + Zähler oben --- */
   const NB=el("div","casUI jobBar");NB.style.display="none";const nrow=el("div","row"),nst=el("div","st"),nbtn=btn("view",()=>{if(fixCand)jobFix();else if(nearBoard)jvOpen()});nbtn.classList.add("buyB");nrow.append(nst,nbtn);NB.append(nrow);document.body.append(NB);
   const JHUD=el("div","jobHud");JHUD.style.display="none";document.body.append(JHUD);
   const jobEnd=done=>{const i=JB.act,j=JOBS[i];if(j&&j.k==="lights")for(const L of JB.dark)lampOn(L,true);JB.dark=[];
-   if(done&&j){JB.done[i]=1;setBal(bal+j.pay);toast("job done · +"+j.pay+" $",3500);if(!JB.bonus&&JB.done.every(Boolean)){JB.bonus=1;setTimeout(()=>{setBal(bal+BONUS);toast("all 3 jobs done · bonus +"+BONUS+" $",4500)},1600)}}
+   if(done&&j){JB.done[i]=1;setBal(bal+j.pay);toast("job done · +"+j.pay+" $",3500);if(!JB.bonus&&JB.done.every(Boolean)){JB.bonus=1;JB.doneAt=Date.now();setTimeout(()=>{setBal(bal+BONUS);toast("all 3 jobs done · bonus +"+BONUS+" $",4500)},1600)}}
    JB.act=-1;JB.n=0;JB.seen=[];jSave();drawBoard();if(JV.style.display==="")jvFill()};
   const jobTake=i=>{if(JB.done[i]||JB.act===i)return;if(JB.act>=0)jobEnd(false);JB.act=i;JB.n=0;JB.seen=[];
    if(JOBS[i].k==="lights"){const pool=(typeof STREETL!=="undefined"?STREETL:[]).filter(L=>Math.abs(L.x)<=81);for(let k=pool.length-1;k>0;k--){const r=Math.random()*(k+1)|0;[pool[k],pool[r]]=[pool[r],pool[k]]}JB.dark=pool.slice(0,10);JB.dark.forEach(L=>lampOn(L,false));toast("10 street lights went out – go fix them",3500)}
@@ -783,13 +783,13 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   let fixCand=null,nearBoard=false,lastSec=-1;
   const jobFix=()=>{if(!fixCand)return false;lampOn(fixCand,true);JB.dark=JB.dark.filter(L=>L!==fixCand);fixCand=null;JB.n++;jobProg();return true};
   const jobKey=()=>{if(fixCand)return jobFix();if(nearBoard){jvOpen();return true}return false};
-  const jobStep=()=>{if(HR()!==JB.hr){if(JB.act>=0)jobEnd(false);JB.hr=HR();JB.done=[0,0,0];JB.bonus=0;jSave();drawBoard();toast("new jobs on the board",3000)}
+  const jobStep=()=>{if(JB.doneAt&&Date.now()>=JB.doneAt+3600000){JB.doneAt=0;JB.done=[0,0,0];JB.bonus=0;jSave();drawBoard();toast("new jobs on the board",3000)}
    const sec=Date.now()/1000|0;if(sec!==lastSec){lastSec=sec;if(JS&&JS.CT)drawClock(JS.CT.c,JS.CT.t);if(JV.style.display==="")drawClock(jvClk);if(lastSec>0&&!JS.JT.drawn){JS.JT.drawn=1;drawBoard()}}
    if(JV.style.display===""&&modal!=="jobV")JV.style.display="none";
    const inS=!!JS&&JS.shopIn(P.x,P.z)&&P.y<3;nearBoard=inS&&!CUR()&&!driving&&!modal&&JS.inside(P.x,P.z)&&P.y<1.2&&Math.abs(P.x-JS.BOARD.x)<2.4&&JS.BOARD.z-P.z<3.4;
    fixCand=null;if(JB.act>=0&&JOBS[JB.act].k==="lights"&&!driving&&!CUR()&&P.y<1.5){let best=1.7;for(const L of JB.dark){const d=Math.hypot(P.x-L.x,P.z-L.z);if(d<best){best=d;fixCand=L}}}
    const sb=(fixCand||nearBoard)&&!modal;NB.style.display=sb?"":"none";if(sb){const t=fixCand?"broken street light":"jobs board",bt=(fixCand?"fix light":"view")+(TOUCH?"":" (E)");if(nst.textContent!==t)nst.textContent=t;if(nbtn.textContent!==bt)nbtn.textContent=bt}
-   const j=JOBS[JB.act],ht=[inS?"jobs reset in "+mmss(jLeft()):"",j?j.lab+" "+JB.n+"/"+j.goal:""].filter(Boolean).join(" · ");JHUD.style.display=ht&&!modal?"":"none";if(JHUD.textContent!==ht)JHUD.textContent=ht};
+   const j=JOBS[JB.act],ht=[inS?"reset: "+mmss(jLeft()):"",j?j.lab+" "+JB.n+"/"+j.goal:""].filter(Boolean).join(" · ");JHUD.style.display=ht&&!modal?"":"none";if(JHUD.textContent!==ht)JHUD.textContent=ht};
   /* dunkle Abdeckung für kaputte Laternen (Glas + Lichtfleck am Boden) */
   const jobDraw=D=>{for(const L of JB.dark){D.push({g:G.lg,m:C(M.t(L.x,3.93,L.z),M.ry(L.rot),M.s(.515,.715,.515)),c:[.05,.05,.06]});D.push({g:G.quad,m:C(M.t(L.x,.07,L.z),M.rx(-Math.PI/2),M.s(8,8,1)),c:[.025,.03,.04],tex:blob,tr:1,unlit:1})}};
   const jobAlbum=i=>{if(JB.act<0||JOBS[JB.act].k!=="albums"||JB.seen.includes(i))return;JB.seen.push(i);JB.n=JB.seen.length;jobProg()};
