@@ -1596,7 +1596,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    SHOPS.forEach((S,k)=>{const tt=t+k*7,sway=Math.sin(tt*.37)*.08+Math.sin(tt*.13)*.05,fg=figure(D,C(M.t(S.CLERK[0],S.SF,S.CLERK[1]+Math.sin(tt*.5)*.02),M.ry(Math.PI/2+sway),M.t(0,1,0),M.rx(Math.sin(tt*.8)*.015),M.t(0,-1,0)),[1.1,1.1,1.1],0,0,tt,{rc:.3+Math.max(0,Math.sin(tt*.3))**3*.05*Math.sin(tt*12),suit:suitOf(S.V.clerk,false)});logoOn(D,fg,S.V.clerk[0],false)})};
 
   // ====================== flomado. get rich: Jobs (Rückstellung jede volle Stunde) ======================
-  const JOBS=[{k:"lights",name:"fix 10 lights",pay:100,goal:10,lab:"lights fixed"},{k:"albums",name:"look at 6 albums in the museum",pay:1500,goal:6,lab:"albums looked"},{k:"bj",name:"play 10 rounds of blackjack in a row",pay:1000,goal:10,lab:"rounds played"}],BONUS=3000;
+  const JOBS=[{k:"lights",name:"fix 10 lights",pay:1000,goal:10,lab:"lights fixed"},{k:"albums",name:"look at 6 albums in the museum",pay:1500,goal:6,lab:"albums looked"},{k:"bj",name:"play 10 rounds of blackjack in a row",pay:1000,goal:10,lab:"rounds played"}],BONUS=3000;
   const JS=SHOPS.find(S=>S.BOARD),jLeft=()=>JB.doneAt?Math.max(0,JB.doneAt+3600000-Date.now()):3600000;/* Uhr läuft erst, wenn alle 3 Jobs erledigt sind */
   const JB={doneAt:0,done:[0,0,0],bonus:0,act:-1,n:0,seen:[],dark:[]};
   try{const j=JSON.parse(localStorage.getItem("flomado_jobs")||"{}");{JB.doneAt=+j.doneAt||0;JB.done=j.done||JB.done;JB.bonus=j.bonus|0;if(j.act>=0&&j.k!=="lights"){JB.act=j.act;JB.n=j.n|0;JB.seen=j.seen||[]}}}catch(e){}
