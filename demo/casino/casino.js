@@ -756,13 +756,13 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    for(const ch of str){if(ch===":"){x.fillStyle=(Date.now()/1000|0)%2?"#ff2d1a":"#5a1208";x.beginPath();x.arc(px+6,h/2-18,6,0,7);x.arc(px+6,h/2+18,6,0,7);x.fill();px+=26;continue}seg7(x,px,22,42,h-44,+ch,9);px+=66}if(t)up(c,t)};
   const jRow=i=>{const j=JOBS[i];return JB.done[i]?"done ✓":JB.act===i?j.lab+" "+JB.n+"/"+j.goal:j.lab+" 0/"+j.goal};
   const drawBoard=()=>{if(!JS||!JS.JT)return;const c=JS.JT.c,x=c.getContext("2d"),w=c.width,h=c.height;x.fillStyle="#1d2a24";x.fillRect(0,0,w,h);const r=R(7);for(let i=0;i<500;i++){x.fillStyle=`rgba(255,255,255,${r()*.04})`;x.fillRect(r()*w,r()*h,r()*40,r()*3)}
-   const ch="rgba(245,245,235,.92)";x.fillStyle=ch;x.textBaseline="middle";x.font="700 70px Inter, Arial, sans-serif";x.textAlign="center";x.fillText("JOBS",w/2,62);x.fillRect(w/2-110,100,220,4);
+   const ch="rgba(245,245,235,.92)";x.fillStyle=ch;x.textBaseline="middle";x.font="700 70px Inter, Arial, sans-serif";x.textAlign="center";x.fillText("JOB OFFERS",w/2,62);x.fillRect(w/2-230,100,460,4);
    JOBS.forEach((j,i)=>{const y=168+i*92;x.font="500 40px Inter, Arial, sans-serif";x.textAlign="left";x.fillStyle=JB.done[i]?"rgba(245,245,235,.45)":ch;x.fillText("• "+j.name,52,y);
     x.textAlign="right";x.fillStyle="#f2c14e";x.fillText(j.pay+" $",w-52,y);x.font="400 26px Inter, Arial, sans-serif";x.textAlign="left";x.fillStyle=JB.done[i]?"#9fd49a":JB.act===i?"#f2c14e":"rgba(245,245,235,.55)";x.fillText(jRow(i),88,y+36)});
    x.fillStyle=JB.bonus?"#9fd49a":"#f2c14e";x.font="600 34px Inter, Arial, sans-serif";x.textAlign="center";x.fillText(JB.bonus?"all 3 jobs done · bonus paid ✓":"finish all 3 jobs: +"+BONUS+" $ bonus",w/2,h-62);
    x.fillStyle="rgba(245,245,235,.55)";x.font="400 24px Inter, Arial, sans-serif";x.fillText("step up to the board to take a job",w/2,h-22);up(c,JS.JT.t)};
   /* --- Großansicht der Tafel (wie Kofferraum/Besucherzähler) mit "confirm" je Job --- */
-  const JV=el("div","jobV");JV.style.display="none";JV.innerHTML='<div class="jvBox"><button class="jvX">✕</button><h2>JOBS</h2><canvas class="jvClk" width="512" height="128"></canvas><div class="jvRows"></div><div class="jvBonus"></div></div>';document.body.append(JV);
+  const JV=el("div","jobV");JV.style.display="none";JV.innerHTML='<div class="jvBox"><button class="jvX">✕</button><h2>JOB OFFERS</h2><canvas class="jvClk" width="512" height="128"></canvas><div class="jvRows"></div><div class="jvBonus"></div></div>';document.body.append(JV);
   const jvRows=JV.querySelector(".jvRows"),jvBonus=JV.querySelector(".jvBonus"),jvClk=JV.querySelector(".jvClk");JV.querySelector(".jvX").onclick=()=>jvClose();JV.addEventListener("click",e=>{if(e.target===JV)jvClose()});
   const jvRowEls=JOBS.map((j,i)=>{const r=el("div","jvRow"),a=el("div","jvTxt"),b=btn("confirm",()=>jobTake(i));b.classList.add("jvBtn");a.innerHTML="<b></b><span></span><i></i>";r.append(a,b);jvRows.append(r);return{a,b}});
   const jvFill=()=>{JOBS.forEach((j,i)=>{const e=jvRowEls[i],[b,s,t]=e.a.children;b.textContent=j.name;s.textContent=j.pay+" $";t.textContent=jRow(i);const done=!!JB.done[i],act=JB.act===i;
