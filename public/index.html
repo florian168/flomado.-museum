@@ -1057,7 +1057,7 @@ $("startBtns").addEventListener("click",e=>{if(!window.__homeOpen)return;const b
 $("enter").onclick=()=>{document.body.classList.remove("pre");startMusic();started=true;show(null);cv.focus();try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 cv.addEventListener("click",()=>{if(!modal&&!document.pointerLockElement&&!(window.__cas&&window.__cas.ui())){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}});
 document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===cv});
-const keys=new Set();let cy=Math.PI,cp=.1,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(pointer:coarse)").matches;
+const keys=new Set();let cy=1.22,cp=.1,near=-1,jx=0,jy=0;const TOUCH=matchMedia("(pointer:coarse)").matches;
 addEventListener("keydown",e=>{if(INTRO.on){if(e.key===" ")e.preventDefault();return}const k=e.key.toLowerCase();
  if(k==="escape"&&modal&&modal!=="intro"){close();return}
  if(k==="z"&&started){if(!modal)show("listV");return}/* Z nur öffnen, schließen mit E */
@@ -2827,7 +2827,7 @@ const OBJ={
   const r=R(11);for(let k=0;k<12;k++){const f=k/12*Math.PI*2+t*.4,rad=.3+r()*.18;o(G.box,[Math.cos(f)*rad,.08+r()*.5+Math.sin(t+k)*.03,Math.sin(f)*rad],[.05+r()*.08,.05+r()*.09,.015],["#ff4400","#111","#f5f5f5"][k%3],C(M.ry(t+k),M.rx(t*.7+k)))}}};
 
 // Figur & Steuerung
-const P={x:20,z:24.5,y:0,yaw:0,ph:0};let camD=7;
+const P={x:24,z:29.6,y:0,yaw:-1.92,ph:0};let camD=7;
 const gh=(x,z)=>{const a=Math.abs(x);if(a<=19&&z<=3&&z>=-43)return FL;if(a<=19.75&&z<=3.75&&z>=-43.75)return .6;if(a<=20.5&&z<=4.5&&z>=-44.5)return .3;return 0};
 const inCella=(x,z)=>Math.abs(x)<15.5&&z<-.5&&z>-39.5;
 function collide(){const r=.4;for(const cb of COL){const[x0,x1,z0,z1]=cb;if(P.y>(cb.length>4?cb[4]:2.2)-.42)continue;/* Stufen bis 0,4 m begehbar */const cx=Math.max(x0,Math.min(P.x,x1)),cz=Math.max(z0,Math.min(P.z,z1)),dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz);
@@ -3031,7 +3031,7 @@ function medDrawAt(D,el,PX,PY,PZ){const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),a=sm((el
 const MP={ws:null,id:null,peers:new Map(),fails:0,last:"",lastT:0,tried:false};
 function mpUrl(){try{const q=new URLSearchParams(location.search).get("mp");if(q)return q}catch(e){}
  return /(^|\.)pages\.dev$/.test(location.hostname)?(location.protocol==="https:"?"wss://":"ws://")+location.host+"/mp":null}
-window.__respawn=()=>{try{if(driving)carAct()}catch(e){}P.x=20;P.z=24.5;P.y=0;P.yaw=0;P.moving=false;cy=Math.PI;cp=.04;vy=0;if(MED.on){MED.on=false;MED.k=0}};
+window.__respawn=()=>{try{if(driving)carAct()}catch(e){}P.x=24;P.z=29.6;P.y=0;P.yaw=-1.92;P.moving=false;cy=1.22;cp=.04;vy=0;if(MED.on){MED.on=false;MED.k=0}};
 window.__mpSet=off=>{window.__mpOff=off;if(off){const w=MP.ws;MP.ws=null;MP.id=null;MP.peers.clear();if(w)try{w.close()}catch(_){}}else{MP.fails=0;MP.tried=true;mpConnect()}};
 function mpConnect(){const u=mpUrl();if(!u||MP.ws)return;let ws,ok=false;try{ws=new WebSocket(u)}catch(e){return}MP.ws=ws;
  ws.onmessage=e=>{const d=String(e.data),c=d[0];
