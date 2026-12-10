@@ -1344,7 +1344,7 @@ const SEDAN=(()=>{const car=CarGen.build({lite:1}),MAT=car.materials,body=[],wh=
  const split=(p,idx)=>{const P=p.positions,N=p.normals,res=[];let map=new Map(),PP=[],NN=[],II=[];
   const flush=()=>{if(II.length)res.push(mk(PP,NN,new Array(PP.length/3*2).fill(0),II));map=new Map();PP=[];NN=[];II=[]};
   for(let i=0;i<idx.length;i+=3){if(PP.length/3>64990)flush();for(let k=0;k<3;k++){const v=idx[i+k];let j=map.get(v);if(j===undefined){j=PP.length/3;map.set(v,j);PP.push(P[3*v],P[3*v+1],P[3*v+2]);NN.push(N[3*v],N[3*v+1],N[3*v+2])}II.push(j)}}flush();return res};
- for(const p of car.parts)for(const g of p.groups){const m=MAT[g.material],st=STY[m.name]||{},base={hx:m.color,c:hex(m.color),sh:st.sh??.35,tr:st.tr,a:st.a,body:st.body,lt:st.lt};
+ for(const p of car.parts)for(const g of p.groups){const m=MAT[g.material],st=STY[m.name]||{},mc=m.name==="paint"?"#a9aeb4":m.color,base={hx:mc,c:hex(mc),sh:st.sh??.35,tr:st.tr,a:st.a,body:st.body,lt:st.lt};
   let sets=[[g.indices,base]];
   if(m.name==="amber"){const L=[],R=[],P=p.positions;for(let i=0;i<g.indices.length;i+=3){const x=P[3*g.indices[i]]+P[3*g.indices[i+1]]+P[3*g.indices[i+2]];(x>0?L:R).push(g.indices[i],g.indices[i+1],g.indices[i+2])}sets=[[L,{...base,lt:"ambL"}],[R,{...base,lt:"ambR"}]]}
   for(const[ix,o]of sets)for(const gm of split(p,ix)){const t=p.translation;
@@ -1353,16 +1353,38 @@ const SEDAN=(()=>{const car=CarGen.build({lite:1}),MAT=car.materials,body=[],wh=
 const DWH=SEDAN.wh,DCAR=SEDAN.body,DSW=SEDAN.sw;
 /* Lichter, Blinker, Bremse, Rückfahrlicht, Kamera, Gang – Zustand des gefahrenen Autos */
 const SED={lights:0,ind:0,brk:0,rev:0,cam:0,t0:performance.now(),blink:()=>Math.floor((performance.now()-SED.t0)/360)%2===0,
- look(q){const on=SED.blink();if(q.lt==="lamp"&&SED.lights)return{c:q.lt==="lamp"&&q.sh>=1?[1,.95,.82]:[1,.98,.9],unlit:1};
-  if(q.lt==="tail"&&(SED.brk||SED.lights))return{c:SED.brk?[1,.1,.06]:[.75,.06,.04],unlit:1};
-  if((q.lt==="ambL"&&(SED.ind===1||SED.ind===3)&&on)||(q.lt==="ambR"&&(SED.ind===2||SED.ind===3)&&on))return{c:[1,.62,.12],unlit:1};
-  if(q.lt==="rev"&&SED.rev)return{c:[1,1,1],unlit:1};return null}};window.SED=SED;window.__sedan=SEDAN;window.__dbg=()=>({driving,car:CAR});
+ look(q,S=SED){const on=SED.blink();if(q.lt==="lamp"&&S.lights)return{c:q.lt==="lamp"&&q.sh>=1?[1,.95,.82]:[1,.98,.9],unlit:1};
+  if(q.lt==="tail"&&(S.brk||S.lights))return{c:S.brk?[1,.1,.06]:[.75,.06,.04],unlit:1};
+  if((q.lt==="ambL"&&(S.ind===1||S.ind===3)&&on)||(q.lt==="ambR"&&(S.ind===2||S.ind===3)&&on))return{c:[1,.62,.12],unlit:1};
+  if(q.lt==="rev"&&S.rev)return{c:[1,1,1],unlit:1};return null}};window.SED=SED;window.__sedan=SEDAN;window.__dbg=()=>({driving,car:CAR});
 const BEAMG=[[14,2.3],[22,3.2]].map(([L,W])=>mk([-.45,.04,2.45,.45,.04,2.45,W,.04,L,-W,.04,L],[0,1,0,0,1,0,0,1,0,0,1,0],[0,0,0,0,0,0,0,0],[0,1,2,0,2,3,0,2,1,0,3,2]));
-const sedGlow=(D,CW,CB)=>{const q=(x,y,z,w,h,c,back)=>D.push({g:G.quad,m:C(CW,M.t(x,y,z),back?M.ry(Math.PI):M.I(),M.s(w,h,1)),c,unlit:1});const on=SED.blink();
- if(SED.lights){for(const sx of[-1,1])for(const lx of[.575,.355])q(sx*lx,.625,2.392,.19,.14,[1,.97,.88]);}
- if(SED.brk||SED.lights)for(const sx of[-1,1])q(sx*.64,.725,-2.358,.2,.25,SED.brk?[1,.08,.05]:[.6,.04,.03],1);
- for(const sx of[-1,1]){const lf=sx>0;if(((lf&&(SED.ind===1||SED.ind===3))||(!lf&&(SED.ind===2||SED.ind===3)))&&on){q(sx*.57,.467,2.437,.15,.03,[1,.62,.12]);q(sx*.555,.725,-2.36,.1,.25,[1,.62,.12],1)}
-  if(SED.rev)q(sx*.45,.725,-2.36,.1,.25,[1,1,1],1)}};
+const sedGlow=(D,CW,CB,S=SED)=>{const q=(x,y,z,w,h,c,back)=>D.push({g:G.quad,m:C(CW,M.t(x,y,z),back?M.ry(Math.PI):M.I(),M.s(w,h,1)),c,unlit:1});const on=SED.blink();
+ if(S.lights){for(const sx of[-1,1])for(const lx of[.575,.355])q(sx*lx,.625,2.392,.19,.14,[1,.97,.88]);}
+ if(S.brk||S.lights)for(const sx of[-1,1])q(sx*.64,.725,-2.358,.2,.25,S.brk?[1,.08,.05]:[.6,.04,.03],1);
+ for(const sx of[-1,1]){const lf=sx>0;if(((lf&&(S.ind===1||S.ind===3))||(!lf&&(S.ind===2||S.ind===3)))&&on){q(sx*.57,.467,2.437,.15,.03,[1,.62,.12]);q(sx*.555,.725,-2.36,.1,.25,[1,.62,.12],1)}
+  if(S.rev)q(sx*.45,.725,-2.36,.1,.25,[1,1,1],1)}};
+/* ===== Mehrspieler-Autos: jeder sieht die Autos der anderen (Farbe, Teile, Licht), Parkplatz-Vergabe, Kollision ===== */
+const MPC={off:-1,connT:0,placed:false,stalls:[[19,33.45,0],[22.2,33.45,0],[25.4,33.45,0],[28.6,33.45,0],[31.8,33.45,0],[19,29.2,Math.PI/2],[24.8,29.2,Math.PI/2],[30.6,29.2,Math.PI/2],[13.2,29.2,Math.PI/2],[36.4,29.2,Math.PI/2]]};
+const carFields=()=>{const m=CASINO.car.mp(),f=(driving?SED.lights:0)|((driving?SED.ind:0)<<2)|((driving?SED.brk:0)<<4)|((driving?SED.rev:0)<<5)|(driving?64:0);return[Math.round(CAR.x*10)/10,Math.round(CAR.z*10)/10,Math.round((((CAR.h%(2*Math.PI))+2*Math.PI)%(2*Math.PI))*100)/100,Math.round(CAR.st*100)/100,(m[0]+1)+16*m[1]+128*f]};
+const peerCar=p=>{if(MPC.off<0)MPC.off=11+CASINO.game.mpFields().length;const b=p.b,o=MPC.off;if(b.length<o+5)return p.car||null;const now=performance.now();
+ if(!p.car){p.car={x:b[o],z:b[o+1],h:b[o+2],st:b[o+3],spin:0,roll:0};p.cl=now}const c=p.car,k=1-Math.exp(-Math.min(.1,(now-p.cl)/1000)*10);p.cl=now;
+ if(Math.hypot(b[o]-c.x,b[o+1]-c.z)>15){c.x=b[o];c.z=b[o+1];c.h=b[o+2]}c.x+=(b[o]-c.x)*k;c.z+=(b[o+1]-c.z)*k;let dh=b[o+2]-c.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));c.h+=dh*k;c.st+=(b[o+3]-c.st)*k;const px=c.px??c.x,pz=c.pz??c.z,mv=(c.x-px)*Math.sin(c.h)+(c.z-pz)*Math.cos(c.h);c.spin+=mv/.31;c.px=c.x;c.pz=c.z;
+ const cd=b[o+4]|0;c.col=(cd&15)-1;c.mods=(cd>>4)&7;c.fl=cd>>7;return c};
+function peerCarsDraw(D,t){const list=[];for(const p of MP.peers.values()){const c=peerCar(p);if(!c)continue;list.push(c);
+  const CB=C(M.t(c.x,0,c.z),M.ry(c.h)),CW=C(CB,M.t(0,.35,0),M.rz(c.roll),M.t(0,-.35,0)),bc=CASINO.car.colHex(c.col),fl=c.fl|0,S={lights:fl&3,ind:(fl>>2)&3,brk:(fl>>4)&1,rev:(fl>>5)&1};
+  for(const q of DCAR){const L=fl&64?SED.look(q,S):null;D.push({...q,c:L?L.c:bc&&q.body?bc:q.c,unlit:L?1:q.unlit,m:M.mul(CW,q.m0),nm:null})}
+  for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?c.st:0),M.rx(c.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
+  for(const q of DSW)D.push({...q,m:C(CW,M.t(...q.t),rotAxis(q.axis,c.st*4.5)),nm:null});
+  CASINO.car.peerDraw(D,CW,c.col,c.mods|0);if(fl&64)sedGlow(D,CW,CB,S);
+  D.push({g:G.quad,m:C(M.t(c.x,.02,c.z),M.ry(c.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}
+ MPC.list=list;
+ const now=performance.now();if(!MPC.placed&&MP.id&&MPC.connT&&now-MPC.connT>2500){MPC.placed=true;const busy=(x,z)=>list.some(c=>Math.hypot(c.x-x,c.z-z)<2.6);
+  if(!driving&&busy(CAR.x,CAR.z)){const st=MPC.stalls.find(([x,z])=>!busy(x,z));if(st){CAR.x=st[0];CAR.z=st[1];CAR.h=st[2];CAR.vx=CAR.vz=0}}}
+ if(list.length&&!driving){const y=2.25+Math.sin(t*3)*.08;D.push({g:G.cone,m:C(M.t(CAR.x,y,CAR.z),M.ry(t*1.6),M.rx(Math.PI),M.s(.34,.42,.34)),c:[.24,.86,.35],unlit:1})}}
+function peerCarCol(){if(!MPC.list||!driving)return;const ax=[Math.sin(CAR.h),Math.cos(CAR.h)];
+ for(const c of MPC.list){if(Math.hypot(c.x-CAR.x,c.z-CAR.z)>7)continue;const bx=[Math.sin(c.h),Math.cos(c.h)];
+  for(const a of[-1.6,0,1.6])for(const bb of[-1.6,0,1.6]){const px=CAR.x+ax[0]*a,pz=CAR.z+ax[1]*a,qx=c.x+bx[0]*bb,qz=c.z+bx[1]*bb,dx=px-qx,dz=pz-qz,d=Math.hypot(dx,dz),R=1.85;
+   if(d<R&&d>1e-4){const nx=dx/d,nz=dz/d,pen=R-d;CAR.x+=nx*pen*.6;CAR.z+=nz*pen*.6;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.1*vn*nx;CAR.vz-=1.1*vn*nz;CAR.vx*=.92;CAR.vz*=.92}}}}}
 const BEAMT=(()=>{const c=document.createElement("canvas");c.width=128;c.height=256;const x=c.getContext("2d"),g=x.createRadialGradient(64,256,8,64,256,250);g.addColorStop(0,"rgba(255,240,210,.9)");g.addColorStop(1,"rgba(255,240,210,0)");x.fillStyle=g;x.beginPath();x.moveTo(52,256);x.lineTo(0,0);x.lineTo(128,0);x.lineTo(76,256);x.closePath();x.fill();return tex(c)})();
 /* Lackfarbe aus Richards Shop */
 const CAR={x:19,z:33.45,h:0,vx:0,vz:0,yr:0,roll:0,rv:0,spin:0,st:0};const CAR2={...CAR,x:1e5,z:1e5};/* zweites Auto stillgelegt (weit weg, nicht gezeichnet) *//* zweites Auto: Zustände werden beim Einsteigen getauscht */const carSwap=()=>{for(const k in CAR){const t=CAR[k];CAR[k]=CAR2[k];CAR2[k]=t}};
@@ -1391,6 +1413,7 @@ function driveStep(dt,thr,steer){const f=[Math.sin(CAR.h),Math.cos(CAR.h)],r=[-M
  for(const[px,pz,pr]of POSTS){const dx=px-CAR.x,dz=pz-CAR.z;if(dx*dx+dz*dz>25)continue;const sf=Math.sin(CAR.h),cf=Math.cos(CAR.h),fw=dx*sf+dz*cf,lt=-dx*cf+dz*sf,ef=2.6+pr-Math.abs(fw),el=1.05+pr-Math.abs(lt);
   if(ef>0&&el>0){let nx,nz,pen;if(el<ef){const q=Math.sign(lt)||1;nx=cf*q;nz=-sf*q;pen=el}else{const q=Math.sign(fw)||1;nx=-sf*q;nz=-cf*q;pen=ef}CAR.x+=nx*pen;CAR.z+=nz*pen;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.5*vn*nx;CAR.vz-=1.5*vn*nz}}}
  {const sa=Math.sin(CAR.h),ca=Math.cos(CAR.h),sb=Math.sin(CAR2.h),cb=Math.cos(CAR2.h);for(const a of[-1.7,0,1.7])for(const c of[-1.7,0,1.7]){const dx=CAR.x+sa*a-(CAR2.x+sb*c),dz=CAR.z+ca*a-(CAR2.z+cb*c),d=Math.hypot(dx,dz);if(d<1.9&&d>1e-4){const nx=dx/d,nz=dz/d;CAR.x+=nx*(1.9-d);CAR.z+=nz*(1.9-d);const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.3*vn*nx;CAR.vz-=1.3*vn*nz}}}}/* parkendes zweites Auto */
+ peerCarCol();
  for(const[x0,x1,z0,z1]of CARBOX){const cx=Math.max(x0,Math.min(CAR.x,x1)),cz=Math.max(z0,Math.min(CAR.z,z1)),dx=CAR.x-cx,dz=CAR.z-cz,d=Math.hypot(dx,dz);if(d<2.3){let nx=0,nz=-1;if(d>1e-4){nx=dx/d;nz=dz/d}CAR.x=cx+nx*2.3;CAR.z=cz+nz*2.3;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.35*vn*nx;CAR.vz-=1.35*vn*nz}}}}
 // Lichtkegel von oben auf den Milchglas-Block
 G.beam=cylT(.5,.12,28,false);G.upb=cylT(.16,1,20,false);
@@ -2733,7 +2756,8 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    [-.84,.84].forEach((lx,i)=>{const lz=-1.34,x=CAR.x+chh*lx+sh*lz,z=CAR.z-sh*lx+chh*lz,y=floorAt(x,z,.5)+.035,p=[x,y,z],q=SK.last[i];
     if(!q){SK.last[i]=p;return}if(Math.hypot(x-q[0],z-q[2])<.3)return;if(Math.hypot(x-q[0],z-q[2])<3)c.segs.push([q,p]);SK.last[i]=p;c.dirty=true})};
   const skidDraw=D=>{const t=now();for(const c of SK.ch){if(!c.g)continue;const age=t-c.t0,a=age<SK_FULL?1:Math.max(0,1-(age-SK_FULL)/SK_FADE);if(a<=0)continue;D.push({g:c.g,m:M.I(),nm:new Float32Array([1,0,0,0,1,0,0,0,1]),c:[.015,.015,.017],unlit:1,tr:1,a:.62*a})}};
-  const CARX={skidDraw,cap:()=>boosting()?200:100+(cHas("chip")?50:0),boost:boosting,drift:drifting,col:()=>CS.col>=0?hex(CCOL[CS.col][1]):null,
+  const CARX={skidDraw,cap:()=>boosting()?200:100+(cHas("chip")?50:0),boost:boosting,drift:drifting,col:()=>CS.col>=0?hex(CCOL[CS.col][1]):null,mp:()=>[CS.col,(cOn("spoiler")?1:0)|(cOn("panels")?2:0)|(cOn("exhaust")?4:0)],colHex:i=>i>=0&&CCOL[i]?hex(CCOL[i][1]):null,
+   peerDraw:(D,CW,ci,mk)=>carModGeo((g,m,c)=>D.push({g,m:M.mul(CW,m),c,in:0,sh:.55}),{spoiler:mk&1,panels:mk&2,exhaust:mk&4},ci>=0&&CCOL[ci]?hex(CCOL[ci][1]):hex("#a9aeb4")),
    draw:(D,CW)=>{const bc=CS.col>=0?hex(CCOL[CS.col][1]):hex("#a9aeb4");carModGeo((g,m,c)=>D.push({g,m:M.mul(CW,m),c,in:0,sh:.55}),{spoiler:cOn("spoiler"),panels:cOn("panels"),exhaust:cOn("exhaust")},bc)}};
   return{canLeave:()=>{{const k=slotIdx(CUR());if(k>=0&&SLM[k].auto){toast("wait until the auto spins end",1800);return false}}const M=slMy>=0?SLM[slMy]:null,sp=M&&mSpin(M);if(M&&sp&&sp.mine&&slotIdx(CUR())===slMy){toast(SLT[M.k]==="rk"?"wait until the pointer stops":"wait until the reels stop",1800);return false}if(M&&M.rk.st==="dec"&&M.rk.mine&&slotIdx(CUR())===slMy)rkTake()/* Aufstehen nimmt den Gewinn mit */;return true},jpMsg,pushArmMe:()=>slMy>=0&&CUR()&&slotIdx(CUR())===slMy?pushK(now()-SLPUSH):0,car:CARX,step,dyn,npc,rotor,rBoard,mpFields,peerPose,peer,onSit,onStand,ui:()=>!!mode,uiMouse:()=>!!mode&&mode!=="slot",/* am Automaten: Klick fängt die Maus wieder ein */shopKey:()=>shopAct()||carAct()||jobKey(),albumSeen:i=>jobAlbum(i),jobDark:()=>JB.dark.map(L=>[L.x,L.z]),outfit:ins=>suitOf(WR.wear,ins),logoMe:(D,fg,ins)=>logoOn(D,fg,WR.wear[0],ins),peerOutfit:(b,ins)=>suitOf(decode(b[22]),ins),peerLogo:(D,fg,b,ins)=>logoOn(D,fg,decode(b[22])[0],ins),setHand:f=>{meHand=f?[f[12]-.36*f[4],f[13]-.36*f[5],f[14]-.36*f[6]]:null},drinkArmMe:()=>DK.type?drinkArm(now()-DK.t0):0,
    resetPeers:()=>{peerBJ=null}}})();
@@ -3006,7 +3030,7 @@ window.__respawn=()=>{try{if(driving)carAct()}catch(e){}P.x=0;P.z=26.8;P.y=0;P.y
 window.__mpSet=off=>{window.__mpOff=off;if(off){const w=MP.ws;MP.ws=null;MP.id=null;MP.peers.clear();if(w)try{w.close()}catch(_){}}else{MP.fails=0;MP.tried=true;mpConnect()}};
 function mpConnect(){const u=mpUrl();if(!u||MP.ws)return;let ws,ok=false;try{ws=new WebSocket(u)}catch(e){return}MP.ws=ws;
  ws.onmessage=e=>{const d=String(e.data),c=d[0];
-  if(c==="W"){ok=true;MP.fails=0;MP.id=d.split("|")[1];MP.last="";return}
+  if(c==="W"){ok=true;MP.fails=0;MP.id=d.split("|")[1];MP.last="";MPC.connT=performance.now();MPC.placed=false;return}
   if(c==="L"){MP.peers.delete(d.slice(2));return}if(c==="J"){try{CASINO.game.jpMsg(d)}catch(_){}return}
   if(c==="S"){const i=d.indexOf("|",2),id=d.slice(2,i),a=d.slice(i+1).split(",").map(Number);if(a.length<11||!a.every(Number.isFinite))return;
    const now=performance.now();let p=MP.peers.get(id);if(!p){p={b:a,tb:now};MP.peers.set(id,p)}else{p.b=a;p.tb=now}p.seen=now}};
@@ -3019,10 +3043,10 @@ function mpSend(now){const ws=MP.ws;if(!ws||ws.readyState!==1||!MP.id)return;if(
  /* noch nicht raus? dann nichts nachschieben – später nur die neueste Position */
  if(ws.bufferedAmount>0){if(!MP.stuck)MP.stuck=now;else if(now-MP.stuck>5000){MP.stuck=0;try{ws.close()}catch(_){}}return}MP.stuck=0;
  const fl=(JET?1:0)|(thrust?2:0)|(CAP.st===2?4:0)|(driving?8:0)|(inCella(P.x,P.z)&&P.y<H?16:0)|(HAT.on?32:0),me=MED.on?(now-MED.t0)/1000:-1;
- const a=[P.x,P.y,P.z,P.yaw,P.moving?1:0,P.ph%(Math.PI*2),FP,MED.k,fl,me,REACH].concat(CASINO.game.mpFields()).map(v=>Math.round(v*100)/100).join(",");
+ const a0=[P.x,P.y,P.z,P.yaw,P.moving?1:0,P.ph%(Math.PI*2),FP,MED.k,fl,me,REACH].concat(CASINO.game.mpFields()),R2=x=>x.map(v=>Math.round(v*100)/100).join(","),a1=R2(a0.concat(carFields())),a=a1.length<=198?a1:R2(a0);
  if(a===MP.last&&now-MP.lastT<2000)return;MP.last=a;MP.lastT=now;try{ws.send(a)}catch(_){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){MP.last="";MP.sT=0;mpSend(performance.now())}});
-function mpDraw(D,t){const now=performance.now();mpSend(now);
+function mpDraw(D,t){const now=performance.now();mpSend(now);peerCarsDraw(D,t);
  for(const p of MP.peers.values()){const b=p.b;if(!p.r)p.r=b.slice();const r=p.r,k=1-Math.exp(-Math.min(.1,(now-(p.lt||now))/1000)*12);p.lt=now;
   for(const i of[0,1,2,6,7,10])r[i]+=(b[i]-r[i])*k;
   let dy=b[3]-r[3];dy=Math.atan2(Math.sin(dy),Math.cos(dy));r[3]+=dy*k;
