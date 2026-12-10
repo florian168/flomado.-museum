@@ -3189,11 +3189,11 @@ body.drv.sedT #eBtn,body.drv.sedT #prompt{display:none!important}body.sedPC .car
 body.drv.sedT #sedTop{display:flex}
 #sedTop button{min-width:46px;min-height:42px;padding:0 11px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:#111;font:700 13px Inter,system-ui,sans-serif;touch-action:manipulation}
 #sedTop button.on{background:#ff6a1a;color:#fff}#sedTop .ex{background:#111;color:#fff}
-#sedKeys{position:fixed;left:calc(var(--sal) + 16px);bottom:calc(var(--sab) + 14px);display:none;z-index:5;background:rgba(0,0,0,.5);color:#ddd;font:500 12px/1.5 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:10px;max-width:340px}
+#sedKeys{position:fixed;left:calc(var(--sal) + 16px);bottom:calc(var(--sab) + 14px);display:none;z-index:5;background:rgba(0,0,0,.5);color:#ddd;font:500 12px/1.5 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:10px;max-width:440px}
 body.drv.sedPC #sedKeys{display:block}#sedKeys b{color:#ffd23f;font-weight:700}
 </style>
 <div id="sedTop"><button data-a="l">Lights</button><button data-a="il">◀</button><button data-a="hz">⚠</button><button data-a="ir">▶</button><button data-a="c">Cam</button><button data-a="x" class="ex">Exit</button></div>
-<div id="sedKeys"><b>W</b>/<b>S</b> gas · brakes &nbsp; <b>A</b>/<b>D</b> left · right<br><b>Space</b> drift &nbsp; <b>T</b> turbo<br><b>L</b> lights &nbsp; <b>←</b>/<b>→</b> indicators &nbsp; <b>H</b> hazards &nbsp; <b>C</b> camera &nbsp; <b>E</b> exit</div>
+<div id="sedKeys"><b>W</b>/<b>S</b> gas · brakes &nbsp; <b>A</b>/<b>D</b> left · right &nbsp; <b>Space</b> drift &nbsp; <b>T</b> turbo<br><b>L</b> lights &nbsp; <b>←</b>/<b>→</b> indicators &nbsp; <b>H</b> hazards &nbsp; <b>C</b> camera &nbsp; <b>E</b> exit</div>
 <script>{const SED=window.SED||{};const act=a=>{if(a==="l")SED.lights=(SED.lights+1)%3;else if(a==="il")SED.ind=SED.ind===1?0:1;else if(a==="ir")SED.ind=SED.ind===2?0:2;else if(a==="hz")SED.ind=SED.ind===3?0:3;else if(a==="c")SED.cam=(SED.cam+1)%3;else if(a==="x")document.getElementById("eBtn").click();
  document.querySelectorAll("#sedTop button").forEach(b=>b.classList.toggle("on",(b.dataset.a==="l"&&SED.lights>0)||(b.dataset.a==="hz"&&SED.ind===3)||(b.dataset.a==="il"&&SED.ind===1)||(b.dataset.a==="ir"&&SED.ind===2)))};
  document.body.classList.add(matchMedia("(pointer:coarse)").matches?"sedT":"sedPC");
