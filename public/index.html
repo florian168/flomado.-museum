@@ -1355,20 +1355,33 @@ const SED={lights:0,ind:0,brk:0,rev:0,cam:0,t0:performance.now(),blink:()=>Math.
   if(q.lt==="tail"&&(SED.brk||SED.lights))return{c:SED.brk?[1,.1,.06]:[.75,.06,.04],unlit:1};
   if((q.lt==="ambL"&&(SED.ind===1||SED.ind===3)&&on)||(q.lt==="ambR"&&(SED.ind===2||SED.ind===3)&&on))return{c:[1,.62,.12],unlit:1};
   if(q.lt==="rev"&&SED.rev)return{c:[1,1,1],unlit:1};return null}};window.SED=SED;window.__sedan=SEDAN;window.__dbg=()=>({driving,car:CAR});
+const BEAMG=[[14,2.3],[22,3.2]].map(([L,W])=>mk([-.45,.04,2.45,.45,.04,2.45,W,.04,L,-W,.04,L],[0,1,0,0,1,0,0,1,0,0,1,0],[0,0,0,0,0,0,0,0],[0,1,2,0,2,3,0,2,1,0,3,2]));
+const sedGlow=(D,CW,CB)=>{const q=(x,y,z,w,h,c,back)=>D.push({g:G.quad,m:C(CW,M.t(x,y,z),back?M.ry(Math.PI):M.I(),M.s(w,h,1)),c,unlit:1});const on=SED.blink();
+ if(SED.lights){for(const sx of[-1,1])for(const lx of[.575,.355])q(sx*lx,.625,2.392,.19,.14,[1,.97,.88]);D.push({g:BEAMG[SED.lights-1],m:CB,c:[1,.93,.78],unlit:1,tr:1,a:SED.lights===2?.13:.1})}
+ if(SED.brk||SED.lights)for(const sx of[-1,1])q(sx*.64,.725,-2.358,.2,.25,SED.brk?[1,.08,.05]:[.6,.04,.03],1);
+ for(const sx of[-1,1]){const lf=sx>0;if(((lf&&(SED.ind===1||SED.ind===3))||(!lf&&(SED.ind===2||SED.ind===3)))&&on){q(sx*.57,.467,2.437,.15,.03,[1,.62,.12]);q(sx*.555,.725,-2.36,.1,.25,[1,.62,.12],1)}
+  if(SED.rev)q(sx*.45,.725,-2.36,.1,.25,[1,1,1],1)}};
 const BEAMT=(()=>{const c=document.createElement("canvas");c.width=128;c.height=256;const x=c.getContext("2d"),g=x.createRadialGradient(64,256,8,64,256,250);g.addColorStop(0,"rgba(255,240,210,.9)");g.addColorStop(1,"rgba(255,240,210,0)");x.fillStyle=g;x.beginPath();x.moveTo(52,256);x.lineTo(0,0);x.lineTo(128,0);x.lineTo(76,256);x.closePath();x.fill();return tex(c)})();
 /* Lackfarbe aus Richards Shop */
 const CAR={x:19,z:33.45,h:0,vx:0,vz:0,yr:0,roll:0,rv:0,spin:0,st:0};const CAR2={...CAR,x:1e5,z:1e5};/* zweites Auto stillgelegt (weit weg, nicht gezeichnet) *//* zweites Auto: Zustände werden beim Einsteigen getauscht */const carSwap=()=>{for(const k in CAR){const t=CAR[k];CAR[k]=CAR2[k];CAR2[k]=t}};
+const SEDP={g:1,rpm:900,shT:0,step(vf,thr,dt,boost){const K=2.306,v=Math.max(0,vf*K),R=[0,3.6,2.1,1.4,1,.8],FD=3.9,rw=.305,
+  TQ=[[0,160],[1000,196],[2000,246],[3000,283],[3800,297],[4800,287],[5800,261],[6500,235],[7200,203]],tq=r=>{for(let i=1;i<TQ.length;i++)if(r<TQ[i][0]){const a=TQ[i-1],b=TQ[i];return a[1]+(b[1]-a[1])*(r-a[0])/(b[0]-a[0])}return 203},
+  rp=g=>v/rw*R[g]*FD*9.549;this.shT-=dt;
+  if(this.shT<=0){if(rp(this.g)>6300&&this.g<5){this.g++;this.shT=.25}else if(this.g>1&&rp(this.g-1)<(thr>.1?4800:2400)){this.g--;this.shT=.25}}
+  let rpm=rp(this.g);if(rpm<1100)rpm=Math.max(rpm,900+thr*1700);if(rpm>6800)thr=0;this.rpm=Math.min(rpm,6900);
+  const F=thr>0&&this.shT<=0?Math.min(tq(Math.min(rpm,6800))*R[this.g]*FD*.88/rw*thr*(boost?1.8:1),1350*9.81*.62):0;
+  return (v+(F-.4*v*v-12*v)/1350*dt)/K}};
 function driveStep(dt,thr,steer){const f=[Math.sin(CAR.h),Math.cos(CAR.h)],r=[-Math.cos(CAR.h),Math.sin(CAR.h)];let vf=CAR.vx*f[0]+CAR.vz*f[1],vl=CAR.vx*r[0]+CAR.vz*r[1];const vIn=vf;
  const sp=Math.hypot(CAR.vx,CAR.vz);
- if(thr>0)vf+=thr*(vf<0?22:13)*dt;else if(thr<0)vf+=thr*(vf>.5?20:7)*dt;
- const v0=vIn,BO=driving&&CASINO.car.boost(),DRF=driving&&CASINO.car.drift();if(BO)vf+=16*dt;vf*=Math.exp(-(driving?(thr?0.25:0.9)+(DRF?.3:0):3.5)*dt);{const cap=(driving?CASINO.car.cap():100)/8.3;vf=Math.max(-7,vf);if(vf>cap)vf=Math.max(cap,Math.min(vf,v0-(v0-cap)*Math.min(1,dt*1.2)))}/* Oldie 100: 100 km/h, Chip +50, Turbo kurz 200 */
+ {const nv=SEDP.step(vf,Math.max(0,thr),dt,driving&&CASINO.car.boost());if(thr>0&&vf>-.3)vf=nv;else if(thr>0)vf+=thr*22*dt;else if(thr<0)vf+=thr*(vf>.5?20:7)*dt}
+ const v0=vIn,BO=driving&&CASINO.car.boost(),DRF=driving&&CASINO.car.drift();if(BO)vf+=16*dt;vf*=Math.exp(-(driving?(thr>0?0.01:thr?0.25:0.6)+(DRF?.3:0):3.5)*dt);{const cap=(driving?CASINO.car.cap():100)/8.3;vf=Math.max(-7,vf);if(vf>cap)vf=Math.max(cap,Math.min(vf,v0-(v0-cap)*Math.min(1,dt*1.2)))}/* Oldie 100: 100 km/h, Chip +50, Turbo kurz 200 */
  const grip=DRF&&sp>4?0.3:thr>0&&Math.abs(steer)>.2&&sp>6?0.55:1.7;vl*=Math.exp(-grip*dt);
  const sf=Math.min(1,sp/6),dir=vf>=-.3?1:-1,target=-steer*2.3*sf*dir*(thr>0&&sp>8?1.35:1)*(DRF&&sp>4?1.2:1)*Math.max(.5,1-sp*.028)+(DRF&&sp>4&&vf>1?-Math.atan2(vl,vf)*1.45:0);/* bei Tempo weniger Lenkeinschlag *//* Drift: Heck richtet sich langsam wieder zur Fahrtrichtung aus */if(DRF&&!CAR.dw&&Math.abs(steer)>.2&&sp>5)CAR.yr+=-steer*1.4;/* Drift-Einleitung: Heck schlägt aus */CAR.dw=DRF;
  CAR.yr+=(target-CAR.yr)*Math.min(1,dt*6);CAR.h+=CAR.yr*dt;
  if(sp>8&&thr>0)vl+=-CAR.yr*sp*.22*dt;
  const nf=[Math.sin(CAR.h),Math.cos(CAR.h)],nr=[-Math.cos(CAR.h),Math.sin(CAR.h)];CAR.vx=nf[0]*vf+nr[0]*vl;CAR.vz=nf[1]*vf+nr[1]*vl;if(DRF&&sp>4){/* Drift: Fahrtrichtung dreht nur halb mit der Karosserie mit → Auto steht quer */CAR.yr=Math.max(-1.6,Math.min(1.6,CAR.yr));const a=-.5*CAR.yr*dt,ca=Math.cos(a),sa=Math.sin(a),wx=CAR.vx;CAR.vx=wx*ca+CAR.vz*sa;CAR.vz=-wx*sa+CAR.vz*ca}
  CAR.x+=CAR.vx*dt;CAR.z+=CAR.vz*dt;CAR.spin+=vf*dt/.31;CAR.st+=(-steer*.42-CAR.st)*Math.min(1,dt*8);
- const rt=Math.max(-.11,Math.min(.11,CAR.yr*sp*.011));CAR.rv+=((rt-CAR.roll)*70-CAR.rv*5.5)*dt;CAR.roll+=CAR.rv*dt;
+ const rt=Math.max(-.045,Math.min(.045,CAR.yr*sp*.0045));CAR.rv+=((rt-CAR.roll)*90-CAR.rv*12)*dt;CAR.roll+=CAR.rv*dt;
  const rad=2.3,[x0,x1,z0,z1]=[-20.5,20.5,-44.5,4.5],cx=Math.max(x0,Math.min(CAR.x,x1)),cz=Math.max(z0,Math.min(CAR.z,z1)),dx=CAR.x-cx,dz=CAR.z-cz,d=Math.hypot(dx,dz);
  if(d<rad){let nx,nz;if(d>1e-4){nx=dx/d;nz=dz/d}else{nx=0;nz=-1}CAR.x=cx+nx*rad;CAR.z=cz+nz*rad;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.35*vn*nx;CAR.vz-=1.35*vn*nz}}
  const R2=Math.hypot(CAR.x,CAR.z);if(R2>WORLD_R){CAR.x*=WORLD_R/R2;CAR.z*=WORLD_R/R2;CAR.vx*=.5;CAR.vz*=.5}
@@ -1406,9 +1419,7 @@ const TACHO=(()=>{const cv2=$("tacho"),x=cv2.getContext("2d"),S2=440,cx=220,cy2=
 /* ===== neuer Drehzahlmesser (Seven) mit virtuellem 5-Gang-Automatik ===== */
 const SEDT=(()=>{const cv=$("tacho"),x=cv.getContext("2d"),S=440;let g=1,rpm=900,nd=900,shT=0;const TOP=[0,40,68,100,140,215];
  return{draw(kmh,dt){if(cv.width!==S){cv.width=cv.height=S}const v=Math.abs(kmh),thr=SED.thr||0;
-  if(SED.rev){g=-1;rpm=900+Math.min(1,v/40)*4600}else{if(g<1)g=1;shT-=dt;const r=900+v/TOP[g]*5600;
-   if(shT<=0&&g<5&&r>(thr>.1?6300:3400)){g++;shT=.3}else if(shT<=0&&g>1&&900+v/TOP[g-1]*5600<(thr>.1?5200:2600)){g--;shT=.3}
-   rpm=Math.max(900+thr*(v<3?1600:0),900+v/TOP[g]*5600);if(shT>.15)rpm*=.82}
+  if(SED.rev){g=-1;rpm=900+Math.min(1,v/40)*4600}else{g=SEDP.g;rpm=SEDP.rpm}
   nd+=(rpm-nd)*Math.min(1,dt*14);const r=S/2;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,S,S);x.translate(r,r);
   const gr=x.createRadialGradient(0,0,r*.2,0,0,r);gr.addColorStop(0,"rgba(18,20,24,.9)");gr.addColorStop(1,"rgba(6,7,9,.9)");x.fillStyle=gr;x.beginPath();x.arc(0,0,r*.98,0,7);x.fill();
   x.strokeStyle="rgba(255,255,255,.15)";x.lineWidth=4;x.stroke();const A=q=>Math.PI*.75+q/8000*Math.PI*1.5;
@@ -1421,7 +1432,7 @@ const SEDT=(()=>{const cv=$("tacho"),x=cv.getContext("2d"),S=440;let g=1,rpm=900
   x.fillStyle="#fff";x.font="700 66px system-ui,sans-serif";x.textAlign="center";x.fillText(Math.round(v),0,r*.42);x.font="500 22px system-ui,sans-serif";x.fillStyle="#999";x.fillText("km/h  ×1000 rpm",0,r*.58);
   x.font="700 40px system-ui,sans-serif";x.fillStyle=g<0?"#ff6b5a":"#9fe870";x.fillText(g<0?"R":g,0,-r*.3);
   const on=SED.blink();x.fillStyle=(SED.ind===1||SED.ind===3)&&on?"#3ddc5a":"#333";x.fillText("◀",-r*.32,-r*.3);x.fillStyle=(SED.ind===2||SED.ind===3)&&on?"#3ddc5a":"#333";x.fillText("▶",r*.32,-r*.3);
-  x.font="700 24px system-ui,sans-serif";x.fillStyle=SED.lights===2?"#4aa3ff":SED.lights?"#3ddc5a":"#333";x.fillText("◉ "+(SED.lights===2?"HIGH":"LIGHTS"),0,r*.74)}}})();
+  x.font="700 24px system-ui,sans-serif";x.fillStyle=SED.lights===2?"#4aa3ff":SED.lights?"#3ddc5a":"#333";x.fillText("◉ "+(SED.lights===2?"HIGH":"LIGHTS"),0,r*.74);const T=window.__tb&&window.__tb();if(T&&T.own){const e=(T.now-T.t0)/1000;x.fillStyle=e<T.TD?"#ff6a1a":e<T.TD+T.TCD?"#555":"#3ddc5a";x.fillText("TURBO",0,r*.86)}}}})();
 // Hilfen für die Exponate
 function rotAxis(ax,ang){const l=Math.hypot(...ax);if(l<1e-6)return M.I();const[x,y,z]=ax.map(v=>v/l),c=Math.cos(ang),s=Math.sin(ang),t=1-c,m=M.I();
  m[0]=t*x*x+c;m[1]=t*x*y+s*z;m[2]=t*x*z-s*y;m[4]=t*x*y-s*z;m[5]=t*y*y+c;m[6]=t*y*z+s*x;m[8]=t*x*z+s*y;m[9]=t*y*z-s*x;m[10]=t*z*z+c;return m}
@@ -2695,13 +2706,13 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    body.introLock .carB,body.pre .carB{visibility:hidden}`;document.head.append(ccss);
   const mkB=(cls)=>{const b=el("button","carB "+cls,"");b.hidden=true;b.tabIndex=-1;b.addEventListener("contextmenu",e=>e.preventDefault());document.body.append(b);return b};
   const tbB=mkB("tb"),drB=mkB("dr");
-  const turboGo=()=>{if(!driving||!cHas("turbo"))return;const t=now();if(t-TBo.t0<TD+TCD)return;TBo.t0=t};
+  const turboGo=()=>{if(!driving||!cHas("turbo"))return;const t=now();if(t-TBo.t0<TD+TCD)return;TBo.t0=t};window.__turboGo=turboGo;window.__tb=()=>({own:cHas("turbo"),t0:TBo.t0,TD,TCD,now:now()});
   tbB.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();turboGo()});
   drB.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();drHold=true;try{drB.setPointerCapture(e.pointerId)}catch(_){}});for(const ev of["pointerup","pointercancel","lostpointercapture"])drB.addEventListener(ev,()=>{drHold=false});
   const boosting=()=>driving&&cHas("turbo")&&now()-TBo.t0<TD,drifting=()=>driving&&cHas("drift")&&(drHold||keys.has(" "));
-  const carStep=()=>{skidStep();const t=now(),sh=keys.has("shift")||keys.has("t");if(sh&&!shPrev)turboGo();shPrev=sh;if(!driving)drHold=false;
+  const carStep=()=>{skidStep();const t=now(),sh=keys.has("t");if(sh&&!shPrev)turboGo();shPrev=sh;if(!driving)drHold=false;
    const show=driving&&!modal;tbB.hidden=!(show&&cHas("turbo"));drB.hidden=!(show&&cHas("drift"));
-   if(!tbB.hidden){const e=t-TBo.t0,tx=e<TD?"BOOST":e<TD+TCD?Math.ceil(TD+TCD-e)+" s":"Turbo"+(TOUCH?"":"\n(Shift)");if(tbB.textContent!==tx)tbB.textContent=tx;tbB.classList.toggle("on",e<TD);tbB.classList.toggle("cd",e>=TD&&e<TD+TCD)}
+   if(!tbB.hidden){const e=t-TBo.t0,tx=e<TD?"BOOST":e<TD+TCD?Math.ceil(TD+TCD-e)+" s":"Turbo"+(TOUCH?"":"\n(T)");if(tbB.textContent!==tx)tbB.textContent=tx;tbB.classList.toggle("on",e<TD);tbB.classList.toggle("cd",e>=TD&&e<TD+TCD)}
    if(!drB.hidden){const tx="Drift"+(TOUCH?"":"\n(Space)");if(drB.textContent!==tx)drB.textContent=tx;drB.classList.toggle("on",drifting())}};
   tbB.style.whiteSpace=drB.style.whiteSpace="pre-line";
   // --- Reifenspuren beim Driften: Abschnitte à 1 s als eigene Geometrie, sichtbar 7 s, dann 4 s Ausblenden ---
@@ -3100,7 +3111,7 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
  {const sl=rv.door*(HV+.05);if(rv.rise<1||true)for(const sx of[-1,1]){const xa=sx>0?.008+sl:-HV+.004-sl,xb=sx>0?HV-.004+sl:-.008-sl;D.push({g:G.box,m:B(xa,xb,FL+.004,FL+.012,CZ-HV+.004,CZ+HV-.004),c:hex("#2c2e32"),in:1,sh:.4})}}
  {const sl=rv.cdoor*.68;for(const sx of[-1,1]){const xa=sx>0?.006+sl:-.66+.004-sl,xb=sx>0?.66-.004+sl:-.006-sl;D.push({g:G.box,m:B(xa,xb,H-.052,H-.045,CZ-.656,CZ+.656),c:hex("#141414"),in:1})}}
  if(Math.floor(t*4)!==dyn.k){dyn.k=Math.floor(t*4);drawCD()}
- for(let ci=0;ci<2;ci++){if(CAR.x<5e4){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));{const bc=CASINO.car.col();const act=ci===0&&driving;for(const q of DCAR){const L=act?SED.look(q):null;D.push({...q,c:L?L.c:bc&&q.body?bc:q.c,unlit:L?1:q.unlit,m:M.mul(CW,q.m0),nm:null})}for(const q of DSW)D.push({...q,m:C(CW,M.t(...q.t),rotAxis(q.axis,CAR.st*4.5)),nm:null});if(act&&SED.lights)D.push({g:G.quad,m:C(CB,M.t(0,.03,SED.lights===2?11:8.5),M.rx(-Math.PI/2),M.s(4.6,SED.lights===2?17:12,1)),c:[1,.95,.82],tex:BEAMT,tr:1,unlit:1,a:SED.lights===2?.5:.38});CASINO.car.draw(D,CW)}
+ for(let ci=0;ci<2;ci++){if(CAR.x<5e4){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));{const bc=CASINO.car.col();const act=ci===0&&driving;for(const q of DCAR){const L=act?SED.look(q):null;D.push({...q,c:L?L.c:bc&&q.body?bc:q.c,unlit:L?1:q.unlit,m:M.mul(CW,q.m0),nm:null})}for(const q of DSW)D.push({...q,m:C(CW,M.t(...q.t),rotAxis(q.axis,CAR.st*4.5)),nm:null});if(act)sedGlow(D,CW,CB);CASINO.car.draw(D,CW)}
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?CAR.st:0),M.rx(CAR.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
   D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}carSwap()}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  if(ltT()>=LT.CLOSE&&ltE()<12){const k=ltDoor(),q=k<.5?2*k*k:1-(-2*k+2)**2/2,off=q*2.75;if(off<2.7)for(const sd of[-1,1]){const x0=sd<0?-2.6-off:0+off,x1=sd<0?0-off:2.6+off;D.push({g:G.box,m:B(x0,x1,FL,5.6,-.08,.08),c:hex("#050506"),unlit:1});D.push({g:G.box,m:B(sd<0?x1-.03:x0,sd<0?x1:x0+.03,FL+.1,5.5,-.1,.1),c:hex("#151517"),unlit:1})}}  CASINO.npc(D,t);mpDraw(D,t);  if(driving)capDraw(D,t,null,false);  trunkDraw(D);  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
@@ -3179,10 +3190,10 @@ body.drv.sedT #sedTop{display:flex}
 #sedTop button{min-width:46px;min-height:42px;padding:0 11px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:#111;font:700 13px Inter,system-ui,sans-serif;touch-action:manipulation}
 #sedTop button.on{background:#ff6a1a;color:#fff}#sedTop .ex{background:#111;color:#fff}
 #sedKeys{position:fixed;left:calc(var(--sal) + 16px);bottom:calc(var(--sab) + 14px);display:none;z-index:5;background:rgba(0,0,0,.5);color:#ddd;font:500 12px/1.5 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:10px;max-width:340px}
-body.drv.sedPC #sedKeys{display:block}
+body.drv.sedPC #sedKeys{display:block}#sedKeys b{color:#ffd23f;font-weight:700}
 </style>
 <div id="sedTop"><button data-a="l">Lights</button><button data-a="il">◀</button><button data-a="hz">⚠</button><button data-a="ir">▶</button><button data-a="c">Cam</button><button data-a="x" class="ex">Exit</button></div>
-<div id="sedKeys">W/S gas · brake · reverse &nbsp; A/D steer &nbsp; Space drift &nbsp; T / Shift turbo<br>L lights &nbsp; ←/→ indicators &nbsp; H hazards &nbsp; C camera &nbsp; E exit</div>
+<div id="sedKeys"><b>W</b>/<b>S</b> gas · brakes &nbsp; <b>A</b>/<b>D</b> left · right<br><b>Space</b> drift &nbsp; <b>T</b> turbo<br><b>L</b> lights &nbsp; <b>←</b>/<b>→</b> indicators &nbsp; <b>H</b> hazards &nbsp; <b>C</b> camera &nbsp; <b>E</b> exit</div>
 <script>{const SED=window.SED||{};const act=a=>{if(a==="l")SED.lights=(SED.lights+1)%3;else if(a==="il")SED.ind=SED.ind===1?0:1;else if(a==="ir")SED.ind=SED.ind===2?0:2;else if(a==="hz")SED.ind=SED.ind===3?0:3;else if(a==="c")SED.cam=(SED.cam+1)%3;else if(a==="x")document.getElementById("eBtn").click();
  document.querySelectorAll("#sedTop button").forEach(b=>b.classList.toggle("on",(b.dataset.a==="l"&&SED.lights>0)||(b.dataset.a==="hz"&&SED.ind===3)||(b.dataset.a==="il"&&SED.ind===1)||(b.dataset.a==="ir"&&SED.ind===2)))};
  document.body.classList.add(matchMedia("(pointer:coarse)").matches?"sedT":"sedPC");
