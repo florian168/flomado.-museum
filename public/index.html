@@ -501,15 +501,17 @@ function sideBottom(x, yb) {
 }
 const TOPF = [0, 0.15, 0.3, 0.45, 0.6, 0.72, 0.82, 0.9, 0.955, 0.962, 1];
 const LEVELS = [0.95, 0.93, 0.91, 0.89, 0.87, 0.85, 0.84, 0.835, 0.82, 0.80, 0.785, 0.775, 0.77, 0.765, 0.75, 0.745, 0.72, 0.68, 0.64, 0.60, 0.56, 0.53, 0.50, 0.46, 0.42, 0.38, 0.35, 0.33, 0.31, 0.29, 0.27, 0.25, 0.23, 0.21];
+const TOPF_L = [0, 0.3, 0.6, 0.82, 0.955, 0.962, 1];
+const LEVELS_L = [0.95, 0.89, 0.85, 0.84, 0.835, 0.80, 0.785, 0.775, 0.77, 0.765, 0.75, 0.745, 0.68, 0.60, 0.53, 0.46, 0.38, 0.33, 0.31, 0.27, 0.21];
 function bodyRing(x) {
   const yt = yTop(x), yb = yBot(x), w = wPlan(x), ySB = sideBottom(x, yb);
   const rS = 0.07, rB = 0.05, yc = yt - rS, zc = w + dz(yc) - rS, crown = 0.02;
   const R = []; let ord = 0;
   const P = (z, y, t, tag) => R.push({ z, y, t, tag, ord: ord++ });
-  for (const f of TOPF) P(zc * f, yt + crown * (1 - f * f), 'top', f === 0.962 ? 'hl' : null);
+  for (const f of (LITE ? TOPF_L : TOPF)) P(zc * f, yt + crown * (1 - f * f), 'top', f === 0.962 ? 'hl' : null);
   for (let k = 1; k <= 6; k++) { const th = PI / 2 * (1 - k / 6); P(zc + rS * Math.cos(th), yc + rS * Math.sin(th), 'sh'); }
   const ylo = ySB + rB;
-  for (const L of LEVELS) { const y = clamp(L, ylo, yc); P(w + dz(y), y, 'side', (L === 0.835 || L === 0.745) ? 'fh' : null); }
+  for (const L of (LITE ? LEVELS_L : LEVELS)) { const y = clamp(L, ylo, yc); P(w + dz(y), y, 'side', (L === 0.835 || L === 0.745) ? 'fh' : null); }
   const zb = w + dz(ylo) - rB;
   for (let k = 1; k <= 5; k++) { const th = -PI / 2 * k / 5; P(zb + rB * Math.cos(th), ylo + rB * Math.sin(th), 'barc'); }
   const zi = Math.min(WIN, zb - 0.01);
@@ -1348,7 +1350,7 @@ const SEDAN=(()=>{const car=CarGen.build({lite:1}),MAT=car.materials,body=[],wh=
   let sets=[[g.indices,base]];
   if(m.name==="amber"){const L=[],R=[],P=p.positions;for(let i=0;i<g.indices.length;i+=3){const x=P[3*g.indices[i]]+P[3*g.indices[i+1]]+P[3*g.indices[i+2]];(x>0?L:R).push(g.indices[i],g.indices[i+1],g.indices[i+2])}sets=[[L,{...base,lt:"ambL"}],[R,{...base,lt:"ambR"}]]}
   for(const[ix,o]of sets)for(const gm of split(p,ix)){const t=p.translation;
-   if(p.wheel)wh.push({...o,g:gm,m:M.t(t[0],.31,t[2]),wh:[t[0],t[2]]});else if(p.axis)sw.push({...o,g:gm,t,axis:p.axis});else body.push({...o,g:gm,m0:M.I()})}}
+   if(p.wheel)wh.push({...o,g:gm,m:M.t(t[0],.31,t[2]),wh:[t[0],t[2]]});else if(p.axis)sw.push({...o,g:gm,t,axis:p.axis});else body.push({...o,g:gm,m0:M.I(),lod:p.name==="interior"||p.name==="badges"?1:0})}}
  return{body,wh,sw}})();
 const DWH=SEDAN.wh,DCAR=SEDAN.body,DSW=SEDAN.sw;
 /* Lichter, Blinker, Bremse, Rückfahrlicht, Kamera, Gang – Zustand des gefahrenen Autos */
@@ -1371,10 +1373,13 @@ const peerCar=p=>{if(MPC.off<0)MPC.off=11+CASINO.game.mpFields().length;const b=
  if(Math.hypot(b[o]-c.x,b[o+1]-c.z)>15){c.x=b[o];c.z=b[o+1];c.h=b[o+2]}c.x+=(b[o]-c.x)*k;c.z+=(b[o+1]-c.z)*k;let dh=b[o+2]-c.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));c.h+=dh*k;c.st+=(b[o+3]-c.st)*k;const px=c.px??c.x,pz=c.pz??c.z,mv=(c.x-px)*Math.sin(c.h)+(c.z-pz)*Math.cos(c.h);c.spin+=mv/.31;c.px=c.x;c.pz=c.z;
  const cd=b[o+4]|0;c.col=(cd&15)-1;c.mods=(cd>>4)&7;c.fl=cd>>7;return c};
 function peerCarsDraw(D,t){const list=[];for(const p of MP.peers.values()){const c=peerCar(p);if(!c)continue;list.push(c);
+  if(!driving){const fx=Math.sin(c.h),fz=Math.cos(c.h);for(const a of[-1.6,0,1.6]){const dx=P.x-(c.x+fx*a),dz=P.z-(c.z+fz*a),d=Math.hypot(dx,dz);if(d<1.35&&d>1e-4&&P.y<1.6){P.x+=dx/d*(1.35-d);P.z+=dz/d*(1.35-d)}}}
+  if(CAMV&&Math.hypot(CAMV.e[0]-c.x,CAMV.e[2]-c.z)>70)continue;
   const CB=C(M.t(c.x,0,c.z),M.ry(c.h)),CW=C(CB,M.t(0,.35,0),M.rz(c.roll),M.t(0,-.35,0)),bc=CASINO.car.colHex(c.col),fl=c.fl|0,S={lights:fl&3,ind:(fl>>2)&3,brk:(fl>>4)&1,rev:(fl>>5)&1};
-  for(const q of DCAR){const L=fl&64?SED.look(q,S):null;D.push({...q,c:L?L.c:bc&&q.body?bc:q.c,unlit:L?1:q.unlit,m:M.mul(CW,q.m0),nm:null})}
+  const far=CAMV&&Math.hypot(CAMV.e[0]-c.x,CAMV.e[2]-c.z)>15;
+  for(const q of DCAR){if(far&&q.lod)continue;const L=fl&64?SED.look(q,S):null;D.push({...q,c:L?L.c:bc&&q.body?bc:q.c,unlit:L?1:q.unlit,m:M.mul(CW,q.m0),nm:null})}
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?c.st:0),M.rx(c.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
-  for(const q of DSW)D.push({...q,m:C(CW,M.t(...q.t),rotAxis(q.axis,c.st*4.5)),nm:null});
+  if(!far)for(const q of DSW)D.push({...q,m:C(CW,M.t(...q.t),rotAxis(q.axis,c.st*4.5)),nm:null});
   CASINO.car.peerDraw(D,CW,c.col,c.mods|0);if(fl&64)sedGlow(D,CW,CB,S);
   D.push({g:G.quad,m:C(M.t(c.x,.02,c.z),M.ry(c.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}
  MPC.list=list;
@@ -2304,8 +2309,8 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    const k=ease(DOOR.k),dyn=[];for(const[hx,sg]of[[DX1,1],[DX0,-1]]){const W=C(M.t(hx,FY,34.02+DZ),M.ry(sg*k*1.45)),hw=(DX1-DX0)/2;dyn.push([glass,C(W,M.t(-sg*(hw-.02),1.37,0),M.s(hw-.08,2.66,.035))]);
     for(const y of[.05,2.69])dyn.push([handle,C(W,M.t(-sg*(hw-.02),y,0),M.s(hw-.04,.09,.055))]);for(const ex of[.04,hw-.03])dyn.push([handle,C(W,M.t(-sg*ex,1.37,0),M.s(.05,2.72,.055))]);dyn.push([handle,C(W,M.t(-sg*(hw-.17),1.25,-.06),M.s(.03,.8,.03))]);dyn.push([handle,C(W,M.t(-sg*(hw-.17),1.25,.06),M.s(.03,.8,.03))])}
    const WR=C(M.t(RW.x,RW.y,RW.z),M.ry(GAME.rotor()));for(const q of RB)dyn.push([q,M.mul(WR,q.m)]);for(const q of GAME.dyn(t))dyn.push(q);
-   gl.disable(gl.BLEND);for(const q of DR)if(!q.tr)draw1(q,q.m);DRSS.forEach((DRS,i)=>{gl.uniform4fv(U3.uL,LTSS[i]);for(const q of DRS)if(!q.tr)draw1(q,q.m)});const GM=C(M.t(GAR.PC[0],0,GAR.PC[1]),M.ry(GAR.SPIN.a));for(const q of GRB)if(!q.tr)draw1(q,M.mul(GM,q.m));gl.uniform4fv(U3.uL,LTF);for(const[q,m]of dyn)if(!q.tr)draw1(q,m);
-   gl.enable(gl.BLEND);gl.depthMask(false);for(const q of DR)if(q.tr)draw1(q,q.m);DRSS.forEach((DRS,i)=>{gl.uniform4fv(U3.uL,LTSS[i]);for(const q of DRS)if(q.tr)draw1(q,q.m)});for(const q of GRB)if(q.tr)draw1(q,M.mul(GM,q.m));gl.uniform4fv(U3.uL,LTF);for(const[q,m]of dyn)if(q.tr)draw1(q,m);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(pr)}};
+   gl.disable(gl.BLEND);for(const q of DR)if(!q.tr)draw1(q,q.m);DRSS.forEach((DRS,i)=>{gl.uniform4fv(U3.uL,LTSS[i]);for(const q of DRS)if(!q.tr)draw1(q,q.m)});const GM=C(M.t(GAR.PC[0],0,GAR.PC[1]),M.ry(GAR.SPIN.a));const gvis=Math.hypot(eye[0]-GAR.PC[0],eye[2]-GAR.PC[1])<24;if(gvis)for(const q of GRB)if(!q.tr)draw1(q,M.mul(GM,q.m));gl.uniform4fv(U3.uL,LTF);for(const[q,m]of dyn)if(!q.tr)draw1(q,m);
+   gl.enable(gl.BLEND);gl.depthMask(false);for(const q of DR)if(q.tr)draw1(q,q.m);DRSS.forEach((DRS,i)=>{gl.uniform4fv(U3.uL,LTSS[i]);for(const q of DRS)if(q.tr)draw1(q,q.m)});if(gvis)for(const q of GRB)if(q.tr)draw1(q,M.mul(GM,q.m));gl.uniform4fv(U3.uL,LTF);for(const[q,m]of dyn)if(q.tr)draw1(q,m);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(pr)}};
 
  // ===== Spiele (Demo): Guthaben, Bar, Blackjack, Roulette, Personal =====
  // Alles läuft im Browser. Roulette ist für alle gleich (Runde + Ergebnis aus der gemeinsamen Serverzeit),
@@ -3138,7 +3143,7 @@ function dyn(t){const rv=reveal(t);for(const o of S){if(o.vit)o.m=M.mul(M.t(0,rv
  {const sl=rv.door*(HV+.05);if(rv.rise<1||true)for(const sx of[-1,1]){const xa=sx>0?.008+sl:-HV+.004-sl,xb=sx>0?HV-.004+sl:-.008-sl;D.push({g:G.box,m:B(xa,xb,FL+.004,FL+.012,CZ-HV+.004,CZ+HV-.004),c:hex("#2c2e32"),in:1,sh:.4})}}
  {const sl=rv.cdoor*.68;for(const sx of[-1,1]){const xa=sx>0?.006+sl:-.66+.004-sl,xb=sx>0?.66-.004+sl:-.006-sl;D.push({g:G.box,m:B(xa,xb,H-.052,H-.045,CZ-.656,CZ+.656),c:hex("#141414"),in:1})}}
  if(Math.floor(t*4)!==dyn.k){dyn.k=Math.floor(t*4);drawCD()}
- for(let ci=0;ci<2;ci++){if(CAR.x<5e4){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));{const bc=CASINO.car.col();const act=ci===0&&driving;for(const q of DCAR){const L=act?SED.look(q):null;D.push({...q,c:L?L.c:bc&&q.body?bc:q.c,unlit:L?1:q.unlit,m:M.mul(CW,q.m0),nm:null})}for(const q of DSW)D.push({...q,m:C(CW,M.t(...q.t),rotAxis(q.axis,CAR.st*4.5)),nm:null});if(act)sedGlow(D,CW,CB);CASINO.car.draw(D,CW)}
+ for(let ci=0;ci<2;ci++){if(CAR.x<5e4){const CB=C(M.t(CAR.x,0,CAR.z),M.ry(CAR.h)),CW=C(CB,M.t(0,.35,0),M.rz(CAR.roll),M.t(0,-.35,0));{const bc=CASINO.car.col();const act=ci===0&&driving,far=CAMV&&Math.hypot(CAMV.e[0]-CAR.x,CAMV.e[2]-CAR.z)>15;for(const q of DCAR){if(far&&q.lod)continue;const L=act?SED.look(q):null;D.push({...q,c:L?L.c:bc&&q.body?bc:q.c,unlit:L?1:q.unlit,m:M.mul(CW,q.m0),nm:null})}if(!far)for(const q of DSW)D.push({...q,m:C(CW,M.t(...q.t),rotAxis(q.axis,CAR.st*4.5)),nm:null});if(act)sedGlow(D,CW,CB);CASINO.car.draw(D,CW)}
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?CAR.st:0),M.rx(CAR.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
   D.push({g:G.quad,m:C(M.t(CAR.x,.02,CAR.z),M.ry(CAR.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}carSwap()}  D.push({g:G.box,m:B(MLP[0]-.14,MLP[0]+.14,FL+.11,FL+.17,MLP[2]-.16,MLP[2]+.16),c:MORSE.cur?[1,.86,.62]:hex("#3b3833"),unlit:MORSE.cur?1:0});  if(ltT()>=LT.CLOSE&&ltE()<12){const k=ltDoor(),q=k<.5?2*k*k:1-(-2*k+2)**2/2,off=q*2.75;if(off<2.7)for(const sd of[-1,1]){const x0=sd<0?-2.6-off:0+off,x1=sd<0?0-off:2.6+off;D.push({g:G.box,m:B(x0,x1,FL,5.6,-.08,.08),c:hex("#050506"),unlit:1});D.push({g:G.box,m:B(sd<0?x1-.03:x0,sd<0?x1:x0+.03,FL+.1,5.5,-.1,.1),c:hex("#151517"),unlit:1})}}  CASINO.npc(D,t);mpDraw(D,t);  if(driving)capDraw(D,t,null,false);  trunkDraw(D);  if(driving)return D;
  const mv=P.moving?1:0,ph=P.ph,bob=mv*Math.abs(Math.cos(ph))*.045+(1-mv)*Math.sin(t*1.8)*.008;
