@@ -3266,6 +3266,19 @@ body.drv.sedT #sedTop{display:flex}
 #sedTop button{min-width:46px;min-height:42px;padding:0 11px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:#111;font:700 13px Inter,system-ui,sans-serif;touch-action:manipulation}
 #sedTop button.on{background:#ff6a1a;color:#fff}#sedTop .ex{background:#111;color:#fff}
 #sedKeys{position:fixed;left:calc(var(--sal) + 16px);bottom:calc(var(--sab) + 14px);display:none;z-index:5;background:rgba(0,0,0,.5);color:#ddd;font:500 12px/1.5 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:10px;max-width:440px}
+/* Job-Tafel: passt auch aufs Handy quer (niedrige Höhe) – kompakter, notfalls scrollbar */
+body .jobV{padding:calc(var(--sat) + 8px) calc(var(--sar) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(var(--sal) + 8px)}
+body .jvBox{max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+@media(max-height:520px){
+ body .jvBox{width:min(640px,100%);border-width:6px;padding:8px 16px 10px}
+ body .jvBox h2{font-size:20px;margin:0 0 4px}
+ body .jobV canvas.jvClk{width:128px!important;margin:0 auto 4px}
+ body .jvRow{padding:4px 0;gap:10px}
+ body .jvTxt b{font-size:14px}body .jvTxt span{font-size:14px}body .jvTxt i{font-size:12px}
+ body .jvBtn{min-height:34px;padding:6px 14px;min-width:84px;font-size:13px}
+ body .jvBonus{margin-top:6px;font-size:13px}
+ body .jvX{top:2px;right:6px;font-size:20px;min-height:36px;padding:4px 8px}
+}
 body.drv.sedPC #sedKeys{display:block}#sedKeys b{color:#ffd23f;font-weight:700}
 </style>
 <div id="sedTop"><button data-a="l">Lights</button><button data-a="il">◀</button><button data-a="hz">⚠</button><button data-a="ir">▶</button><button data-a="c">Cam</button><button data-a="x" class="ex">Exit</button></div>
