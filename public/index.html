@@ -1556,7 +1556,7 @@ const STREETL=[];/* Straßenlaternen: Lichtpunkte je Laterne (für den Job "fix 
   add(G.quad,C(M.t(x,.06,z),M.rx(-Math.PI/2),M.s(8,8,1)),[1,.74,.42],{tex:blob,tr:1,unlit:1});/* Lichtkegel am Boden */
   STREETL.push({x,z,rot,li:[LIGHTS.add([x,3.92,z],[1,.78,.46],2.4),LIGHTS.add([x,3.75,z],[1,.95,.8],.5)]});
   COL.push([x-.28,x+.28,z-.28,z+.28,5]);POSTS.push([x,z,.3])};
- for(let x=9;x<=135;x+=18)for(const sx of[-1,1]){const xx=x===45?49.5:x;/* nicht mitten im Zebrastreifen der Kreuzung */lamp(sx*xx,19.1,0);if(sx*x!==27)lamp(sx*xx,28.9,Math.PI)}/* Demo: keine Laterne vor dem Parkplatz */}
+ for(let x=9;x<=135;x+=18)for(const sx of[-1,1]){const xx=x===27?34.1:x===45?47.9:x;/* 27 und 45 rücken an die Ecken der Kreuzungen (x = ±41), neben die Zebrastreifen */lamp(sx*xx,19.1,0);lamp(sx*xx,28.9,Math.PI)}/* Demo: keine Laterne vor dem Parkplatz */}
 // --- Weihnachtsbaum links vor dem Eingang: dunkle Silhouette, Fokus auf die Lichter ---
 {const TX=-11.6,TZ=9.6,r=R(1224),TI=[...Array(10)].map((_,i)=>[.5+i*.62,2.25*(1-i/10.5)+.12]),TH=1.75;
  add(G.cyl,C(M.t(TX,.45,TZ),M.s(.5,.9,.5)),"#1c140e");add(G.box,B(TX-.75,TX+.75,0,.42,TZ-.75,TZ+.75),"#1a120c");
