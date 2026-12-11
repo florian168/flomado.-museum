@@ -825,6 +825,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 
 </script>
 <script>
+/* Blickwinkel: quer wie bisher (0,95 rad vertikal); bei Handy hochkant breiter, damit Auto/Figur nicht so nah wirken */
+function FOVH(){const a=innerWidth/Math.max(1,innerHeight);return Math.min(.75,Math.max(.475,Math.atan(Math.tan(.6)/a)))}
 {
 // ===== Album-Daten: hier Texte & Links pflegen =====
 const CH="https://www.youtube.com/@flomado.";
@@ -1065,7 +1067,7 @@ addEventListener("keydown",e=>{if(INTRO.on){if(e.key===" ")e.preventDefault();re
  if(modal==="trunkV"&&(k==="arrowright"||k===" "||k==="arrowleft")){e.preventDefault();tNext(k==="arrowleft"?-1:1);return}
   if(modal==="padV"&&(/^[0-9]$/.test(k)||/^(Digit|Numpad)/.test(e.code||"")||k==="backspace"||k==="delete"||k==="enter"||k===" ")){e.preventDefault();return}/* Admin-Panel nur mit den Tasten auf dem Bildschirm */
   if(k==="e"&&started&&TRA.ph!=="idle"&&TRA.ph!=="show")return;
-  if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"||modal==="cntV"||modal==="posterV"){close();return}if(!modal&&window.__cas&&window.__cas.key())return;if(!modal&&near===-6){show("cntV");return}if(!modal&&near===-8){show("posterV");return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;(CASINO.game.albumSeen(near),openAlbum(near))}return}
+  if(k==="e"&&started){if(modal==="cardV"||modal==="listV"||modal==="trunkV"||modal==="padV"||modal==="cntV"||modal==="posterV"){close();return}if(!modal&&window.__cas&&window.__cas.key())return;if(!modal&&near===-6){show("cntV");return}if(!modal&&near===-8){show("posterV");return}if(!modal&&near===-5){openPad();return}if(!modal&&near===-4){openTrunk();return}if(!modal&&(driving||near===-3)){carAct();return}if(!modal&&near===-2){trig();return}if(!modal&&near>=0){fromList=false;try{window.__cas.game.albumSeen(near)}catch(e){}/* Tastatur-Handler liegt vor dem Casino-Block: CASINO hier unbekannt */openAlbum(near)}return}
  if(k==="f"&&started&&!modal&&!TOUCH&&!e.repeat){medStart();return}
  if(!modal){keys.add(k);if(k.startsWith("arrow")||k===" ")e.preventDefault()}});
 addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
@@ -1514,7 +1516,7 @@ const LIGHTS=(()=>{const L=[];let n=0,bp=null,ba=null,bq=null,pr2=null,loc=null,
     loc={gp:gl.getAttribLocation(pr2,"gp"),ga:gl.getAttribLocation(pr2,"ga"),gq:gl.getAttribLocation(pr2,"gq"),vp:gl.getUniformLocation(pr2,"vp"),eye:gl.getUniformLocation(pr2,"eye"),sc:gl.getUniformLocation(pr2,"sc"),t:gl.getUniformLocation(pr2,"t"),mx:gl.getUniformLocation(pr2,"mx")};
     const mk2=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return b};
     bp=mk2(L.flatMap(q=>q[0]));ba=mk2(L.flatMap(q=>[...q[1],q[2]*(q[5]??1)]));bq=mk2(L.flatMap(q=>[q[3],q[4]]));n=L.length;try{mx=Math.min(256,gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1])}catch(e){}}
-   if(!n)return;gl.useProgram(pr2);gl.uniformMatrix4fv(loc.vp,false,vpm);gl.uniform3fv(loc.eye,eye);gl.uniform1f(loc.sc,h/(2*Math.tan(.475)));gl.uniform1f(loc.t,t);gl.uniform1f(loc.mx,mx);
+   if(!n)return;gl.useProgram(pr2);gl.uniformMatrix4fv(loc.vp,false,vpm);gl.uniform3fv(loc.eye,eye);gl.uniform1f(loc.sc,h/(2*Math.tan(FOVH())));gl.uniform1f(loc.t,t);gl.uniform1f(loc.mx,mx);
    for(const k of["p","n","u"])gl.disableVertexAttribArray(A[k]);for(const[b,l,sz]of[[bp,loc.gp,3],[ba,loc.ga,4],[bq,loc.gq,2]]){gl.enableVertexAttribArray(l);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,0,0)}
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,n);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
    for(const l of[loc.gp,loc.ga,loc.gq])gl.disableVertexAttribArray(l);gl.useProgram(pr);for(const k of["p","n","u"])gl.enableVertexAttribArray(A[k])}}})();
@@ -1678,7 +1680,7 @@ const CASINO=((COL0,CAM0,LIGHTS0,CARBOX0)=>{
   const ent=(sy,v,cx,cy,gold)=>{sy.forEach((id,j)=>{if(id<0){x.fillStyle="#999";x.font="700 11px Arial";x.textAlign="center";x.textBaseline="middle";x.fillText("any",cx+12+j*22,cy);return}slSym(x,id,cx+12+j*22,cy,.35)});
    x.textAlign="left";x.textBaseline="middle";x.fillStyle=gold?"#ffcf3a":"#fff";x.font=gold?"900 17px Arial":"800 16px Arial";x.fillText(v,cx+69,cy+1)};
   ent([0,0,0],SL_JPON?"= JACKPOT":"= 500 $",50,20,1);
-  ent([1,1,1],"200 $",14,52);ent([2,2,2],"90 $",130,52);ent([3,3,3],"40 $",14,84);ent([4,4,4],"30 $",130,84);ent([4,4,-1],"5 $",14,116);slSym(x,5,148,116,.42);x.textAlign="left";x.fillStyle="#ffd84a";x.font="800 13px Arial";x.fillText("= wild (reel 3)",164,117)};
+  ent([1,1,1],"200 $",14,52);ent([2,2,2],"90 $",130,52);ent([3,3,3],"40 $",14,84);ent([4,4,4],"30 $",130,84);ent([4,4,-1],"5 $",14,116);slSym(x,5,138,116,.42);x.textAlign="left";x.fillStyle="#ffd84a";x.font="800 12px Arial";x.fillText("= wild (reel 3)",153,117,w-157)/* passt immer in die 256 px */};
  const slDraw=k=>{const M=SLM[k],x=M.cv.getContext("2d"),w=256,h=512,t=M.spin?(performance.now()/1000)-M.spin.t0:0;
   const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#2a0f4a");g.addColorStop(1,"#0c0620");x.fillStyle=g;x.fillRect(0,0,w,h);
   slPayDraw(x,w);x.textAlign="center";x.textBaseline="alphabetic";
@@ -2321,7 +2323,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   seatStep(dt){P.moving=false;FP=0;const pe=$("prompt");pe.hidden=!!modal||GAME.ui();pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("stand up");$("eBtn").hidden=!(TOUCH&&!modal)||/^(slot|blackjack|roulette)/.test(String(SEATS[ST.i]&&SEATS[ST.i].tid));/* am Automaten: nur Spin + Exit */if(TOUCH){$("eBtn").textContent="Stand";$("flyBtn").hidden=true}ambSet("cas")},
   boardCam(s){/* Blick auf das ganze Wettfeld: Abstand so gewählt, dass alle 4 Ecken ins Bild passen */
    const c=[RLT.x,FY+.887,RLT.z-.3],hx=s.x-c[0],hz=(s.z-c[2])*.3,hl=Math.hypot(hx,hz)||1,el=1.0,dir=[hx/hl*Math.cos(el),Math.sin(el),hz/hl*Math.cos(el)];
-   const asp=Math.max(.3,cv.clientWidth/Math.max(1,cv.clientHeight)),ty=Math.tan(.475),tx=ty*asp,K=[[-.62,-.98],[.62,-.98],[-.62,.98],[.62,.98]].map(([a,b])=>[c[0]+a,c[1]+.02,c[2]+b]);
+   const asp=Math.max(.3,cv.clientWidth/Math.max(1,cv.clientHeight)),ty=Math.tan(FOVH()),tx=ty*asp,K=[[-.62,-.98],[.62,-.98],[-.62,.98],[.62,.98]].map(([a,b])=>[c[0]+a,c[1]+.02,c[2]+b]);
    const T=[c[0]-dir[0]*.12/Math.cos(el)*Math.cos(el),c[1],c[2]-dir[2]*.12];/* Ziel leicht zum Spieler hin, damit das Feld über der Knopfleiste sitzt */
    const fits=d=>{const e=[c[0]+dir[0]*d,c[1]+dir[1]*d,c[2]+dir[2]*d],f=[T[0]-e[0],T[1]-e[1],T[2]-e[2]],fl=Math.hypot(...f);f[0]/=fl;f[1]/=fl;f[2]/=fl;
     let r=[-f[2],0,f[0]];const rl=Math.hypot(...r)||1;r=r.map(v=>v/rl);const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
@@ -2473,7 +2475,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
   /* PC: direkt auf das Tableau klicken (Strahl von der Kamera auf den Tisch) */
   const rayHit=e=>{if(!CAMV||!RL.seat)return-1;const r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width*2-1,ny=1-(e.clientY-r.top)/r.height*2,E=CAMV.e,T=CAMV.T;
    let f=[T[0]-E[0],T[1]-E[1],T[2]-E[2]];const fl=Math.hypot(...f);f=f.map(v=>v/fl);let rt=[-f[2],0,f[0]];const rl=Math.hypot(...rt)||1;rt=rt.map(v=>v/rl);
-   const up=[rt[1]*f[2]-rt[2]*f[1],rt[2]*f[0]-rt[0]*f[2],rt[0]*f[1]-rt[1]*f[0]],th=Math.tan(.475),asp=r.width/r.height,d=[0,1,2].map(i=>f[i]+rt[i]*nx*th*asp+up[i]*ny*th);
+   const up=[rt[1]*f[2]-rt[2]*f[1],rt[2]*f[0]-rt[0]*f[2],rt[0]*f[1]-rt[1]*f[0]],th=Math.tan(FOVH()),asp=r.width/r.height,d=[0,1,2].map(i=>f[i]+rt[i]*nx*th*asp+up[i]*ny*th);
    if(d[1]>=-1e-4)return-1;const k=(FY+.887-E[1])/d[1],wx=E[0]+d[0]*k,wz=E[2]+d[2]*k,u=.5-(wx-RLT.x)/1.18,v=.5+(wz-(RLT.z-.3))/1.9;if(u<0||u>1||v<0||v>1)return-1;return hitC(u*512,(1-v)*1024)};
   {let md=null;cv.addEventListener("mousedown",e=>{md=[e.clientX,e.clientY]});
    cv.addEventListener("mouseup",e=>{if(!md||TOUCH||RL.locked){md=null;return}const mv=Math.hypot(e.clientX-md[0],e.clientY-md[1]);md=null;if(mv<6&&RL.seat)rPlace(rayHit(e))});
@@ -2956,7 +2958,7 @@ const easeIO=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x
 function trStart(k){const[x,y,z,ry,rx]=TR_SLOTS[k],L=C(TRUNK_W,M.t(x,y,z),M.ry(ry),M.rx(rx));return{p:tf(L,[0,0,0]),X:nrm(td(L,[1,0,0])),Y:nrm(td(L,[0,1,0]))}}
 // Lage vor der Kamera (wie der Stapel in der Wisch-Ansicht)
 // Abstand vor der Kamera: Cover ca. halbe Bildhöhe, aber höchstens ~70 % der Bildbreite (Hochformat)
-const trD0=()=>{const fr=Math.min(.5,.7*innerWidth/innerHeight);return .32/(fr*2*Math.tan(.475))};
+const trD0=()=>{const fr=Math.min(.5,.7*innerWidth/innerHeight);return .32/(fr*2*Math.tan(FOVH()))};
 function trEnd(k){const e=CAMV.e,f=nrm([CAMV.T[0]-e[0],CAMV.T[1]-e[1],CAMV.T[2]-e[2]]),r=nrm(crs(f,[0,1,0])),u=crs(r,f),a=(TROT[(tIdx+k)%6]||0)*Math.PI/180,
  rr=v3(r,u,0).map((_,i)=>r[i]*Math.cos(a)+u[i]*Math.sin(a)),o=TOFF[(tIdx+k)%6]||[0,0],d0=trD0(),d=d0+k*.012*d0/.62,
  sc=.0012*d0/.62,p=[e[0]+f[0]*d+r[0]*o[0]*sc-u[0]*o[1]*sc,e[1]+f[1]*d+r[1]*o[0]*sc-u[1]*o[1]*sc,e[2]+f[2]*d+r[2]*o[0]*sc-u[2]*o[1]*sc];
@@ -2973,7 +2975,7 @@ function poseOff(T,dx,dy,rot,dz){const e=CAMV.e,f=nrm([CAMV.T[0]-e[0],CAMV.T[1]-
 function poseLerp(A,B,a){const Y=nrm(v3(A.Y,B.Y,a));let X=v3(A.X,B.X,a);const d=dot(X,Y);X=nrm([X[0]-Y[0]*d,X[1]-Y[1]*d,X[2]-Y[2]*d]);return{p:v3(A.p,B.p,a),X,Y}}
 // 3D-Pose eines Covers -> Bildschirm (gleiche Projektion wie die Szene: Sichtwinkel .95)
 function trHTML(id,P3,z){const el=TDOM[id];if(!el||!CAMV)return;const e=CAMV.e,f=nrm([CAMV.T[0]-e[0],CAMV.T[1]-e[1],CAMV.T[2]-e[2]]),r=nrm(crs(f,[0,1,0])),u=crs(r,f),
- W=innerWidth,H=innerHeight,th=Math.tan(.475),rel=[P3.p[0]-e[0],P3.p[1]-e[1],P3.p[2]-e[2]],zc=dot(rel,f);if(zc<.05){el.style.display="none";return}
+ W=innerWidth,H=innerHeight,th=Math.tan(FOVH()),rel=[P3.p[0]-e[0],P3.p[1]-e[1],P3.p[2]-e[2]],zc=dot(rel,f);if(zc<.05){el.style.display="none";return}
  const sx=(dot(rel,r)/(zc*th*(W/H))+1)/2*W,sy=(1-dot(rel,u)/(zc*th))/2*H,sz=.32/(zc*th)*H/2,ang=Math.atan2(dot(P3.X,u),dot(P3.X,r));
  el.style.display="block";el.style.zIndex=z;el.style.width=el.style.height=sz+"px";el.style.transform=`translate(${sx-sz/2}px,${sy-sz/2}px) rotate(${-ang}rad)`;const hw=sz*.72;return sx+hw>0&&sx-hw<W&&sy+hw>0&&sy-hw<H}
 function trunkDraw(D){if(!TRUNK_W)return;const now=performance.now(),el=(now-TRA.t0)/1000,OPEN=1.3,REST=.24;let lid=REST,fly=null,dir=1;
@@ -2986,7 +2988,7 @@ function trunkDraw(D){if(!TRUNK_W)return;const now=performance.now(),el=(now-TRA
  D.push({g:G.box,m:C(TRUNK_W,M.t(0,.935,-1.79),M.rx(lid),M.t(0,.016,-.33),M.s(1.66,.032,.68)),c:hex("#a9aeb4"),in:1,sh:.55});
  // Cover: im Kofferraum liegend, oder im Flug (versetzt nacheinander)
  const inView=TRA.ph==="show";
- if(inView&&CAMV){const dt=Math.min(.05,(now-TRA.lt)/1000),a=1-Math.exp(-dt*14),wpp=(2*trD0()*Math.tan(.475))/innerHeight;TRA.lt=now;
+ if(inView&&CAMV){const dt=Math.min(.05,(now-TRA.lt)/1000),a=1-Math.exp(-dt*14),wpp=(2*trD0()*Math.tan(FOVH()))/innerHeight;TRA.lt=now;
   for(let k=5;k>=0;k--){const id=TRUNK[(tIdx+k)%6];let T=trEnd(k);
    if(k===0&&DRG)T=poseOff(T,DRG.dx*wpp,-DRG.dy*wpp*.3,-DRG.dx*wpp*.9,.02);
    let snap=false,zz=5-k;
@@ -3220,7 +3222,7 @@ function frame(now){requestAnimationFrame(frame);/* immer zuerst: ein Fehler dar
  try{CARA.update()}catch(e){}
  const dpr=Math.min(TOUCH?1.5:2,devicePixelRatio||1)*QS,w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const v=(CAMV=camera()),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);{const on=driving&&SED.lights,h=CAR.h,sh=Math.sin(h),ch=Math.cos(h),W=(lx,ly,lz)=>[CAR.x+ch*lx+sh*lz,ly,CAR.z-sh*lx+ch*lz],hi=SED.lights===2,dy=hi?-.02:-.075,dl=Math.hypot(1,dy);gl.uniform3fv(U.uHP,[...W(.465,.625,2.42),...W(-.465,.625,2.42)]);gl.uniform3fv(U.uHD,[sh/dl,dy/dl,ch/dl]);gl.uniform3fv(U.uHK,on?(hi?[.92,.985,6.5]:[.85,.95,4.2]):[0,0,0]);window.__HL=[[...W(.465,.625,2.42),...W(-.465,.625,2.42)],[sh/dl,dy/dl,ch/dl],on?(hi?[.92,.985,6.5]:[.85,.95,4.2]):[0,0,0]]}  if(ltT()>=LT.CLOSE&&ltE()<12){const a=[];for(let i=0;i<17;i++){const q=UPL[i];a.push(...(q&&(q[2]<0||ltUpX(q[0])>.5)?q:[0,-999,0]))}gl.uniform3fv(U.uUp,new Float32Array(a));LT.upDirty=true}else if(LT.upDirty){gl.uniform3fv(U.uUp,new Float32Array(UPL.concat([[0,-999,0]]).slice(0,18).flat()));LT.upDirty=false}MORSE.cur=morseOn(t);gl.uniform3fv(MORSE.loc||(MORSE.loc=gl.getUniformLocation(pr,"uUp[17]")),MORSE.cur?MLP:[0,-999,0]);  let dd;try{dd=dyn(t)}catch(e){oops(e);dd=[]}DLk=null;gl.uniform1f(U.uDyn,0);DLOUT=dlOut();for(const o of dd){if(o.in||o.unlit)continue;const m=o.m;o.dl=(CASINO.litAt&&CASINO.litAt(m[12],m[14],m[13]))||DLOUT}const all=S.concat(dd);
+ const v=(CAMV=camera()),VPM=M.mul(M.persp(2*FOVH(),w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);{const on=driving&&SED.lights,h=CAR.h,sh=Math.sin(h),ch=Math.cos(h),W=(lx,ly,lz)=>[CAR.x+ch*lx+sh*lz,ly,CAR.z-sh*lx+ch*lz],hi=SED.lights===2,dy=hi?-.02:-.075,dl=Math.hypot(1,dy);gl.uniform3fv(U.uHP,[...W(.465,.625,2.42),...W(-.465,.625,2.42)]);gl.uniform3fv(U.uHD,[sh/dl,dy/dl,ch/dl]);gl.uniform3fv(U.uHK,on?(hi?[.92,.985,6.5]:[.85,.95,4.2]):[0,0,0]);window.__HL=[[...W(.465,.625,2.42),...W(-.465,.625,2.42)],[sh/dl,dy/dl,ch/dl],on?(hi?[.92,.985,6.5]:[.85,.95,4.2]):[0,0,0]]}  if(ltT()>=LT.CLOSE&&ltE()<12){const a=[];for(let i=0;i<17;i++){const q=UPL[i];a.push(...(q&&(q[2]<0||ltUpX(q[0])>.5)?q:[0,-999,0]))}gl.uniform3fv(U.uUp,new Float32Array(a));LT.upDirty=true}else if(LT.upDirty){gl.uniform3fv(U.uUp,new Float32Array(UPL.concat([[0,-999,0]]).slice(0,18).flat()));LT.upDirty=false}MORSE.cur=morseOn(t);gl.uniform3fv(MORSE.loc||(MORSE.loc=gl.getUniformLocation(pr,"uUp[17]")),MORSE.cur?MLP:[0,-999,0]);  let dd;try{dd=dyn(t)}catch(e){oops(e);dd=[]}DLk=null;gl.uniform1f(U.uDyn,0);DLOUT=dlOut();for(const o of dd){if(o.in||o.unlit)continue;const m=o.m;o.dl=(CASINO.litAt&&CASINO.litAt(m[12],m[14],m[13]))||DLOUT}const all=S.concat(dd);
  if(!inCella(P.x,P.z)||P.y>H-.5||driving){/* auch oben auf dem Dach */gl.enable(gl.BLEND);gl.depthMask(false);STAR.draw(VPM,v.e,dpr,t);MOON.draw(v.e);gl.depthMask(true)}
  gl.disable(gl.BLEND);gl.depthMask(true);for(const o of all)if(!o.tr)drawO(o);try{CASINO.draw(VPM,v.e,t)}catch(e){oops(e)}
  gl.enable(gl.BLEND);gl.depthMask(false);for(const o of all)if(o.tr)drawO(o);LIGHTS.draw(VPM,v.e,h,t);gl.depthMask(true)}
