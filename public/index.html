@@ -1390,6 +1390,21 @@ function peerCarCol(){if(!MPC.list||!driving)return;const ax=[Math.sin(CAR.h),Ma
  for(const c of MPC.list){if(Math.hypot(c.x-CAR.x,c.z-CAR.z)>7)continue;const bx=[Math.sin(c.h),Math.cos(c.h)];
   for(const a of[-1.6,0,1.6])for(const bb of[-1.6,0,1.6]){const px=CAR.x+ax[0]*a,pz=CAR.z+ax[1]*a,qx=c.x+bx[0]*bb,qz=c.z+bx[1]*bb,dx=px-qx,dz=pz-qz,d=Math.hypot(dx,dz),R=1.85;
    if(d<R&&d>1e-4){const nx=dx/d,nz=dz/d,pen=R-d;CAR.x+=nx*pen*.6;CAR.z+=nz*pen*.6;const vn=CAR.vx*nx+CAR.vz*nz;if(vn<0){CAR.vx-=1.1*vn*nx;CAR.vz-=1.1*vn*nz;CAR.vx*=.92;CAR.vz*=.92}}}}}
+/* ===== Autogeräusche: Anlassen -> Motor-Loop (Tonhöhe folgt Drehzahl), Blinker-Klick im Blinktakt, Licht-Klick, Turbo ===== */
+const CARA={B:{},F:["click","tick","tock","start","turbo","engine"],on:false,eng:null,st:null,lb:null,
+ url:n=>"audio/car/"+n+(n==="engine"?".wav":".mp3"),
+ ok(){return!!(actx&&AOUT&&musicOn)},
+ load(){for(const n of this.F)if(this.B[n]===undefined){this.B[n]=null;fetch(this.url(n)).then(r=>r.arrayBuffer()).then(a=>actx.decodeAudioData(a)).then(b=>{this.B[n]=b}).catch(()=>{})}},
+ src(n,g,loop){const b=this.B[n];if(!b)return null;const s=actx.createBufferSource(),gn=actx.createGain();s.buffer=b;s.loop=!!loop;gn.gain.value=g;s.connect(gn);gn.connect(AOUT);s.start();return{s,gn}},
+ play(n,g=.6){if(!this.ok())return;this.load();this.src(n,g)},
+ stop(o,t=.35){if(!o)return;try{const n=actx.currentTime;o.gn.gain.cancelScheduledValues(n);o.gn.gain.setValueAtTime(o.gn.gain.value,n);o.gn.gain.linearRampToValueAtTime(0,n+t);o.s.stop(n+t+.05)}catch(e){}},
+ update(){if(!actx)return;this.load();const want=driving&&this.ok(),n=actx.currentTime;
+  if(want&&!this.on){this.on=true;this.st=this.src("start",.7);this.t0=n;this.eng=null}
+  if(!want&&this.on){this.on=false;this.stop(this.st);this.stop(this.eng);this.st=this.eng=null}
+  if(this.on&&!this.eng&&n-this.t0>2.2&&this.B.engine){this.eng=this.src("engine",0,true);if(this.eng){this.eng.gn.gain.linearRampToValueAtTime(.42,n+1.6)}if(this.st){this.st.gn.gain.setValueAtTime(this.st.gn.gain.value,n);this.st.gn.gain.linearRampToValueAtTime(0,n+1.8)}}
+  if(this.eng&&n-this.t0>4){const r=Math.max(800,SEDP.rpm||900);this.eng.s.playbackRate.setTargetAtTime(.82+(r-900)/5900*.62,n,.08);this.eng.gn.gain.setTargetAtTime(.32+(SED.thr||0)*.22,n,.15)}
+  const b=SED.blink();if(driving&&SED.ind&&this.ok()){if(this.lb!==null&&b!==this.lb)this.src(b?"tick":"tock",.55)}this.lb=SED.ind?b:null}};
+window.CARA=CARA;
 const BEAMT=(()=>{const c=document.createElement("canvas");c.width=128;c.height=256;const x=c.getContext("2d"),g=x.createRadialGradient(64,256,8,64,256,250);g.addColorStop(0,"rgba(255,240,210,.9)");g.addColorStop(1,"rgba(255,240,210,0)");x.fillStyle=g;x.beginPath();x.moveTo(52,256);x.lineTo(0,0);x.lineTo(128,0);x.lineTo(76,256);x.closePath();x.fill();return tex(c)})();
 /* Lackfarbe aus Richards Shop */
 const CAR={x:19,z:33.45,h:0,vx:0,vz:0,yr:0,roll:0,rv:0,spin:0,st:0};const CAR2={...CAR,x:1e5,z:1e5};/* zweites Auto stillgelegt (weit weg, nicht gezeichnet) *//* zweites Auto: Zustände werden beim Einsteigen getauscht */const carSwap=()=>{for(const k in CAR){const t=CAR[k];CAR[k]=CAR2[k];CAR2[k]=t}};
@@ -2737,7 +2752,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    body.introLock .carB,body.pre .carB{visibility:hidden}`;document.head.append(ccss);
   const mkB=(cls)=>{const b=el("button","carB "+cls,"");b.hidden=true;b.tabIndex=-1;b.addEventListener("contextmenu",e=>e.preventDefault());document.body.append(b);return b};
   const tbB=mkB("tb"),drB=mkB("dr");
-  const turboGo=()=>{if(!driving||!cHas("turbo"))return;const t=now();if(t-TBo.t0<TD+TCD)return;TBo.t0=t};window.__turboGo=turboGo;window.__tb=()=>({own:cHas("turbo"),t0:TBo.t0,TD,TCD,now:now()});
+  const turboGo=()=>{if(!driving||!cHas("turbo"))return;const t=now();if(t-TBo.t0<TD+TCD)return;TBo.t0=t;try{window.CARA.play("turbo",.75)}catch(e){}};window.__turboGo=turboGo;window.__tb=()=>({own:cHas("turbo"),t0:TBo.t0,TD,TCD,now:now()});
   tbB.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();turboGo()});
   drB.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();drHold=true;try{drB.setPointerCapture(e.pointerId)}catch(_){}});for(const ev of["pointerup","pointercancel","lostpointercapture"])drB.addEventListener(ev,()=>{drHold=false});
   const boosting=()=>driving&&cHas("turbo")&&now()-TBo.t0<TD,drifting=()=>driving&&cHas("drift")&&(drHold||keys.has(" "));
@@ -3183,6 +3198,7 @@ function frame(now){requestAnimationFrame(frame);/* immer zuerst: ein Fehler dar
  // Auflösung automatisch anpassen: unter ~50 Bildern/s etwas runter, bei Luft langsam wieder hoch
  qT+=dt;qN++;if(qT>1.5){const avg=qT/qN;if(avg>1/50&&QS>.55){QS=Math.max(.55,QS*.85);qGood=0}else if(avg<1/57){if(++qGood>=4&&QS<1){QS=Math.min(1,QS*1.08);qGood=0}}else qGood=0;qT=0;qN=0}
  if(started&&!modal)try{update(dt)}catch(e){oops(e)}
+ try{CARA.update()}catch(e){}
  const dpr=Math.min(TOUCH?1.5:2,devicePixelRatio||1)*QS,w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const v=(CAMV=camera()),VPM=M.mul(M.persp(.95,w/h,.3,400),M.look(v.e,v.T));gl.uniformMatrix4fv(U.uVP,false,VPM);gl.uniform3fv(U.uEye,v.e);{const on=driving&&SED.lights,h=CAR.h,sh=Math.sin(h),ch=Math.cos(h),W=(lx,ly,lz)=>[CAR.x+ch*lx+sh*lz,ly,CAR.z-sh*lx+ch*lz],hi=SED.lights===2,dy=hi?-.02:-.075,dl=Math.hypot(1,dy);gl.uniform3fv(U.uHP,[...W(.465,.625,2.42),...W(-.465,.625,2.42)]);gl.uniform3fv(U.uHD,[sh/dl,dy/dl,ch/dl]);gl.uniform3fv(U.uHK,on?(hi?[.92,.985,6.5]:[.85,.95,4.2]):[0,0,0]);window.__HL=[[...W(.465,.625,2.42),...W(-.465,.625,2.42)],[sh/dl,dy/dl,ch/dl],on?(hi?[.92,.985,6.5]:[.85,.95,4.2]):[0,0,0]]}  if(ltT()>=LT.CLOSE&&ltE()<12){const a=[];for(let i=0;i<17;i++){const q=UPL[i];a.push(...(q&&(q[2]<0||ltUpX(q[0])>.5)?q:[0,-999,0]))}gl.uniform3fv(U.uUp,new Float32Array(a));LT.upDirty=true}else if(LT.upDirty){gl.uniform3fv(U.uUp,new Float32Array(UPL.concat([[0,-999,0]]).slice(0,18).flat()));LT.upDirty=false}MORSE.cur=morseOn(t);gl.uniform3fv(MORSE.loc||(MORSE.loc=gl.getUniformLocation(pr,"uUp[17]")),MORSE.cur?MLP:[0,-999,0]);  let dd;try{dd=dyn(t)}catch(e){oops(e);dd=[]}DLk=null;gl.uniform1f(U.uDyn,0);DLOUT=dlOut();for(const o of dd){if(o.in||o.unlit)continue;const m=o.m;o.dl=(CASINO.litAt&&CASINO.litAt(m[12],m[14],m[13]))||DLOUT}const all=S.concat(dd);
@@ -3226,7 +3242,7 @@ body.drv.sedPC #sedKeys{display:block}#sedKeys b{color:#ffd23f;font-weight:700}
 </style>
 <div id="sedTop"><button data-a="l">Lights</button><button data-a="il">◀</button><button data-a="hz">⚠</button><button data-a="ir">▶</button><button data-a="c">Cam</button><button data-a="x" class="ex">Exit</button></div>
 <div id="sedKeys"><b>W</b>/<b>S</b> gas · brakes &nbsp; <b>A</b>/<b>D</b> left · right &nbsp; <b>Space</b> drift &nbsp; <b>T</b> turbo<br><b>L</b> lights &nbsp; <b>←</b>/<b>→</b> indicators &nbsp; <b>H</b> hazards &nbsp; <b>C</b> camera &nbsp; <b>E</b> exit</div>
-<script>{const SED=window.SED||{};const act=a=>{if(a==="l")SED.lights=(SED.lights+1)%3;else if(a==="il")SED.ind=SED.ind===1?0:1;else if(a==="ir")SED.ind=SED.ind===2?0:2;else if(a==="hz")SED.ind=SED.ind===3?0:3;else if(a==="c")SED.cam=(SED.cam+1)%3;else if(a==="x")document.getElementById("eBtn").click();
+<script>{const SED=window.SED||{};const act=a=>{if(a==="l"){SED.lights=(SED.lights+1)%3;try{window.CARA.play("click",.6)}catch(e){}}else if(a==="il")SED.ind=SED.ind===1?0:1;else if(a==="ir")SED.ind=SED.ind===2?0:2;else if(a==="hz")SED.ind=SED.ind===3?0:3;else if(a==="c")SED.cam=(SED.cam+1)%3;else if(a==="x")document.getElementById("eBtn").click();
  document.querySelectorAll("#sedTop button").forEach(b=>b.classList.toggle("on",(b.dataset.a==="l"&&SED.lights>0)||(b.dataset.a==="hz"&&SED.ind===3)||(b.dataset.a==="il"&&SED.ind===1)||(b.dataset.a==="ir"&&SED.ind===2)))};
  document.body.classList.add(matchMedia("(pointer:coarse)").matches?"sedT":"sedPC");
  document.querySelectorAll("#sedTop button").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();act(b.dataset.a)}));
