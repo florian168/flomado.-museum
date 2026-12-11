@@ -6,11 +6,48 @@ const MAX = 10, MAX_LEN = 200, MIN_GAP = 40; // ms zwischen Nachrichten pro Spie
 // Private Besucherliste: nur mit dem geheimen Schlüssel abrufbar (hier steht nur seine SHA-256-Prüfsumme)
 const STATS_HASH = "72912b5f59ca8ca6cc49fda21bd9d8c95bde1f380bef39e47c792f162380e1d9";
 const DEVS = ["phone", "tablet", "computer"], MODES = ["online", "offline"];
+// Gemeinsamer Slot-Jackpot für alle Lobbys: Start 1000 $, jeder Dreh (5 $) legt 1 $ drauf, 777 gewinnt alles; danach startet er bei 0 $
+const JP_SEED = 5000, JP_BONUS = 5000, JP_VER = 3, JP_ADD = 2, JP_SPIN_GAP = 2000, JP_HIT_WINDOW = 10000, JP_HIT_GAP = 60000;
 async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 export class Lobby {
-  constructor(state) { this.state = state; this.lastMsg = new Map(); }
+  constructor(state) { this.state = state; this.lastMsg = new Map(); this.jpSpin = new Map(); this.jpHit = new Map(); }
+
+  jp(add) {
+    const sql = this.state.storage.sql;
+    sql.exec("CREATE TABLE IF NOT EXISTS jp(k INTEGER PRIMARY KEY, v INTEGER)");
+    sql.exec("INSERT OR IGNORE INTO jp VALUES(1,?)", JP_SEED);
+    // einmalig: laufenden Jackpot auf den Bonus-Startwert setzen (k=3 = Versionsmerker)
+    const ver = sql.exec("SELECT v FROM jp WHERE k=3").toArray();
+    if (!ver.length || ver[0].v < JP_VER) { sql.exec("UPDATE jp SET v=? WHERE k=1", JP_BONUS); sql.exec("INSERT OR REPLACE INTO jp VALUES(3,?)", JP_VER); }
+    if (add === "reset") { sql.exec("UPDATE jp SET v=? WHERE k=1", JP_BONUS);/* neuer Jackpot startet mit 5000 $ Bonus */ sql.exec("INSERT OR REPLACE INTO jp VALUES(2,?)", Date.now()); }
+    else if (add) sql.exec("UPDATE jp SET v=v+? WHERE k=1", add);
+    return sql.exec("SELECT v FROM jp WHERE k=1").one().v;
+  }
+
+  // Zeitpunkt des letzten Jackpot-Gewinns (ms, 0 = noch nie)
+  jpTime() { const r = this.state.storage.sql.exec("SELECT v FROM jp WHERE k=2").toArray(); return r.length ? r[0].v : 0; }
+
+  // Jackpot-Nachrichten: "J|s" = ein Dreh, "J|h" = 777 getroffen. Antworten: "J|v|Betrag" an alle, "J|w|Betrag" an den Gewinner, "J|x|Betrag" an alle anderen
+  jackpot(ws, a, msg) {
+    const now = Date.now();
+    if (msg === "J|s") {
+      if (now - (this.jpSpin.get(a.id) || 0) < JP_SPIN_GAP) return;
+      this.jpSpin.set(a.id, now);
+      this.all("J|v|" + this.jp(JP_ADD));
+    } else if (msg === "J|h") {
+      // nur nach einem eigenen Dreh kurz davor, höchstens einmal pro Minute
+      if (now - (this.jpSpin.get(a.id) || 0) > JP_HIT_WINDOW || now - (this.jpHit.get(a.id) || 0) < JP_HIT_GAP) return;
+      this.jpHit.set(a.id, now);
+      const won = this.jp(0); this.jp("reset");
+      try { ws.send("J|w|" + won); } catch (e) {}
+      for (const o of this.state.getWebSockets()) if (o !== ws) { try { o.send("J|x|" + won); } catch (e) {} }
+      this.all("J|v|" + this.jp(0)); this.all("J|t|" + this.jpTime());
+    }
+  }
+
+  all(text) { for (const o of this.state.getWebSockets()) { try { o.send(text); } catch (e) {} } }
 
   // Besucherzähler: jedes Gerät zählt nur einmal (zufällige Geräte-ID aus dem Browser, keine IP-Adressen)
   visits(id) {
@@ -78,12 +115,14 @@ table{border-collapse:collapse;width:100%;max-width:760px}th,td{text-align:left;
     this.state.acceptWebSocket(server, ["r" + room]);
     server.serializeAttachment({ id, room });
     server.send("W|" + id + "|" + room);
+    try { server.send("J|v|" + this.jp(0)); server.send("J|t|" + this.jpTime()); } catch (e) {}
     return new Response(null, { status: 101, webSocket: client });
   }
 
   webSocketMessage(ws, msg) {
     if (typeof msg !== "string" || msg.length > MAX_LEN) return;
     const a = ws.deserializeAttachment(); if (!a) return;
+    if (msg.startsWith("J|")) return this.jackpot(ws, a, msg);
     const now = Date.now(), last = this.lastMsg.get(a.id) || 0;
     if (now - last < MIN_GAP) return;
     this.lastMsg.set(a.id, now);
@@ -95,7 +134,7 @@ table{border-collapse:collapse;width:100%;max-width:760px}th,td{text-align:left;
 
   leave(ws) {
     const a = ws.deserializeAttachment(); if (!a) return;
-    this.lastMsg.delete(a.id);
+    this.lastMsg.delete(a.id); this.jpSpin.delete(a.id); this.jpHit.delete(a.id);
     this.broadcast(ws, a.room, "L|" + a.id);
   }
 
