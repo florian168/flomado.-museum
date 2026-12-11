@@ -2710,12 +2710,12 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
     x.textAlign="right";x.fillStyle="#f2c14e";x.fillText(j.pay+" $",w-52,y);x.font="400 26px Inter, Arial, sans-serif";x.textAlign="left";x.fillStyle=JB.done[i]?"#9fd49a":JB.act===i?"#f2c14e":"rgba(245,245,235,.55)";x.fillText(jRow(i),88,y+36)});
    x.fillStyle=JB.bonus?"#9fd49a":"#f2c14e";x.font="600 34px Inter, Arial, sans-serif";x.textAlign="center";x.fillText(JB.bonus?"all 3 jobs done · bonus paid ✓":"finish all 3 jobs: +"+BONUS+" $ bonus",w/2,h-62);
    x.fillStyle="rgba(245,245,235,.55)";x.font="400 24px Inter, Arial, sans-serif";x.fillText("step up to the board to take a job",w/2,h-22);up(c,JS.JT.t)};
-  /* --- Großansicht der Tafel (wie Kofferraum/Besucherzähler) mit "confirm" je Job --- */
-  const JV=el("div","jobV");JV.style.display="none";JV.innerHTML='<div class="jvBox"><button class="jvX">✕</button><h2>JOB OFFERS</h2><canvas class="jvClk" width="512" height="128"></canvas><div class="jvRows"></div><div class="jvBonus"></div></div>';document.body.append(JV);
+  /* --- Großansicht der Tafel (wie Kofferraum/Besucherzähler) mit "accept" je Job --- */
+  const JV=el("div","jobV");JV.style.display="none";JV.innerHTML='<div class="jvBox"><button class="jvX">✕</button><h2>click accept to start job</h2><canvas class="jvClk" width="512" height="128"></canvas><div class="jvRows"></div><div class="jvBonus"></div></div>';document.body.append(JV);
   const jvRows=JV.querySelector(".jvRows"),jvBonus=JV.querySelector(".jvBonus"),jvClk=JV.querySelector(".jvClk");JV.querySelector(".jvX").onclick=()=>jvClose();JV.addEventListener("click",e=>{if(e.target===JV)jvClose()});
-  const jvRowEls=JOBS.map((j,i)=>{const r=el("div","jvRow"),a=el("div","jvTxt"),b=btn("confirm",()=>jobTake(i));b.classList.add("jvBtn");a.innerHTML="<b></b><span></span><i></i>";r.append(a,b);jvRows.append(r);return{a,b}});
+  const jvRowEls=JOBS.map((j,i)=>{const r=el("div","jvRow"),a=el("div","jvTxt"),b=btn("accept",()=>jobTake(i));b.classList.add("jvBtn");a.innerHTML="<b></b><span></span><i></i>";r.append(a,b);jvRows.append(r);return{a,b}});
   const jvFill=()=>{JOBS.forEach((j,i)=>{const e=jvRowEls[i],[b,s,t]=e.a.children;b.textContent=j.name;s.textContent=j.pay+" $";t.textContent=jRow(i);const done=!!JB.done[i],act=JB.act===i;
-    e.b.textContent=done?"done ✓":act?"active":"confirm";e.b.disabled=done||act;e.a.parentNode.classList.toggle("on",act);e.a.parentNode.classList.toggle("ok",done)});
+    e.b.textContent=done?"done ✓":act?"active":"accept";e.b.disabled=done||act;e.a.parentNode.classList.toggle("on",act);e.a.parentNode.classList.toggle("ok",done)});
    jvBonus.textContent=JB.bonus?"all 3 jobs done · "+BONUS+" $ bonus paid ✓":"finish all 3 jobs: +"+BONUS+" $ bonus";drawClock(jvClk)};
   const jvOpen=()=>{show("jobV");JV.style.display="";jvFill()};
   const jvClose=()=>{JV.style.display="none";if(modal==="jobV")show(null);if(!TOUCH)try{const pl=cv.requestPointerLock();pl&&pl.catch&&pl.catch(()=>{})}catch(e){}};
@@ -3269,6 +3269,7 @@ body.drv.sedT #sedTop{display:flex}
 /* Job-Tafel: passt auch aufs Handy quer (niedrige Höhe) – kompakter, notfalls scrollbar */
 body .jobV{padding:calc(var(--sat) + 8px) calc(var(--sar) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(var(--sal) + 8px)}
 body .jvBox{max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+body .jvBox h2{font-size:clamp(18px,4.6vw,30px);letter-spacing:.03em;padding:0 30px}/* längerer Titel: passt neben das ✕ */
 @media(max-height:520px){
  body .jvBox{width:min(640px,100%);border-width:6px;padding:8px 16px 10px}
  body .jvBox h2{font-size:20px;margin:0 0 4px}
