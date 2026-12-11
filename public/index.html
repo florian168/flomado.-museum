@@ -1383,6 +1383,7 @@ function peerCarsDraw(D,t){const list=[];for(const p of MP.peers.values()){const
   for(const q of DCAR){if(far&&q.lod)continue;const L=fl&64?SED.look(q,S):null;D.push({...q,c:L?L.c:bc&&q.body?bc:q.c,unlit:L?1:q.unlit,m:M.mul(CW,q.m0),nm:null})}
   for(const q of DWH){const[wx,wz]=q.wh,piv=[wx,.31,wz];D.push({...q,m:C(CB,M.t(...piv),M.ry(wz>0?c.st:0),M.rx(c.spin),M.t(-piv[0],-piv[1],-piv[2]),q.m),nm:null})}
   if(!far)for(const q of DSW)D.push({...q,m:C(CW,M.t(...q.t),rotAxis(q.axis,c.st*4.5)),nm:null});
+  if(!far&&p.b&&(p.b[8]&8)){/* Fahrer sichtbar für alle */const tmp=[],fg=figure(tmp,C(M.t(.37,.5-.98*.68,-.12),M.s(.68,.68,.68)),[1.1,1.1,1.1],0,0,t,{st:1,dv:1,suit:CASINO.game.peerOutfit(p.b,false)});for(const q of tmp)D.push({...q,m:M.mul(CW,q.m),nm:null});const hd=M.mul(CW,fg.hd);if(p.b[8]&32)HAT.model(D,C(hd,M.t(0,.13,0),M.rz(.1),M.rx(-.06)));else if(p.b[8]&4)CAP.model(D,C(hd,M.t(0,.07,0),M.rx(-.12)))}
   CASINO.car.peerDraw(D,CW,c.col,c.mods|0);if(fl&64)sedGlow(D,CW,CB,S);
   D.push({g:G.quad,m:C(M.t(c.x,.02,c.z),M.ry(c.h),M.rx(-Math.PI/2),M.s(2.4,5.6,1)),c:[0,0,0],tex:blob,tr:1})}
  MPC.list=list;
