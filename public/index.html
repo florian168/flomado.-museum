@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -134,6 +134,7 @@ body.introLock .hud,body.introLock .joy,body.introLock .help,body.introLock .ebt
 .knob{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(0,0,0,.2);pointer-events:none}
 .ebtn{position:fixed;right:calc(var(--sar) + 28px);bottom:calc(36px + var(--sab) - var(--gb));width:84px;height:84px;border-radius:50%;justify-content:center;font-size:14px}
 canvas{touch-action:none}
+html,body,button,.btn,a{touch-action:manipulation}/* Doppeltippen zoomt nie (Handy quer: Knöpfe schnell hintereinander) */
 .btn.na{background:#d9d9d9;color:#6b6b6b;cursor:not-allowed;pointer-events:none}
 .tacho{position:fixed;inset:auto calc(var(--sar) + 18px) calc(14px + var(--sab) - var(--gb)) auto;width:220px;height:220px;pointer-events:none;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
 @media(max-height:520px),(max-width:600px){.tacho{width:150px;height:150px}}
@@ -3229,12 +3230,19 @@ requestAnimationFrame(frame);
 // Touch: Joystick links, Wischen zum Umschauen
 if(TOUCH){$("joy").hidden=false;document.querySelector(".help").hidden=true;$("openList").textContent="Albums";$("eBtn").textContent="View";
  const jb=$("joy"),kn=$("knob");let jid=null;
- jb.addEventListener("pointerdown",e=>{jid=e.pointerId;jb.setPointerCapture(jid);mv(e)});
+ jb.addEventListener("pointerdown",e=>{e.preventDefault();jid=e.pointerId;try{jb.setPointerCapture(jid)}catch(_){}mv(e)});
+ /* Handy quer: ohne Pointer-Capture (manche Browser) weiter folgen, auch wenn der Daumen über den Rand rutscht */
+ addEventListener("pointermove",e=>{if(e.pointerId===jid&&e.target!==jb)mv(e)},true);
  const mv=e=>{if(e.pointerId!==jid)return;const r=jb.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;kn.style.transform=`translate(${x*36}px,${y*36}px)`};
  jb.addEventListener("pointermove",mv);const end=e=>{if(e&&e.pointerId!==jid)return;jid=null;jx=jy=0;kn.style.transform=""};jb.addEventListener("pointerup",end);jb.addEventListener("pointercancel",end);
  /* Joystick darf nie "hängen": Finger verloren, Intro/Homepage/Fenster drüber → loslassen */
- jb.addEventListener("lostpointercapture",end);addEventListener("pointerup",end,true);addEventListener("pointercancel",end,true);
- setInterval(()=>{if(jid===null&&!jx&&!jy)return;const b=document.body.classList;if(modal||b.contains("introLock")||b.contains("pre")||document.hidden)end()},150);
+ addEventListener("pointerup",end,true);addEventListener("pointercancel",end,true);
+ /* Kein Finger mehr auf dem Display → Joystick sicher loslassen (sonst läuft man manchmal endlos geradeaus) */
+ const allUp=e=>{if(!e.touches||e.touches.length===0)end()};addEventListener("touchend",allUp,true);addEventListener("touchcancel",allUp,true);
+ for(const ev of["orientationchange","blur"])addEventListener(ev,()=>end());document.addEventListener("fullscreenchange",()=>end());document.addEventListener("webkitfullscreenchange",()=>end());
+ /* Zwei Daumen (Joystick + Umschauen) dürfen die Seite nie zoomen: iOS ignoriert user-scalable=no */
+ for(const ev of["gesturestart","gesturechange","gestureend"])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+ document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false}); setInterval(()=>{if(jid===null&&!jx&&!jy)return;const b=document.body.classList;if(modal||b.contains("introLock")||b.contains("pre")||document.hidden)end()},150);
  let lid=null,lx=0,ly=0;cv.addEventListener("pointerdown",e=>{lid=e.pointerId;lx=e.clientX;ly=e.clientY});
  cv.addEventListener("pointermove",e=>{if(e.pointerId!==lid||modal)return;cy-=(e.clientX-lx)*.006;cp=Math.min(1.05,Math.max(window.__cpmin??-.15,cp+(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY});
  cv.addEventListener("pointerup",()=>lid=null);$("eBtn").onclick=()=>{if(CASINO.key())return;if(near===-6&&!driving){show("cntV")}else if(near===-8&&!driving){show("posterV")}else if(near===-5&&!driving){openPad()}else if(near===-4&&!driving){openTrunk()}else if(driving||near===-3){carAct()}else if(near===-2){trig()}else if(near>=0){fromList=false;(CASINO.game.albumSeen(near),openAlbum(near))}}}
