@@ -2711,7 +2711,7 @@ void main(){vec4 t=uTex>.5?texture2D(uT,vU):vec4(1.);vec3 b=uC*t.rgb,N=normalize
    x.fillStyle=JB.bonus?"#9fd49a":"#f2c14e";x.font="600 34px Inter, Arial, sans-serif";x.textAlign="center";x.fillText(JB.bonus?"all 3 jobs done · bonus paid ✓":"finish all 3 jobs: +"+BONUS+" $ bonus",w/2,h-62);
    x.fillStyle="rgba(245,245,235,.55)";x.font="400 24px Inter, Arial, sans-serif";x.fillText("step up to the board to take a job",w/2,h-22);up(c,JS.JT.t)};
   /* --- Großansicht der Tafel (wie Kofferraum/Besucherzähler) mit "accept" je Job --- */
-  const JV=el("div","jobV");JV.style.display="none";JV.innerHTML='<div class="jvBox"><button class="jvX">✕</button><h2>click accept to start job</h2><canvas class="jvClk" width="512" height="128"></canvas><div class="jvRows"></div><div class="jvBonus"></div></div>';document.body.append(JV);
+  const JV=el("div","jobV");JV.style.display="none";JV.innerHTML='<div class="jvBox"><button class="jvX">✕</button><h2>CLICK ACCEPT TO START JOB</h2><canvas class="jvClk" width="512" height="128"></canvas><div class="jvRows"></div><div class="jvBonus"></div></div>';document.body.append(JV);
   const jvRows=JV.querySelector(".jvRows"),jvBonus=JV.querySelector(".jvBonus"),jvClk=JV.querySelector(".jvClk");JV.querySelector(".jvX").onclick=()=>jvClose();JV.addEventListener("click",e=>{if(e.target===JV)jvClose()});
   const jvRowEls=JOBS.map((j,i)=>{const r=el("div","jvRow"),a=el("div","jvTxt"),b=btn("accept",()=>jobTake(i));b.classList.add("jvBtn");a.innerHTML="<b></b><span></span><i></i>";r.append(a,b);jvRows.append(r);return{a,b}});
   const jvFill=()=>{JOBS.forEach((j,i)=>{const e=jvRowEls[i],[b,s,t]=e.a.children;b.textContent=j.name;s.textContent=j.pay+" $";t.textContent=jRow(i);const done=!!JB.done[i],act=JB.act===i;
@@ -3269,7 +3269,7 @@ body.drv.sedT #sedTop{display:flex}
 /* Job-Tafel: passt auch aufs Handy quer (niedrige Höhe) – kompakter, notfalls scrollbar */
 body .jobV{padding:calc(var(--sat) + 8px) calc(var(--sar) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(var(--sal) + 8px)}
 body .jvBox{max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-body .jvBox h2{font-size:clamp(18px,4.6vw,30px);letter-spacing:.03em;padding:0 30px}/* längerer Titel: passt neben das ✕ */
+body .jvBox h2{font-size:clamp(12px,3.75vw,30px);letter-spacing:.03em;padding:0 30px;white-space:nowrap}/* längerer Titel: passt neben das ✕ */
 @media(max-height:520px){
  body .jvBox{width:min(640px,100%);border-width:6px;padding:8px 16px 10px}
  body .jvBox h2{font-size:20px;margin:0 0 4px}
