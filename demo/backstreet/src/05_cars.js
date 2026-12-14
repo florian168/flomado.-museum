@@ -91,7 +91,15 @@
    if(car.roofY)roof=car.roofY;if(roof>8)roof=seatTop+1.1;const FB=figBounds(),room=roof-.06,flo=spec.floor+.015;/* Füße über dem Kabinenboden, Kopf unter dem Dach */
    let k=.68,base=seatTop-.02-.98*k;if(base+FB[0]*k<flo)base=flo-FB[0]*k;if(base+FB[1]*k>room)base=Math.max(flo-FB[0]*k,room-FB[1]*k);if(base+FB[1]*k>room){k=Math.max(.5,(room-flo)/(FB[1]-FB[0]));base=flo-FB[0]*k}
    const pel=base+.98*k,pz=seatZ-.1,drv=C(M.t(dX,base,pz),M.s(k,k,k)),eye=[dX,pel+.92*k+.045,pz-.1];
-   MODEL[id]={body,wh,sw,drv,eye,dbg:{roof,seatTop,floor:spec.floor,feet:base+FB[0]*k,head:base+FB[1]*k,k}};if(FS.act===id)useCar()};
+   /* Scheinwerfer/Rücklichter aus der echten Geometrie: Lampen-Vertices vorn bzw. hinten, nach x gruppiert (1, 2, 4 … Lampen je nach Modell) */
+   const LV=[],TV=[];for(const p of car.parts){if(p.wheel)continue;const t=p.translation,Pp=p.positions;for(const g of p.groups){const nm=MAT[g.material].name,dst=nm==="lamp"||nm==="reflector"?LV:nm==="tailred"?TV:null;if(!dst)continue;
+     const I=g.indices;for(let k=0;k<I.length;k+=3){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;for(let e=0;e<3;e++){const v=I[k+e],x=Pp[3*v]+t[0],y=Pp[3*v+1]+t[1],z=Pp[3*v+2]+t[2];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);z0=Math.min(z0,z);z1=Math.max(z1,z)}dst.push([x0,x1,y0,y1,z0,z1])}}}
+   /* Dreiecke als x-Intervalle zusammenfassen: überlappende (±4 cm) gehören zu einer Lampe */
+   const clus=(V,f)=>{if(!V.length)return[];let zE=f?-1e9:1e9;for(const v of V)zE=f?Math.max(zE,v[5]):Math.min(zE,v[4]);const U=V.filter(v=>f?v[5]>zE-.9:v[4]<zE+.9).sort((a,b)=>a[0]-b[0]),out=[];
+    for(const v of U){const c=out[out.length-1];if(c&&v[0]<=c[1]+.04){c[1]=Math.max(c[1],v[1]);c[2]=Math.min(c[2],v[2]);c[3]=Math.max(c[3],v[3]);c[4]=Math.min(c[4],v[4]);c[5]=Math.max(c[5],v[5])}else out.push(v.slice())}
+    return out.map(c=>[(c[0]+c[1])/2,(c[2]+c[3])/2,f?c[5]:c[4],(c[1]-c[0])/2,(c[3]-c[2])/2])};
+   const hl=clus(LV,1),tl=clus(TV,0),hlp=hl.length>1?[hl[0],hl[hl.length-1]].map(q=>[q[0],q[1],q[2]+.02]):hl.length&&hl[0][3]>.3?[-1,1].map(sx=>[hl[0][0]+sx*hl[0][3]*.8,hl[0][1],hl[0][2]+.02]):hl.map(q=>[q[0],q[1],q[2]+.02]);
+   MODEL[id]={body,wh,sw,drv,eye,hl,tl,hlp,dbg:{roof,seatTop,floor:spec.floor,feet:base+FB[0]*k,head:base+FB[1]*k,k}};if(FS.act===id)useCar()};
   /* ai-slop shop: Autos im Hintergrund bauen (Web Worker mit dem Slop-Generator). Ausstellungsmodell = alles je Material zusammengefasst (wenige Draw-Calls);
      Fahrmodell (Räder einzeln) nur für das eigene Auto. Ersatz ohne Worker: direkt bauen. */
   const DISP={},SQ=[],SB=new Set();let WK=null,wkBusy=false;
@@ -212,4 +220,4 @@
    act:()=>{if(FS.act===c.id){FS.act="";save();useCar();PAPER.refresh();toast("the Seven is your car again",3200);return}
     if(!FS.own.includes(c.id)){const g=CASINO.game;const pr=c.slop?1000:PRICE;if(g.bal()<pr){toast("not enough balance – "+c.name+" costs "+(c.slop?"1,000 $":"10,000 $"),3000);return}g.addBal(-pr);FS.own.push(c.id);SND.clink()}
     FS.act=c.id;save();useCar();PAPER.refresh();toast(c.name+" is now your car – find it where you parked. Tuning & colors only work on the Seven.",5200)}}));
-  return{}})();
+  return{MODEL,DISP,slopWant,ALL,CARS,SLOP}})();

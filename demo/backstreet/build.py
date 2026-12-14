@@ -12,7 +12,8 @@ def R(a, b, n=1):
     global s
     assert s.count(a) == n, (s.count(a), a[:90])
     s = s.replace(a, b)
-mod = ''.join(open(f).read() for f in sorted(glob.glob(os.path.join(HERE, 'src', '*.js'))))
+# src/*.demo.js (z. B. NPC-Verkehr) nur in der Demo, nie im Live-Build
+mod = ''.join(open(f).read() for f in sorted(glob.glob(os.path.join(HERE, 'src', '*.js'))) if not (LIVE and f.endswith('.demo.js')))
 fam = open(os.path.join(HERE, 'famgen.js')).read() if os.path.exists(os.path.join(HERE, 'famgen.js')) else ''
 # Generator der Seven-Familie als eigenes Script vor dem Spiel
 if fam:
@@ -65,6 +66,9 @@ R('boost:boosting,drift:drifting,col:()=>CS.col>=0?hex(CCOL[CS.col][1]):null', '
 R('*thr*(boost?1.8:1)', '*thr*(boost?1.8:1)*(window.__fam?window.__fam.acc:1)')
 R('<style>\nbody.drv .hud', '<style>\nbody.bkUI .help,body.bkUI #joy{display:none!important}\nbody.drv .hud')
 R('figure(tmp,C(M.t(.37,.5-.98*.68,-.12),M.s(.68,.68,.68)),[1.1,1.1,1.1],0,0,t,{st:1,dv:1,nh:', 'figure(tmp,window.__famD&&window.__famD.drv?window.__famD.drv:C(M.t(.37,.5-.98*.68,-.12),M.s(.68,.68,.68)),[1.1,1.1,1.1],0,0,t,{st:1,dv:1,nh:', 1)
+# Scheinwerfer-Licht des eigenen Autos: bei Familien-/Slop-Autos an den echten Lampen (1 oder 2), nicht an den Seven-Positionen
+R('gl.uniform3fv(U.uHP,[...W(.465,.625,2.42),...W(-.465,.625,2.42)]);', 'const HLP=window.__famD&&window.__famD.hlp?(window.__famD.hlp.length?[...W(...window.__famD.hlp[0]),...(window.__famD.hlp[1]?W(...window.__famD.hlp[1]):[0,-999,0])]:[0,-999,0,0,-999,0]):[...W(.465,.625,2.42),...W(-.465,.625,2.42)];gl.uniform3fv(U.uHP,HLP);', 1)
+R('window.__HL=[[...W(.465,.625,2.42),...W(-.465,.625,2.42)],', 'window.__HL=[HLP,', 1)
 R('cam===1?W(.37,1.17,-.22)', 'cam===1?(window.__famD&&window.__famD.eye?W(...window.__famD.eye):W(.37,1.17,-.22))', 1)
 R('CASINO.game.logoMe(D,fg,ins);', 'CASINO.game.logoMe(D,fg,ins);BACK.hair(D,fg.hd,ins);', 1)
 R('else{const hd=M.mul(CW,fg.hd);capDraw(D,t,hd,false);', 'else{const hd=M.mul(CW,fg.hd);capDraw(D,t,hd,false);BACK.hair(D,hd,false);', 1)

@@ -812,7 +812,7 @@ const MODELS = {
     gaps: [['door', 0.9, 0.906], ['door', -0.09, -0.084], ['door', -0.94, -0.934]], hood: 1.0, trunk: null,
     tub: [-1.95, 0.92], tubW: 0.82, floor: 0.58, rearSeat: 1,
     bumpY: 0.6, bumpH: 0.075, bumpWrap: 0.2, bumpMat: 'charcoal', bumpStrip: null, rub: null,
-    front: { type: 'round', y: 0.93, z: [0.62], r: 0.095, panel: [0.86, 0.13], grille: { hw: 0.4, hh: 0.11, vert: 11, horiz: 0, frame: M.charcoal }, amber: { y: 0.76, z: 0.66, hw: 0.06 } },
+    front: { type: 'round', y: 0.93, z: [0.62], r: 0.095, panel: [0.86, 0.13], grille: { hw: 0.4, hh: 0.11, vert: 11, horiz: 0, frame: M.charcoal }, amber: { y: 0.76, z: 0.66, hw: 0.06, dx: -0.062 } },
     rear: { type: 'corner', y: [0.74, 1.04], hw: 0.06, inset: 0.025, plateY: 0.72 },
     handles: [0.76, -0.25], rails: [-1.9, 0.35], rack: 5, railMat: 'charcoal', spare: [1.1, 0.37], flares: 1, step: 1, mirror: 1.2, onePipe: 1,
     bullbar: [0.62, 0.98, 0.55],
