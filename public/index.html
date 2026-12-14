@@ -4547,7 +4547,7 @@ const BACK=(()=>{
   const specFor=c=>({...FamGen.MODELS[c.id],lite:1});
   const buildModel=id=>{const c=CARS.find(q=>q.id===id),spec=specFor(c),car=FamGen.build(spec);finishModel(c,spec,car)};
   const finishModel=(c,spec,car)=>{const id=c.id,MAT=car.materials,body=[],wh=[],sw=[];
-   const split=(p,idx)=>{const Pp=p.positions,Nn=p.normals,res=[];let map=new Map(),PP=[],NN=[],II=[];const flush=()=>{if(II.length)res.push(mk(PP,NN,new Array(PP.length/3*2).fill(0),II));map=new Map();PP=[];NN=[];II=[]};
+   const split=(p,idx)=>{const Pp=p.positions,Nn=p.normals,res=[];let map=new Map(),PP=[],NN=[],II=[];const flush=()=>{if(II.length){const g=mk(PP,NN,new Float32Array(PP.length/3*2),II);delete g.raw;res.push(g)}map=new Map();PP=[];NN=[];II=[]};
     for(let i=0;i<idx.length;i+=3){if(PP.length/3>64990)flush();for(let k=0;k<3;k++){const v=idx[i+k];let j=map.get(v);if(j===undefined){j=PP.length/3;map.set(v,j);PP.push(Pp[3*v],Pp[3*v+1],Pp[3*v+2]);NN.push(Nn[3*v],Nn[3*v+1],Nn[3*v+2])}II.push(j)}}flush();return res};
    for(const p of car.parts)for(const g of p.groups){const m=MAT[g.material],st=STY[m.name]||{},mc=m.name==="paint"?c.paint:m.color,base={hx:mc,c:hex(mc),sh:st.tr?1.4:.35,tr:st.tr,a:st.a,body:st.body,lt:st.lt};let sets=[[g.indices,base]];
     if(m.name==="amber"){const L=[],Rr=[],Pp=p.positions;for(let i=0;i<g.indices.length;i+=3){const x=Pp[3*g.indices[i]]+Pp[3*g.indices[i+1]]+Pp[3*g.indices[i+2]];(x>0?L:Rr).push(g.indices[i],g.indices[i+1],g.indices[i+2])}sets=[[L,{...base,lt:"ambL"}],[Rr,{...base,lt:"ambR"}]]}
@@ -4562,21 +4562,27 @@ const BACK=(()=>{
   /* ai-slop shop: Autos im Hintergrund bauen (Web Worker mit dem Slop-Generator). Ausstellungsmodell = alles je Material zusammengefasst (wenige Draw-Calls);
      Fahrmodell (Räder einzeln) nur für das eigene Auto. Ersatz ohne Worker: direkt bauen. */
   const DISP={},SQ=[],SB=new Set();let WK=null,wkBusy=false;
-  const dispModel=(c,car)=>{const MAT=car.materials,acc=new Map();
-   for(const p of car.parts){const t=p.translation,Pp=p.positions,Nn=p.normals,lod=p.name==="interior"||p.name==="steering_wheel"?1:0;
-    for(const g of p.groups){const key=g.material+"_"+lod;let a=acc.get(key);if(!a){a={mi:g.material,lod,list:[],P:[],N:[],I:[]};acc.set(key,a)}let map=new Map();const ix=g.indices;
-     for(let i=0;i<ix.length;i++){if(i%3===0&&a.P.length/3>64990){a.list.push(mk(a.P,a.N,new Array(a.P.length/3*2).fill(0),a.I));a.P=[];a.N=[];a.I=[];map=new Map()}
-      const v=ix[i];let j=map.get(v);if(j===undefined){j=a.P.length/3;map.set(v,j);a.P.push(Pp[3*v]+t[0],Pp[3*v+1]+t[1],Pp[3*v+2]+t[2]);a.N.push(Nn[3*v],Nn[3*v+1],Nn[3*v+2])}a.I.push(j)}}}
-   const items=[];for(const a of acc.values()){if(a.I.length)a.list.push(mk(a.P,a.N,new Array(a.P.length/3*2).fill(0),a.I));const m=MAT[a.mi],st=STY[m.name]||{},mc=m.name==="paint"?c.paint:m.color;
-    for(const gm of a.list)items.push({g:gm,hx:mc,c:hex(mc),sh:st.tr?1.4:.35,tr:st.tr,a:st.a,body:st.body,lod:a.lod})}return{items}};
-  const gotSlop=(id,car)=>{const c=ALL.find(q=>q.id===id);if(!c||!car)return;DISP[id]=dispModel(c,car);if(FS.act===id||c.wantDrive){c.wantDrive=0;finishModel(c,{floor:car.floor},car)}};
-  try{if(window.Worker){const src="const buildSlop="+SLOPGEN.buildSlop.toString()+";self.onmessage=e=>{const{id,R}=e.data;try{const car=buildSlop(R),tr=[];"
-    +"const parts=car.parts.map(p=>{const P=new Float32Array(p.positions),N=new Float32Array(p.normals);tr.push(P.buffer,N.buffer);return{name:p.name,wheel:p.wheel,translation:p.translation,positions:P,normals:N,groups:p.groups.map(g=>{const I=Uint32Array.from(g.indices);tr.push(I.buffer);return{material:g.material,indices:I}})}});"
-    +"self.postMessage({id,car:{parts,materials:car.materials,len:car.len,floor:car.floor,roofY:car.roofY}},tr)}catch(err){self.postMessage({id,err:String(err)})}};";
+  /* Ausstellungsmodell: alles je Material zusammengefasst – im Worker berechnet (Hauptthread lädt nur noch hoch, damit Touch-Eingaben flüssig bleiben) */
+  const SLOPMERGE=function(car){const fin=a=>({P:new Float32Array(a.P),N:new Float32Array(a.N),I:new Uint16Array(a.I)}),acc=new Map();
+   for(const p of car.parts){const t=p.translation,P=p.positions,N=p.normals,lod=(p.name==="interior"||p.name==="steering_wheel")?1:0;
+    for(const g of p.groups){const key=g.material+"_"+lod;let a=acc.get(key);if(!a){a={mi:g.material,lod,ch:[],P:[],N:[],I:[]};acc.set(key,a)}let map=new Map();const ix=g.indices;
+     for(let i=0;i<ix.length;i++){if(i%3===0&&a.P.length/3>64990){a.ch.push(fin(a));a.P=[];a.N=[];a.I=[];map=new Map()}const v=ix[i];let j=map.get(v);if(j===undefined){j=a.P.length/3;map.set(v,j);a.P.push(P[3*v]+t[0],P[3*v+1]+t[1],P[3*v+2]+t[2]);a.N.push(N[3*v],N[3*v+1],N[3*v+2])}a.I.push(j)}}}
+   const out=[];for(const a of acc.values()){if(a.I.length)a.ch.push(fin(a));for(const c of a.ch)out.push({mi:a.mi,lod:a.lod,P:c.P,N:c.N,I:c.I})}return out};
+  const packCar=function(car,drive){const tr=[],disp=SLOPMERGE(car);for(const d of disp)tr.push(d.P.buffer,d.N.buffer,d.I.buffer);let parts=null;
+   if(drive)parts=car.parts.map(p=>{const P=new Float32Array(p.positions),N=new Float32Array(p.normals);tr.push(P.buffer,N.buffer);return{name:p.name,wheel:p.wheel,translation:p.translation,positions:P,normals:N,groups:p.groups.map(g=>{const I=Uint32Array.from(g.indices);tr.push(I.buffer);return{material:g.material,indices:I}})}});
+   return{res:{disp,parts,materials:car.materials,len:car.len,floor:car.floor,roofY:car.roofY},tr}};
+  const UPQ=[];let upBusy=false;
+  const upload=()=>{if(!UPQ.length){upBusy=false;return}upBusy=true;const{id,res}=UPQ.shift(),c=ALL.find(q=>q.id===id);
+   try{if(!DISP[id]||res.parts==null){const items=[];for(const d of res.disp){const g=mk(d.P,d.N,new Float32Array(d.P.length/3*2),d.I);delete g.raw;const m=res.materials[d.mi],st=STY[m.name]||{},mc=m.name==="paint"?c.paint:m.color;
+      items.push({g,hx:mc,c:hex(mc),sh:st.tr?1.4:.35,tr:st.tr,a:st.a,body:st.body,lod:d.lod})}DISP[id]={items}}
+    if(res.parts&&(FS.act===id||c.wantDrive)&&!MODEL[id]){c.wantDrive=0;finishModel(c,{floor:res.floor},{parts:res.parts,materials:res.materials,roofY:res.roofY})}}catch(x){console.error(x)}
+   setTimeout(upload,TOUCH?90:30)};
+  const gotSlop=(id,res)=>{UPQ.push({id,res});if(!upBusy)upload()};
+  try{if(window.Worker){const src="const buildSlop="+SLOPGEN.buildSlop.toString()+";const SLOPMERGE="+SLOPMERGE.toString()+";const packCar="+packCar.toString()+";self.onmessage=e=>{const{id,R,drive}=e.data;try{const car=buildSlop(R),pk=packCar(car,drive);self.postMessage({id,res:pk.res},pk.tr)}catch(err){self.postMessage({id,err:String(err)})}};";
    WK=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));
-   WK.onmessage=e=>{wkBusy=false;const{id,car,err}=e.data;if(car){try{gotSlop(id,car)}catch(x){console.error(x)}}else if(err)console.error("slop",id,err);setTimeout(slopNext,20)};WK.onerror=e=>{console.error("slop worker",e.message);WK=null;wkBusy=false;setTimeout(slopNext,50)}}}catch(e){WK=null}
+   WK.onmessage=e=>{wkBusy=false;const{id,res,err}=e.data;if(res)gotSlop(id,res);else if(err)console.error("slop",id,err);setTimeout(slopNext,TOUCH?120:20)};WK.onerror=e=>{console.error("slop worker",e.message);WK=null;wkBusy=false;setTimeout(slopNext,50)}}}catch(e){WK=null}
   const slopNext=()=>{if(wkBusy||!SQ.length)return;const pri=SQ.indexOf(FS.act);const id=pri>=0?SQ.splice(pri,1)[0]:SQ.shift();const c=ALL.find(q=>q.id===id);
-   if(WK){wkBusy=true;WK.postMessage({id,R:c.R})}else{try{gotSlop(id,SLOPGEN.build(c))}catch(e){console.error(e)}setTimeout(slopNext,120)}};
+   const drive=FS.act===id||!!c.wantDrive;if(WK){wkBusy=true;WK.postMessage({id,R:c.R,drive})}else{try{gotSlop(id,packCar(SLOPGEN.build(c),drive).res)}catch(e){console.error(e)}setTimeout(slopNext,150)}};
   const slopWant=(id,drive)=>{const c=ALL.find(q=>q.id===id);if(drive){if(MODEL[id])return;c.wantDrive=1;if(DISP[id]||!SB.has(id)){SB.add(id);SQ.unshift(id);slopNext()}return}if(SB.has(id))return;SB.add(id);SQ.push(id);slopNext()};
   const kick=()=>{if(FS.act&&FS.act[0]==="s")slopWant(FS.act,1);if(!queue.length)return;const id=FS.act&&queue.includes(FS.act)?FS.act:queue[0];queue=queue.filter(q=>q!==id);try{buildModel(id)}catch(e){console.error("famgen",id,e)}setTimeout(kick,350)};
   if(typeof FamGen!=="undefined")setTimeout(kick,900);
@@ -4640,7 +4646,9 @@ const BACK=(()=>{
   /* Autos in der Halle zeichnen: nur in Sichtweite und im Bildausschnitt; Innenraum nur aus der Nähe */
   const VISF=(x,y,z,rad)=>{const m=window.__bkVPM;if(!m)return true;const cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];if(cw<-rad)return false;const k=rad*2.6+.05;return cx>-cw-k&&cx<cw+k&&cy>-cw-k&&cy<cw+k};
   SLB.big=(draw,eye,trPass)=>{if(Math.hypot(eye[0]+68,eye[2]-53)>(TOUCH?80:115))return;const far=TOUCH?38:62;
-   for(const c of SLOP){const Dm=DISP[c.id];if(!Dm)continue;const dn=Math.hypot(eye[0]-c.x,eye[2]-c.z);if(dn>far||!VISF(c.x,1,c.z,c.len/2+.6))continue;const Wm=c.Wm||(c.Wm=C(M.t(c.x,SLB.SF,c.z),M.ry(c.yaw))),near=dn<9;
+   const vis=[];for(const c of SLOP){if(!DISP[c.id])continue;const dn=Math.hypot(eye[0]-c.x,eye[2]-c.z);if(dn>far||!VISF(c.x,1,c.z,c.len/2+.6))continue;vis.push([dn,c])}
+   if(TOUCH&&vis.length>14){vis.sort((a,b)=>a[0]-b[0]);vis.length=14}/* Handy: nur die 14 nächsten Autos im Bild zeichnen */
+   for(const[dn,c]of vis){const Dm=DISP[c.id],Wm=c.Wm||(c.Wm=C(M.t(c.x,SLB.SF,c.z),M.ry(c.yaw))),near=dn<9;
     for(const q of Dm.items){if(!!q.tr!==trPass||(q.lod&&!near))continue;draw(q,Wm)}}};
   let slopReq=0;STEPS.push(()=>{if(slopReq||Math.hypot(P.x+68,P.z-53)>95)return;slopReq=1;[...SLOP].sort((a,c)=>Math.hypot(P.x-a.x,P.z-a.z)-Math.hypot(P.x-c.x,P.z-c.z)).forEach(c=>slopWant(c.id))});
   // ---------- Datenblatt: "Papier" fährt von unten hoch, Schreibmaschinen-Text; verschwindet beim Weggehen ----------
@@ -5527,7 +5535,7 @@ if(TOUCH){$("joy").hidden=false;document.querySelector(".help").hidden=true;$("o
  const jb=$("joy"),kn=$("knob");let jid=null;
  jb.addEventListener("pointerdown",e=>{e.preventDefault();jid=e.pointerId;try{jb.setPointerCapture(jid)}catch(_){}mv(e)});
  /* Handy quer: ohne Pointer-Capture (manche Browser) weiter folgen, auch wenn der Daumen über den Rand rutscht */
- addEventListener("pointermove",e=>{if(e.pointerId===jid&&e.target!==jb)mv(e)},true);
+ addEventListener("pointermove",e=>{if(jid===null&&e.pointerType!=="mouse"&&(e.buttons||e.pressure>0)){const r=jb.getBoundingClientRect();if(e.clientX>r.left-24&&e.clientX<r.right+24&&e.clientY>r.top-24&&e.clientY<r.bottom+24)jid=e.pointerId}if(e.pointerId===jid&&e.target!==jb)mv(e)},true);{let tid=null;const tpos=t=>{const r=jb.getBoundingClientRect();let x=(t.clientX-r.left-r.width/2)/(r.width/2),y=(t.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;kn.style.transform=`translate(${x*36}px,${y*36}px)`};addEventListener("touchmove",e=>{if(jid!==null){tid=null;return}const r=jb.getBoundingClientRect();let t=null;for(const q of e.touches){if(q.identifier===tid||(tid===null&&q.clientX>r.left-24&&q.clientX<r.right+24&&q.clientY>r.top-24&&q.clientY<r.bottom+24)){t=q;break}}if(!t){tid=null;return}tid=t.identifier;if(!modal)tpos(t)},{capture:true,passive:true});addEventListener("touchend",e=>{if(tid!==null&&![...e.touches].some(q=>q.identifier===tid)){tid=null;if(jid===null){jx=jy=0;kn.style.transform=""}}},true)}
  const mv=e=>{if(e.pointerId!==jid)return;const r=jb.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;kn.style.transform=`translate(${x*36}px,${y*36}px)`};
  jb.addEventListener("pointermove",mv);const end=e=>{if(e&&e.pointerId!==jid)return;jid=null;jx=jy=0;kn.style.transform=""};jb.addEventListener("pointerup",end);jb.addEventListener("pointercancel",end);
  /* Joystick darf nie "hängen": Finger verloren, Intro/Homepage/Fenster drüber → loslassen */

@@ -69,6 +69,13 @@ R('cam===1?W(.37,1.17,-.22)', 'cam===1?(window.__famD&&window.__famD.eye?W(...wi
 R('CASINO.game.logoMe(D,fg,ins);', 'CASINO.game.logoMe(D,fg,ins);BACK.hair(D,fg.hd,ins);', 1)
 R('else{const hd=M.mul(CW,fg.hd);capDraw(D,t,hd,false);', 'else{const hd=M.mul(CW,fg.hd);capDraw(D,t,hd,false);BACK.hair(D,hd,false);', 1)
 R('pe.append("drive the Seven")', 'pe.append(window.__fam?"drive "+window.__fam.name:"drive the Seven")')
+# Touch-Joystick: geht der Finger verloren (Abbruch durch den Browser, Ruckler), greift der Joystick ihn wieder, solange er auf dem Joystick liegt
+R('addEventListener("pointermove",e=>{if(e.pointerId===jid&&e.target!==jb)mv(e)},true);',
+  'addEventListener("pointermove",e=>{if(jid===null&&e.pointerType!=="mouse"&&(e.buttons||e.pressure>0)){const r=jb.getBoundingClientRect();if(e.clientX>r.left-24&&e.clientX<r.right+24&&e.clientY>r.top-24&&e.clientY<r.bottom+24)jid=e.pointerId}if(e.pointerId===jid&&e.target!==jb)mv(e)},true);'
+  # Ersatz über Touch-Ereignisse, falls der Browser die Pointer-Ereignisse abgebrochen hat
+  '{let tid=null;const tpos=t=>{const r=jb.getBoundingClientRect();let x=(t.clientX-r.left-r.width/2)/(r.width/2),y=(t.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;kn.style.transform=`translate(${x*36}px,${y*36}px)`};'
+  'addEventListener("touchmove",e=>{if(jid!==null){tid=null;return}const r=jb.getBoundingClientRect();let t=null;for(const q of e.touches){if(q.identifier===tid||(tid===null&&q.clientX>r.left-24&&q.clientX<r.right+24&&q.clientY>r.top-24&&q.clientY<r.bottom+24)){t=q;break}}if(!t){tid=null;return}tid=t.identifier;if(!modal)tpos(t)},{capture:true,passive:true});'
+  'addEventListener("touchend",e=>{if(tid!==null&&![...e.touches].some(q=>q.identifier===tid)){tid=null;if(jid===null){jx=jy=0;kn.style.transform=""}}},true)}')
 # Demo: Guthaben bei jedem Laden mindestens 50.000 $
 if not LIVE: R('let bal=500;try{', 'let bal=500;try{const v0=+localStorage.getItem("flomado_bal");if(!(v0>=50000))localStorage.setItem("flomado_bal","50000")}catch(e){bal=50000}try{')
 R('<div class="help">WASD move · mouse look · E view album · Esc free cursor</div>', '<div class="help">WASD move · mouse look · E interact · M map · Esc free cursor</div>')
