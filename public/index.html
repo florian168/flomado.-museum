@@ -4645,9 +4645,8 @@ const BACK=(()=>{
   }
   /* Autos in der Halle zeichnen: nur in Sichtweite und im Bildausschnitt; Innenraum nur aus der Nähe */
   const VISF=(x,y,z,rad)=>{const m=window.__bkVPM;if(!m)return true;const cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];if(cw<-rad)return false;const k=rad*2.6+.05;return cx>-cw-k&&cx<cw+k&&cy>-cw-k&&cy<cw+k};
-  SLB.big=(draw,eye,trPass)=>{if(Math.hypot(eye[0]+68,eye[2]-53)>(TOUCH?80:115))return;const far=TOUCH?38:62;
+  SLB.big=(draw,eye,trPass)=>{if(Math.hypot(eye[0]+68,eye[2]-53)>115)return;const far=62;/* auch auf dem Handy alle 50 Autos */
    const vis=[];for(const c of SLOP){if(!DISP[c.id])continue;const dn=Math.hypot(eye[0]-c.x,eye[2]-c.z);if(dn>far||!VISF(c.x,1,c.z,c.len/2+.6))continue;vis.push([dn,c])}
-   if(TOUCH&&vis.length>14){vis.sort((a,b)=>a[0]-b[0]);vis.length=14}/* Handy: nur die 14 nächsten Autos im Bild zeichnen */
    for(const[dn,c]of vis){const Dm=DISP[c.id],Wm=c.Wm||(c.Wm=C(M.t(c.x,SLB.SF,c.z),M.ry(c.yaw))),near=dn<9;
     for(const q of Dm.items){if(!!q.tr!==trPass||(q.lod&&!near))continue;draw(q,Wm)}}};
   let slopReq=0;STEPS.push(()=>{if(slopReq||Math.hypot(P.x+68,P.z-53)>95)return;slopReq=1;[...SLOP].sort((a,c)=>Math.hypot(P.x-a.x,P.z-a.z)-Math.hypot(P.x-c.x,P.z-c.z)).forEach(c=>slopWant(c.id))});
