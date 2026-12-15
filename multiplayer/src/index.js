@@ -152,7 +152,7 @@ table{border-collapse:collapse;width:100%;max-width:1040px}th,td{text-align:left
       return url.searchParams.get("v") === "sniper" ? this.gameStats(key) : this.statsPage(key);
     }
     if (url.searchParams.get("g") === "sniper") {
-      const id = url.searchParams.get("visit") || "", sid = url.searchParams.get("s") || "", dev = url.searchParams.get("d") || "", src = url.searchParams.get("m") || "";
+      const id = url.searchParams.get("pid") || "", sid = url.searchParams.get("s") || "", dev = url.searchParams.get("d") || "", src = url.searchParams.get("m") || "";
       const played = Math.min(999, parseInt(url.searchParams.get("p"), 10) || 0), won = Math.min(999, parseInt(url.searchParams.get("w"), 10) || 0);
       let cc = String((req.cf && req.cf.country) || req.headers.get("cf-ipcountry") || "").toUpperCase(); if (!/^[A-Z]{2}$/.test(cc)) cc = "";
       if (/^[a-z0-9]{12,32}$/.test(id) && /^[a-z0-9]{8,24}$/.test(sid) && DEVS.includes(dev) && GAME_SRC.includes(src))

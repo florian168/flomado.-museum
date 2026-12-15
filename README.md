@@ -25,4 +25,4 @@ Begehbares 3D-Museum mit allen Alben von flomado. – läuft direkt im Browser, 
 
 ## Besucherlisten (privat)
 - `/mp?stats=SCHLÜSSEL` zeigt die Museumsbesucher, `&v=sniper` die Spieler von „A Quiet Apartment“ (Auswahl oben per Dropdown, Sniper-Überschrift gelb).
-- Das Sniper-Spiel (a-quiet-apartment.pages.dev) meldet sich an `/mp?g=sniper…`: zufällige Geräte-ID, Gerätetyp, System/Browser (nur Kurzname), Ländercode, Dauer, beendete/gewonnene Missionen. Keine IP, keine Namen. Zählt nicht im Museumszähler mit.
+- Das Sniper-Spiel (a-quiet-apartment.pages.dev) meldet sich an `/mp?g=sniper&pid=…`: zufällige Geräte-ID, Gerätetyp, System/Browser (nur Kurzname), Ländercode, Dauer, beendete/gewonnene Missionen. Keine IP, keine Namen. Zählt nicht im Museumszähler mit.
