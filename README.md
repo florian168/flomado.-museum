@@ -22,3 +22,7 @@ Begehbares 3D-Museum mit allen Alben von flomado. – läuft direkt im Browser, 
 - `functions/mp.js` – Pages-Function: `/mp` wird per Service-Binding `MP` an den Worker durchgereicht.
 - Im Spiel: „Play Online“ verbindet sich mit `/mp`, „Play Offline“ nicht. Zum Testen: `?mp=ws://localhost:8790`.
 - Geteilte Objekte (Auto, Kofferraum, Cap, Jetpack …) bleiben für jeden lokal; Spieler kollidieren nicht.
+
+## Besucherlisten (privat)
+- `/mp?stats=SCHLÜSSEL` zeigt die Museumsbesucher, `&v=sniper` die Spieler von „A Quiet Apartment“ (Auswahl oben per Dropdown, Sniper-Überschrift gelb).
+- Das Sniper-Spiel (a-quiet-apartment.pages.dev) meldet sich an `/mp?g=sniper…`: zufällige Geräte-ID, Gerätetyp, System/Browser (nur Kurzname), Ländercode, Dauer, beendete/gewonnene Missionen. Keine IP, keine Namen. Zählt nicht im Museumszähler mit.
