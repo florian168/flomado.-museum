@@ -8,6 +8,12 @@ const STATS_HASH = "72912b5f59ca8ca6cc49fda21bd9d8c95bde1f380bef39e47c792f162380
 const DEVS = ["phone", "tablet", "computer"], MODES = ["online", "offline"];
 // Zweites Spiel im selben Zähler: "A Quiet Apartment" (Sniper). Eigene Tabellen, zählt nicht im Museum mit.
 const GAME_SRC = ["web", "artifact"];
+// Kurze Ländernamen in der Statistik (olympische Kürzel, z. B. GER, USA); sonst der zweistellige Code
+const IOC = { DE: "GER", US: "USA", AT: "AUT", CH: "SUI", GB: "GBR", FR: "FRA", NL: "NED", BE: "BEL", LU: "LUX", IT: "ITA", ES: "ESP", PT: "POR", IE: "IRL",
+  DK: "DEN", SE: "SWE", NO: "NOR", FI: "FIN", IS: "ISL", PL: "POL", CZ: "CZE", SK: "SVK", HU: "HUN", SI: "SLO", HR: "CRO", RS: "SRB", BA: "BIH", RO: "ROU",
+  BG: "BUL", GR: "GRE", TR: "TUR", UA: "UKR", RU: "RUS", LT: "LTU", LV: "LAT", EE: "EST", CA: "CAN", MX: "MEX", BR: "BRA", AR: "ARG", CL: "CHI", CO: "COL",
+  PE: "PER", AU: "AUS", NZ: "NZL", JP: "JPN", KR: "KOR", CN: "CHN", TW: "TPE", HK: "HKG", IN: "IND", ID: "INA", PH: "PHI", VN: "VIE", TH: "THA", MY: "MAS",
+  SG: "SGP", ZA: "RSA", EG: "EGY", MA: "MAR", NG: "NGR", IL: "ISR", AE: "UAE", SA: "KSA", PK: "PAK", BD: "BAN" };
 // Betriebssystem + Browser grob aus dem User-Agent (nur diese festen Namen werden gespeichert, nie der ganze Text)
 function platform(ua) {
   ua = ua || "";
@@ -88,26 +94,39 @@ export class Lobby {
   }
 
   // Sniper-Spiel: Besuch protokollieren – Gerät, System/Browser, Land (nur Ländercode), Quelle, Dauer, gespielte Missionen. Keine IP, kein Name.
-  gameSession(id, sid, dev, src, plat, country, played, won) {
+  gameSession(id, sid, dev, src, plat, country, played, won, full) {
     const sql = this.state.storage.sql, now = Date.now();
+    this.gameTable();
+    sql.exec(`INSERT INTO gsess(sid,id,start,last,dev,os,br,cc,src,played,won,full) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(sid) DO UPDATE SET last=excluded.last,
+      played=MAX(gsess.played, excluded.played), won=MAX(gsess.won, excluded.won), full=COALESCE(excluded.full, gsess.full)`, sid, id, now, now, dev, plat.os, plat.br, country, src, played, won, full);
+  }
+
+  // Tabelle anlegen; Spalte "full" (0 kostenlos, 1 früher Spieler, 2 gekauft) nachrüsten, ältere Besuche bleiben leer
+  gameTable() {
+    const sql = this.state.storage.sql;
     sql.exec("CREATE TABLE IF NOT EXISTS gsess(sid TEXT PRIMARY KEY, id TEXT, start INTEGER, last INTEGER, dev TEXT, os TEXT, br TEXT, cc TEXT, src TEXT, played INTEGER, won INTEGER)");
-    sql.exec(`INSERT INTO gsess VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(sid) DO UPDATE SET last=excluded.last,
-      played=MAX(gsess.played, excluded.played), won=MAX(gsess.won, excluded.won)`, sid, id, now, now, dev, plat.os, plat.br, country, src, played, won);
+    if (!sql.exec("PRAGMA table_info(gsess)").toArray().some(c => c.name === "full")) sql.exec("ALTER TABLE gsess ADD COLUMN full INTEGER");
+    // Einmaliger Neustart der Liste (21.12.2026): alte Besuche wandern ins Archiv gsess_old, ihre Summen bleiben oben sichtbar
+    if (!sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='gsess_old'").toArray().length) {
+      sql.exec("CREATE TABLE gsess_old AS SELECT * FROM gsess"); sql.exec("DELETE FROM gsess");
+    }
   }
 
   gameStats(key) {
     const sql = this.state.storage.sql;
-    sql.exec("CREATE TABLE IF NOT EXISTS gsess(sid TEXT PRIMARY KEY, id TEXT, start INTEGER, last INTEGER, dev TEXT, os TEXT, br TEXT, cc TEXT, src TEXT, played INTEGER, won INTEGER)");
+    this.gameTable();
     const rows = sql.exec("SELECT * FROM gsess ORDER BY start DESC LIMIT 1000").toArray();
     const firsts = sql.exec("SELECT id, MIN(start) AS f FROM gsess GROUP BY id ORDER BY f").toArray(), nr = new Map(firsts.map((r, i) => [r.id, i + 1]));
     const firstOf = new Map(firsts.map(r => [r.id, r.f]));
     const tot = sql.exec("SELECT COALESCE(SUM(last-start),0) AS t FROM gsess").one().t;
-    let names = null; try { names = new Intl.DisplayNames(["de"], { type: "region" }); } catch (e) {}
-    const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) + " " + esc((names && names.of(cc)) || cc) : "?";
-    const src = { web: "Website", artifact: "Claude-Artifact" };
-    const tr = rows.map(r => `<tr><td>${esc(this.fmt.format(r.start))}</td><td>#${nr.get(r.id)}${firstOf.get(r.id) === r.start ? ' <span class="new">neu</span>' : ""}</td><td>${this.icon[r.dev] || esc(r.dev)}</td><td>${esc(r.os)} · ${esc(r.br)}</td><td>${flag(r.cc)}</td><td>${src[r.src] || esc(r.src)}</td><td>${r.played ? r.played + (r.won ? " (" + r.won + " ✓)" : "") : "–"}</td><td>${this.dur(r.last - r.start)}</td></tr>`).join("");
-    const p = `${firsts.length} Spieler · ${rows.length} Besuche · ${this.dur(tot)} Spielzeit insgesamt · Zeiten in deutscher Zeit · Dauer auf ca. 30 Sek. genau · Aufzeichnung seit 15.12.2026`;
-    const table = `<tr><th>Ankunft</th><th>Spieler</th><th>Gerät</th><th>System · Browser</th><th>Land</th><th>Gespielt auf</th><th>Missionen</th><th>Dauer</th></tr>${tr || '<tr><td colspan="8">Noch keine Besuche aufgezeichnet.</td></tr>'}`;
+    // Stand pro Spieler: der zuletzt gemeldete (kostenlos / early / gekauft)
+    const state = new Map(sql.exec("SELECT id, full FROM gsess WHERE full IS NOT NULL ORDER BY last").toArray().map(r => [r.id, r.full]));
+    const badge = f => f == null ? "" : ` <span class="tag f${f}">${["free", "early", "bought"][f] || ""}</span>`;
+    const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) + " " + (IOC[cc] || cc) : "?";
+    const tr = rows.map(r => `<tr><td>${esc(this.fmt.format(r.start))}</td><td>#${nr.get(r.id)}${firstOf.get(r.id) === r.start ? ' <span class="new">neu</span>' : ""}${badge(state.get(r.id))}</td><td>${this.icon[r.dev] || esc(r.dev)}</td><td>${flag(r.cc)}</td><td>${r.played ? r.played + (r.won ? " (" + r.won + " ✓)" : "") : "–"}</td><td>${this.dur(r.last - r.start)}</td></tr>`).join("");
+    const old = sql.exec("SELECT COUNT(DISTINCT id) AS p, COUNT(*) AS v, COALESCE(SUM(last-start),0) AS t FROM gsess_old").one();
+    const p = `Seit 21.12.2026: ${firsts.length} Spieler · ${rows.length} Besuche · ${this.dur(tot)} Spielzeit<br>Davor (15.–21.12.2026): ${old.p} Spieler · ${old.v} Besuche · ${this.dur(old.t)} Spielzeit<br>Zeiten in deutscher Zeit · Dauer auf ca. 30 Sek. genau`;
+    const table = `<tr><th>Ankunft</th><th>Spieler</th><th>Gerät</th><th>Land</th><th>Missionen</th><th>Dauer</th></tr>${tr || '<tr><td colspan="6">Noch keine Besuche aufgezeichnet.</td></tr>'}`;
     return this.statsHtml("sniper", key, "A Quiet Apartment – Spieler", p, table);
   }
 
@@ -120,7 +139,7 @@ export class Lobby {
     const k = encodeURIComponent(key);
     const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <style>body{font:15px/1.45 -apple-system,Inter,Segoe UI,sans-serif;background:#0e0f13;color:#eee;margin:0;padding:24px}h1{font-size:20px;margin:0 0 4px}h1.sniper{color:#ffd23f}p{color:#9a9aa2;margin:0 0 18px}
-table{border-collapse:collapse;width:100%;max-width:1040px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #24252c;white-space:nowrap}th{color:#9a9aa2;font-weight:600;font-size:13px}.new{background:#ff3b2a;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px}.box{overflow-x:auto}
+table{border-collapse:collapse;width:100%;max-width:1040px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #24252c;white-space:nowrap}th{color:#9a9aa2;font-weight:600;font-size:13px}.new{background:#ff3b2a;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px}.tag{border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-left:4px;color:#111}.f0{background:#ff8a1f}.f1{background:#ffd23f}.f2{background:#2ecc71}.box{overflow-x:auto}
 .pick{margin:0 0 16px}select{font:600 15px -apple-system,Inter,Segoe UI,sans-serif;background:#1b1c22;color:#eee;border:1px solid #33343c;border-radius:10px;padding:8px 34px 8px 12px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9a9aa2 50%),linear-gradient(135deg,#9a9aa2 50%,transparent 50%);background-position:calc(100% - 17px) 55%,calc(100% - 12px) 55%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}</style></head>
 <body><div class="pick"><select aria-label="Seite wählen" onchange="location.href='?stats=${k}'+(this.value==='sniper'?'&amp;v=sniper':'')"><option value="museum"${view === "museum" ? " selected" : ""}>flomado. museum</option><option value="sniper"${view === "sniper" ? " selected" : ""}>A Quiet Apartment (Sniper)</option></select></div>
 <h1 class="${view}">${esc(title)}</h1><p>${sub}</p>
@@ -153,10 +172,11 @@ table{border-collapse:collapse;width:100%;max-width:1040px}th,td{text-align:left
     }
     if (url.searchParams.get("g") === "sniper") {
       const id = url.searchParams.get("pid") || "", sid = url.searchParams.get("s") || "", dev = url.searchParams.get("d") || "", src = url.searchParams.get("m") || "";
+      const full = ["0", "1", "2"].includes(url.searchParams.get("f")) ? +url.searchParams.get("f") : null;
       const played = Math.min(999, parseInt(url.searchParams.get("p"), 10) || 0), won = Math.min(999, parseInt(url.searchParams.get("w"), 10) || 0);
       let cc = String((req.cf && req.cf.country) || req.headers.get("cf-ipcountry") || "").toUpperCase(); if (!/^[A-Z]{2}$/.test(cc)) cc = "";
       if (/^[a-z0-9]{12,32}$/.test(id) && /^[a-z0-9]{8,24}$/.test(sid) && DEVS.includes(dev) && GAME_SRC.includes(src))
-        this.gameSession(id, sid, dev, src, platform(req.headers.get("user-agent")), cc, played, won);
+        this.gameSession(id, sid, dev, src, platform(req.headers.get("user-agent")), cc, played, won, full);
       return new Response("{}", { headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
     }
     if (url.searchParams.has("visit") || url.searchParams.has("count")) {
