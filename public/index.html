@@ -4786,7 +4786,7 @@ const BACK=(()=>{
    p(G.box,C(M.t(0,1.36,.31),M.rx(-.18),M.s(.64,.56,.12)),"#0a0a0c");p(G.quad,C(M.t(0,1.36,.372),M.rx(-.18),M.s(.56,.42,1)),[1,1,1],{tex:gm.scr,unlit:1});
    p(G.box,C(M.t(0,.99,.42),M.rx(.32),M.s(.72,.07,.34)),"#1b1b20");p(G.cyl,C(M.t(-.16,1.06,.44),M.s(.025,.1,.025)),"#222");p(G.sph8,C(M.t(-.16,1.12,.44),M.s(.06,.06,.06)),"#d8262b");
    [[.04,gm.acc],[.14,gm.col],[.24,"#f2f2f2"]].forEach(([bxp,c2])=>p(G.cyl16,C(M.t(bxp,1.045,.45),M.rx(.32),M.s(.06,.025,.06)),c2,{unlit:1}));
-   p(G.box,C(M.t(0,1.79,.27),M.s(.74,.24,.16)),"#111");p(G.quad,C(M.t(0,1.79,.352),M.s(.7,.2,1)),[1,1,1],{tex:gm.mar,unlit:1});
+   p(G.box,C(M.t(0,1.79,.31),M.s(.74,.24,.16)),"#111");p(G.quad,C(M.t(0,1.79,.392),M.s(.7,.2,1)),[1,1,1],{tex:gm.mar,unlit:1});/* vor die Front des Gehäuses (z .36) gezogen, sonst war die untere Hälfte verdeckt */
    p(G.box,C(M.t(0,.46,.365),M.s(.3,.26,.012)),"#2a2a2e");for(const dx of[-.06,.06])p(G.box,C(M.t(dx,.5,.373),M.s(.025,.06,.006)),"#ff9a3d",{unlit:1});
    solid(cx-.38,cx+.38,cz-.4,cz+.4,1.9);CABS.push({gm,x:cx,z:cz})};
   const CX=IB-.4;[[0,52.75],[0,53.95],[1,55.45],[1,56.65],[2,58.15],[2,59.35]].forEach(([g,z])=>cab(GAMES[g],CX,z));
@@ -5027,8 +5027,8 @@ const BACK=(()=>{
   const sit=i=>{const s=SEATS[i];S.i=i;S.last=i;P.x=s.x;P.z=s.z;P.y=s.fy;P.yaw=s.yaw;P.moving=false;vy=0;FP=0;keys.clear();camD=Math.min(camD,3)};
   const stand=()=>{const s=SEATS[S.i];S.i=-1;const f=[Math.sin(s.yaw),Math.cos(s.yaw)],r=[f[1],-f[0]];
    const cand=[[-.75,0],[-1.05,0],[0,.8],[0,-.8],[.95,0],[-.75,.6],[-.75,-.6]].map(([a,c])=>[s.x+f[0]*a+r[0]*c,s.z+f[1]*a+r[1]*c]);
-   const free=([x,z])=>!COL.some(bb=>bb.length>4&&bb[4]>s.fy+.42&&x>bb[0]-.42&&x<bb[1]+.42&&z>bb[2]-.42&&z<bb[3]+.42);
-   const pt=cand.find(free)||cand[0];P.x=pt[0];P.z=pt[1];P.y=s.fy;P.yaw=s.yaw+Math.PI};
+   const inB=([x,z])=>!s.b||!(s.b.x1>s.b.x0)||(x>s.b.x0+.45&&x<s.b.x1-.45&&z>s.b.z0+.45&&z<s.b.z1-.45);/* im selben Gebäude bleiben */const free=([x,z])=>inB([x,z])&&!COL.some(bb=>(bb.length<5||bb[4]>s.fy+.42)&&x>bb[0]-.42&&x<bb[1]+.42&&z>bb[2]-.42&&z<bb[3]+.42);
+   const pt=cand.find(free)||cand.find(inB)||[s.x+f[0]*.8,s.z+f[1]*.8];P.x=pt[0];P.z=pt[1];P.y=s.fy;P.yaw=Math.atan2(pt[0]-s.x,pt[1]-s.z)};/* Blick weg vom Sitz */
   SEATS.forEach((s,i)=>INTER.push({b:s.b,x:s.x,z:s.z,r:.95,ok:()=>S.i<0&&!s.npc&&Math.abs(P.y-s.fy)<.5&&!driving,label:s.lab,btn:"Sit",act:()=>sit(i)}));
   STEPS.push(dt=>{S.k+=((S.i>=0?1:0)-S.k)*Math.min(1,dt*7)});
   return{busy:()=>S.i>=0,step:dt=>{P.moving=false;const s=SEATS[S.i];P.x=s.x;P.z=s.z;P.y=s.fy;const pe=$("prompt");pe.hidden=!!modal;pe.innerHTML=TOUCH?"":"<kbd>E</kbd>";pe.append("stand up");if(TOUCH)$("eBtn").textContent="Stand"},
