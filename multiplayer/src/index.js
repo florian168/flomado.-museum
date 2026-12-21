@@ -101,7 +101,7 @@ export class Lobby {
       played=MAX(gsess.played, excluded.played), won=MAX(gsess.won, excluded.won), full=COALESCE(excluded.full, gsess.full)`, sid, id, now, now, dev, plat.os, plat.br, country, src, played, won, full);
   }
 
-  // Tabelle anlegen; Spalte "full" (0 kostenlos, 1 früher Spieler, 2 gekauft) nachrüsten, ältere Besuche bleiben leer
+  // Tabelle anlegen; Spalte "full" (0 kostenlos, 2 gekauft) nachrüsten, ältere Besuche bleiben leer
   gameTable() {
     const sql = this.state.storage.sql;
     sql.exec("CREATE TABLE IF NOT EXISTS gsess(sid TEXT PRIMARY KEY, id TEXT, start INTEGER, last INTEGER, dev TEXT, os TEXT, br TEXT, cc TEXT, src TEXT, played INTEGER, won INTEGER)");
@@ -119,9 +119,9 @@ export class Lobby {
     const firsts = sql.exec("SELECT id, MIN(start) AS f FROM gsess GROUP BY id ORDER BY f").toArray(), nr = new Map(firsts.map((r, i) => [r.id, i + 1]));
     const firstOf = new Map(firsts.map(r => [r.id, r.f]));
     const tot = sql.exec("SELECT COALESCE(SUM(last-start),0) AS t FROM gsess").one().t;
-    // Stand pro Spieler: der zuletzt gemeldete (kostenlos / early / gekauft)
+    // Stand pro Spieler: der zuletzt gemeldete (kostenlos / gekauft)
     const state = new Map(sql.exec("SELECT id, full FROM gsess WHERE full IS NOT NULL ORDER BY last").toArray().map(r => [r.id, r.full]));
-    const badge = f => f == null ? "" : ` <span class="tag f${f}">${["free", "early", "bought"][f] || ""}</span>`;
+    const badge = f => f == null ? "" : f >= 2 ? ' <span class="tag f2">bought</span>' : ' <span class="tag f0">free</span>';
     const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) + " " + (IOC[cc] || cc) : "?";
     const tr = rows.map(r => `<tr><td>${esc(this.fmt.format(r.start))}</td><td>#${nr.get(r.id)}${firstOf.get(r.id) === r.start ? ' <span class="new">neu</span>' : ""}${badge(state.get(r.id))}</td><td>${this.icon[r.dev] || esc(r.dev)}</td><td>${flag(r.cc)}</td><td>${r.played ? r.played + (r.won ? " (" + r.won + " ✓)" : "") : "–"}</td><td>${this.dur(r.last - r.start)}</td></tr>`).join("");
     const old = sql.exec("SELECT COUNT(DISTINCT id) AS p, COUNT(*) AS v, COALESCE(SUM(last-start),0) AS t FROM gsess_old").one();
@@ -139,7 +139,7 @@ export class Lobby {
     const k = encodeURIComponent(key);
     const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <style>body{font:15px/1.45 -apple-system,Inter,Segoe UI,sans-serif;background:#0e0f13;color:#eee;margin:0;padding:24px}h1{font-size:20px;margin:0 0 4px}h1.sniper{color:#ffd23f}p{color:#9a9aa2;margin:0 0 18px}
-table{border-collapse:collapse;width:100%;max-width:1040px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #24252c;white-space:nowrap}th{color:#9a9aa2;font-weight:600;font-size:13px}.new{background:#ff3b2a;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px}.tag{border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-left:4px;color:#111}.f0{background:#ff8a1f}.f1{background:#ffd23f}.f2{background:#2ecc71}.box{overflow-x:auto}
+table{border-collapse:collapse;width:100%;max-width:1040px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #24252c;white-space:nowrap}th{color:#9a9aa2;font-weight:600;font-size:13px}.new{background:#ff3b2a;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px}.tag{border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-left:4px;color:#111}.f0{background:#ff8a1f}.f2{background:#2ecc71}.box{overflow-x:auto}
 .pick{margin:0 0 16px}select{font:600 15px -apple-system,Inter,Segoe UI,sans-serif;background:#1b1c22;color:#eee;border:1px solid #33343c;border-radius:10px;padding:8px 34px 8px 12px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9a9aa2 50%),linear-gradient(135deg,#9a9aa2 50%,transparent 50%);background-position:calc(100% - 17px) 55%,calc(100% - 12px) 55%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}</style></head>
 <body><div class="pick"><select aria-label="Seite wählen" onchange="location.href='?stats=${k}'+(this.value==='sniper'?'&amp;v=sniper':'')"><option value="museum"${view === "museum" ? " selected" : ""}>flomado. museum</option><option value="sniper"${view === "sniper" ? " selected" : ""}>A Quiet Apartment (Sniper)</option></select></div>
 <h1 class="${view}">${esc(title)}</h1><p>${sub}</p>
